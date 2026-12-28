@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Onglet « Jouer » -->
+    <string name="play_title">Jouer</string>
+    <string name="play_pgn_event_computer">Cavalier Émeraude - partie contre l\'ordinateur</string>
+    <string name="play_pgn_event_local">Cavalier Émeraude - partie locale</string>
+    <string name="play_pgn_site">Cavalier Émeraude Android</string>
+    <string name="play_computer_title">Contre l\'ordinateur</string>
+    <string name="play_computer_intro">Dix adversaires propulsés par Stockfish, du débutant au niveau moteur. Fonctionne hors connexion.</string>
+    <string name="play_opponent_level_format">Niveau %1$d · environ %2$d Elo</string>
+    <string name="play_opponent_level_long_format">Niveau %1$d sur 10 · environ %2$d Elo (estimation)</string>
+    <string name="play_local_title">Sur le même appareil</string>
+    <string name="play_local_intro">Deux joueurs, un seul téléphone.</string>
+    <string name="play_local_game">Partie locale</string>
+
+    <!-- Feuilles de configuration -->
+    <string name="play_setup_new_game">Nouvelle partie</string>
+    <string name="play_setup_start">Commencer la partie</string>
+    <string name="play_setup_your_color">Ta couleur</string>
+    <string name="play_setup_color_white">Blancs</string>
+    <string name="play_setup_color_random">Aléatoire</string>
+    <string name="play_setup_color_black">Noirs</string>
+    <string name="play_setup_time_control">Cadence</string>
+    <string name="play_setup_custom_time_control">Cadence personnalisée</string>
+    <string name="play_setup_custom_minutes_format">Temps : %1$d min</string>
+    <string name="play_setup_custom_increment_format">Incrément : %1$d s</string>
+    <string name="play_setup_decrease">Diminuer</string>
+    <string name="play_setup_increase">Augmenter</string>
+    <string name="play_setup_assists">Aides</string>
+    <string name="play_setup_assist_hints">Suggestion de coup</string>
+    <string name="play_setup_assist_undo">Annulation du dernier coup</string>
+    <string name="play_setup_assist_threats">Affichage des menaces</string>
+    <string name="play_setup_assist_explanations">Explication des erreurs</string>
+    <string name="play_setup_players">Joueurs</string>
+    <string name="play_setup_auto_flip">Retourner l\'échiquier vers le joueur au trait</string>
+
+    <!-- Écran de partie -->
+    <string name="play_game_close">Fermer la partie</string>
+    <string name="play_game_flip">Retourner l\'échiquier</string>
+    <string name="play_game_undo">Annuler</string>
+    <string name="play_game_hint">Indice</string>
+    <string name="play_game_threats">Menaces</string>
+    <string name="play_game_draw">Nulle</string>
+    <string name="play_game_resign">Abandon</string>
+    <string name="play_game_result">Résultat</string>
+    <string name="play_game_back_to_live">Revenir à la position actuelle</string>
+    <string name="play_game_claim_threefold">Réclamer la nulle (triple répétition)</string>
+    <string name="play_game_claim_fifty">Réclamer la nulle (50 coups)</string>
+    <string name="play_game_resign_title">Abandonner la partie ?</string>
+    <string name="play_game_resign_side_title_format">Les %1$s abandonnent ?</string>
+    <string name="play_game_resign_confirm">Abandonner</string>
+    <string name="play_game_resign_cancel">Continuer la partie</string>
+    <string name="play_game_draw_title">Les deux joueurs acceptent-ils la nulle ?</string>
+    <string name="play_game_draw_confirm">Oui, partie nulle</string>
+    <string name="play_game_draw_cancel">Non, continuer</string>
+    <string name="play_game_draw_accepted">J\'accepte la nulle.</string>
+    <string name="play_game_draw_declined_format">%1$s refuse la nulle et préfère continuer.</string>
+
+    <!-- Explication des coups -->
+    <string name="play_grade_excellent">Excellent</string>
+    <string name="play_grade_good">Bon</string>
+    <string name="play_grade_inaccuracy">Imprécision</string>
+    <string name="play_grade_mistake">Erreur</string>
+    <string name="play_grade_blunder">Erreur majeure</string>
+    <string name="play_feedback_decided_title">Partie déjà décidée</string>
+    <string name="play_feedback_first_choice_format">%1$s est le premier choix de Stockfish.</string>
+    <string name="play_feedback_decided_format">%1$s coûte environ %2$s pion(s) d\'évaluation, mais l\'espérance de gain change peu : la partie était déjà décidée. Stockfish préférait %3$s.</string>
+    <string name="play_feedback_close_format">%1$s est presque aussi fort que %2$s, le premier choix de Stockfish.</string>
+    <string name="play_feedback_costly_format">%1$s coûte environ %2$s pion(s) d\'évaluation. Stockfish préférait %3$s.</string>
+    <string name="play_feedback_line_format">Variante de Stockfish (profondeur %1$d) : %2$s</string>
+
+    <!-- Historique -->
+    <string name="play_history_title">Historique</string>
+    <string name="play_history_empty_title">Aucune partie</string>
+    <string name="play_history_empty_text">Tes parties terminées apparaîtront ici.</string>
+    <string name="play_history_edit">Modifier</string>
+    <string name="play_history_done">OK</string>
+    <string name="play_history_delete">Supprimer la partie</string>
+    <string name="play_row_players_format">%1$s – %2$s</string>
+    <string name="play_row_details_format">%1$s · %2$s · %3$s</string>
+    <plurals name="play_row_moves">
+        <item quantity="one">%1$d coup</item>
+        <item quantity="other">%1$d coups</item>
+    </plurals>
+    <string name="play_row_win">Victoire</string>
+    <string name="play_row_loss">Défaite</string>
+    <string name="play_row_draw">Nulle</string>
+
+    <!-- Relecture -->
+    <string name="play_replay_title">Relecture</string>
+    <string name="play_replay_start">Début</string>
+    <string name="play_replay_previous">Coup précédent</string>
+    <string name="play_replay_next">Coup suivant</string>
+    <string name="play_replay_end">Fin</string>
+    <string name="play_replay_flip">Retourner l\'échiquier</string>
+    <string name="play_replay_export">Exporter au format PGN</string>
+    <string name="play_replay_export_name_format">%1$s – %2$s.pgn</string>
+    <string name="play_replay_unreadable_title">Partie illisible</string>
+    <string name="play_replay_unreadable_text">Le PGN enregistré n\'a pas pu être relu.</string>
+    <string name="play_replay_outcome_format">%1$s %2$s</string>
+</resources>

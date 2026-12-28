@@ -1,0 +1,9 @@
+# ChessArena : tout passe par index.php (Apache / LiteSpeed, o2switch).
+Options -Indexes
+RewriteEngine On
+# Aucun fichier caché (.env, .git…) n'est servi, sauf .well-known (renouvellement du certificat HTTPS).
+RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
+# Certains hébergements mutualisés retirent l'en-tête Authorization : on le transmet à PHP.
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]

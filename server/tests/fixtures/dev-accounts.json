@@ -1,0 +1,25 @@
+{
+  "_comment": "Comptes de test pour le serveur de développement local uniquement (jamais en production).",
+  "accounts": [
+    {
+      "email": "alice@chessarena.test",
+      "username": "Alice_dev",
+      "password": "echecsalice"
+    },
+    {
+      "email": "bruno@chessarena.test",
+      "username": "Bruno_dev",
+      "password": "echecs-dev-bruno-02"
+    },
+    {
+      "email": "chloe_dev@example.test",
+      "username": "Chloe_dev",
+      "password": "I1KB5zgDRVr3blm8"
+    },
+    {
+      "email": "david_dev@example.test",
+      "username": "David_dev",
+      "password": "eXfESSsyVURxondw"
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+# Tâches ChessArena
+
+Mis à jour le 28/12/2026. Légende : ✅ fait et vérifié · 🟡 fait, vérification partielle · ⬜ à faire.
+
+## Phase 1 — MVP jouable
+
+### Socle
+- ✅ Projet Xcode natif iOS (SwiftUI, Swift 6, iOS 17+), paquets locaux `ChessCore` et `StockfishKit`
+- ✅ Design system : thème sombre (défaut) et clair, émeraude / or, cartes, boutons, typographie
+- ✅ Navigation à cinq onglets : Accueil, Jouer, Apprendre, Classement, Profil
+- ⬜ Icône de l'application (emplacement prêt dans `Assets.xcassets`, image à dessiner)
+- ✅ Catalogue de chaînes `ChessArena/Localizable.xcstrings` : 659 textes extraits du code, français en langue source (`Tools/Localization/sync.sh` le remet à jour après une compilation)
+- ⬜ Traduction anglaise : les 658 textes du catalogue sont traduits (`Tools/Localization/en.json`, paramètres contrôlés) mais **non activés**. Essai du 28/12/2026 sur simulateur en anglais : les écrans passent en anglais, mais les sous-titres construits comme chaînes simples, le contenu des leçons et des problèmes (`ChessCore`) et les messages d'erreur du serveur restent en français. Activer avant d'avoir traité ces trois points donnerait une interface mêlée ; `Tools/Localization/merge.py en` l'injecte le moment venu
+
+### Règles (ChessCore) — tests unitaires : 38 (57 avec la phase 3, 70 avec la phase 4, 89 avec la phase 5)
+- ✅ Déplacements, roque, prise en passant, promotion (perft sur 6 positions de référence)
+- ✅ Échec, mat, pat, matériel insuffisant
+- ✅ Triple répétition et 50 coups (réclamables), quintuple répétition et 75 coups (automatiques)
+- ✅ Fins au temps, abandon, nulle par accord
+- ✅ FEN, SAN, PGN (export et relecture)
+- ✅ Pendule avec incrément
+
+### Échiquier — vérifié au simulateur
+- ✅ Glisser-déposer et toucher-toucher
+- ✅ Coups possibles, dernier coup, menaces, flèche d'indice
+- ✅ Choix de la pièce de promotion (sous-promotion testée)
+- ✅ Pièces capturées et avantage matériel
+- ✅ Coordonnées, retournement automatique
+- ✅ Historique des coups en notation française, navigation dans les coups
+- ✅ 4 thèmes d'échiquier, 3 jeux de pièces (2 originaux vectoriels + glyphes Unicode)
+- ✅ Mise en évidence du roi en échec, roque, prise en passant, promotion et sous-promotion : observés à l'écran dans la leçon des coups spéciaux
+- ✅ Prémouvements contre l'ordinateur : trois coups préparés contre Nyx, joués 0,01 à 0,02 s après la réponse (temps enregistrés dans la partie)
+- 🟡 Sons (synthétisés) : lecture déclenchée sans erreur, non écoutés
+- 🟡 Retours haptiques : invérifiables sur simulateur, à tester sur un iPhone
+
+### Jeu contre l'ordinateur — vérifié au simulateur
+- ✅ Stockfish 17.1 embarqué, hors connexion (tests moteur : 6/6)
+- ✅ 10 adversaires originaux (nom, avatar, niveau, personnalité, style, messages)
+- ✅ Choix de la couleur, cadences prédéfinies, sans pendule
+- ✅ Aides : indice, annulation, menaces, explication chiffrée des erreurs
+- ✅ Abandon, défaite au temps
+- ✅ Cadence personnalisée (partie 19+6 lancée, incrément de 6 s constaté) et proposition de nulle à l'ordinateur (refus affiché) : testées à l'écran
+- 🟡 Force réelle des 10 niveaux : réglages progressifs, Elo affichés non étalonnés par des matchs
+
+### Partie locale — vérifiée au simulateur
+- ✅ Deux joueurs, noms, cadence, retournement automatique optionnel
+- ✅ Mat, nulle par accord, pendule Fischer
+
+### Accueil, historique, profil — vérifiés au simulateur
+- ✅ « Jouer maintenant » en un geste (reprend le dernier réglage)
+- ✅ Reprise de la partie en cours après fermeture de l'application
+- ✅ Dernières parties, progression hebdomadaire, série de victoires
+- ✅ Relecture coup par coup, export PGN (feuille de partage)
+- ✅ Profil : pseudo, avatar, statistiques locales, réglages persistants
+- ✅ Apprendre : écran d'attente en phase 1, remplacé par le contenu de la phase 3
+
+### Documentation
+- ✅ README, ROADMAP, TASKS, docs/ARCHITECTURE.md
+
+## Phase 2 — Multijoueur
+
+### Serveur (`server/`) — tests : 37/37 sur SQLite et sur MariaDB 11.4
+- ✅ API PHP 8.2 sans dépendance, schéma commun SQLite / MariaDB, migration relançable sans Composer
+- ✅ Règles complètes côté serveur (perft sur les positions de référence)
+- ✅ Pendule côté serveur avec incrément, chute du drapeau, annulation sans premier coup
+- ✅ Comptes : inscription, connexion, déconnexion, profil, suppression ; limitation de débit
+- ✅ Appariement classé par cadence et par classement
+- ✅ Invitations par code (parties amicales), choix de la couleur
+- ✅ Nulle proposée / acceptée / refusée, abandon, revanche avec inversion des couleurs
+- ✅ Glicko-2 par cadence (vérifié sur l'exemple de l'article de Glickman), classement général
+- ✅ Temps réel par interrogation longue, repli en interrogation courte
+- ✅ Déploiement sur o2switch, le 28/12/2026 : `https://chessarena.matthieu-lebihan.fr` → `~/sites/chessarena-server/public`, certificat Let's Encrypt, PHP 8.4.29, MariaDB 11.4.14, base `<compte>_chessarena`, `.env` en 600 (mot de passe tiré au hasard sur le serveur, jamais affiché). `migrate.php` puis `check.php` : installation prête, 18 tables. `smoke.php` depuis le Mac : 13/13. Fichiers hors `public/` injoignables (`/.env` 403, `/schema.sql` 404)
+- ⬜ E-mails fermés sur le serveur installé (`MAIL_TRANSPORT=none`) : il faut créer une adresse d'expédition dans cPanel, puis passer à `MAIL_TRANSPORT=mail` et `MAIL_FROM`
+- ✅ Mot de passe oublié et vérification de l'adresse par code à 6 chiffres envoyé par e-mail (15 min, 5 essais, demandes limitées par compte, adresse et IP ; sessions révoquées au changement de mot de passe). Essayé sur simulateur avec le serveur local le 28/12/2026 : mauvais code refusé, bon code accepté, « Adresse vérifiée » affichée ; mot de passe changé depuis « Mot de passe oublié ? » puis connexion par l'API avec le nouveau
+- ⬜ Remise réelle des e-mails par `mail()` chez o2switch : non essayée (en local les messages sont écrits dans `server/var/mail/`). Sans `MAIL_TRANSPORT=mail` et `MAIL_FROM`, les deux fonctions sont fermées et l'application le dit
+- ⬜ Purge périodique des jetons et invitations expirés (tâche cron)
+
+### Application — vérifié au simulateur contre le serveur local, second joueur piloté par l'API
+- ✅ Création de compte, connexion, message d'erreur d'identifiants, session conservée au relancement
+- ✅ Déconnexion, suppression de compte (mot de passe erroné refusé, puis suppression effective)
+- ✅ Recherche d'adversaire classée, annulation de la recherche
+- ✅ Partie en ligne : coups dans les deux sens, pendules et incrément, échiquier retourné avec les Noirs
+- ✅ Mat, abandon de l'adversaire, nulle par accord (proposée et reçue), partie annulée
+- ✅ Variation de classement affichée en fin de partie ; aucune variation en partie amicale
+- ✅ Revanche
+- ✅ Coupure du serveur en cours de partie : bandeau « Connexion perdue », coup conservé puis transmis au retour
+- ✅ Reprise de la partie en cours depuis l'accueil
+- ✅ Invitation : création du code depuis l'application, acceptation par lien `chessarena://invite/CODE`
+- ✅ Classement par cadence avec son propre rang, classements provisoires marqués « ? »
+- ✅ Profil en ligne : classements par cadence, avatar synchronisé
+- ✅ Parties en ligne dans l'historique local, relecture
+- ✅ Thème clair sur l'onglet Jouer
+- ✅ Saisie manuelle d'un code (« J'ai un code ») : code saisi en minuscules accepté, invitation affichée avec cadence et couleur
+- ✅ Bouton « Partager le lien » : la feuille de partage système s'ouvre avec le lien chessarena://invite/CODE ; ce lien ouvre bien l'invitation dans l'app
+- ✅ Prémouvement en ligne (joué seul dès le coup adverse) et défaite au temps (panneau « Défaite · Au temps ») : vus à l'écran sur une partie amicale 1+0
+- ✅ Thème clair des écrans de partie en ligne, du classement, du compte, des amis et des tournois : relus un à un, lisibles
+- ⬜ Essai à deux appareils réels sur Internet (latence réelle, bullet)
+- ✅ Connexion avec Google (28/12/2026) : développée côté serveur (`POST /auth/google`, table `user_identities`, vérification RS256 sans bibliothèque) et côté application (bouton « Continuer avec Google », suppression de compte sans mot de passe pour ces comptes). 9 tests automatiques, serveur mis à jour chez o2switch (19 tables, `smoke.php` 13/13). **Fermée et jamais essayée avec Google** : il manque l'ID client OAuth iOS à créer dans Google Cloud (`CHESSARENA_GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_IDS`)
+  - 28/12/2026 (suite) : projet Google Cloud « ChessArena » créé (écran de consentement externe, mode Test, un utilisateur de test), ID client iOS créé et renseigné (application + `.env` o2switch). Vérifié : `/health` → `google: true`, bouton affiché sur simulateur, annulation sans erreur, Google accepte l'ID et l'adresse de retour. Application réinstallée sur l'iPhone ; connexion complète confirmée sur l'iPhone par le titulaire du compte le 28/12/2026.
+- ⬜ Sign in with Apple, notifications push : non développés, bloqués par l'absence de compte Apple Developer payant (les deux capacités sont refusées à une signature gratuite, et les activer empêcherait l'installation sur iPhone avec un compte gratuit)
+
+## Phase 3 — Progression
+
+### Logique (ChessCore/Training) — tests unitaires : 57/57 pour le paquet
+- ✅ Lignes d'entraînement (coup attendu, réponse adverse, variantes acceptées, tout coup matant accepté au dernier coup)
+- ✅ Bilan d'analyse : score attendu, mentions, perte moyenne en centipions, coups clés
+- ✅ Répertoire de 53 ouvertures nommées en français, reconnaissance par plus long préfixe
+- ✅ Progression : problèmes résolus, niveau adaptatif 1 à 5, leçons terminées
+- ✅ Validation de chaque problème et de chaque exercice de leçon (coups légaux, mat réel quand il est annoncé)
+
+### Contenu
+- ✅ 160 problèmes générés par `Tools/PuzzleForge` (30 mats en 1, 45 en 2, 20 en 3, 65 gains décisifs), unicité de la solution confirmée à profondeur 18
+- ✅ 11 leçons originales en français ; exercices contrôlés par `PuzzleForge verify-lessons` (profondeur 22) : tous confirmés
+- 🟡 Deux exercices de règles (capture simple de la tour, promotion) ont plusieurs bons coups : marqués non contrôlés par le moteur, un seul coup est accepté
+
+### Application — vérifié au simulateur
+- ✅ Onglet Apprendre : accès aux problèmes, à l'analyse, aux statistiques, liste des leçons avec avancement
+- ✅ Problèmes : coup faux refusé, indice, solution fléchée, réponse de l'adversaire, compteur, filtre par thème
+- ✅ Leçons : étapes d'explication avec flèches, exercice de roque, exercice de capture, écran de fin, coche et compteur « 1 / 6 »
+- ✅ Analyse : lancement, courbe, carte du coup avec la préférence et la variante de Stockfish, bilan, coups clés
+- ✅ Toucher un coup clé ou la courbe déplace l'échiquier ; analyse rechargée depuis le cache au relancement
+- ✅ Statistiques : filtre Toutes / Ordinateur / En ligne, synthèse, graphique hebdomadaire, par couleur, cadence, ouverture, adversaire ; accès depuis Profil et Apprendre
+- ✅ Bouton « Arrêter l'analyse » : arrêt à la position 6 sur 57, retour à « Analyser la partie », aucune analyse partielle enregistrée
+- ✅ Exercices de prise en passant et de promotion joués à l'écran ; niveau des problèmes : montée au niveau 2 après trois réussites du premier coup, retour au niveau 1 après deux solutions révélées
+- ✅ Thème clair des nouveaux écrans (problèmes, statistiques, coach) : relu, lisible
+- 🟡 Analyse d'une longue partie (durée, batterie) : non mesurée sur appareil
+- ✅ Évolution du classement en ligne dans les statistiques : courbe par cadence relue dans les parties classées (`GET /me/ratings/history`), lecture d'un point au toucher, état vide par cadence. Essayé sur simulateur le 28/12/2026 après 7 parties classées jouées entre comptes d'essai
+- ⬜ Étalonnage du niveau des problèmes sur des joueurs réels
+
+## Phase 4 — Engagement
+
+### Logique (ChessCore/Engagement) — tests unitaires : 70/70 pour le paquet
+- ✅ 19 succès (jeu, en ligne, entraînement) calculés à partir d'un relevé du joueur, avec progression
+- ✅ Trois missions par jour (jouer, tactique, étude), tirées de façon déterministe selon le jour
+- ✅ État du jour : compteurs, changement de jour, série de jours complets, succès déjà obtenus conservés
+
+### Serveur — tests : 69/69 sur SQLite (60/60 sur MariaDB 11.4 avant la connexion Google, non relancé depuis ; la version installée chez o2switch tourne sur MariaDB 11.4.14 et passe `smoke.php`) (51/51 sur MySQL 9.1 avant l'ajout des e-mails, non relancé depuis)
+- ✅ Amis : recherche, demande, acceptation, refus, retrait (efface la conversation), plafond de 200 amis, 30 demandes par heure
+- ✅ Présence : en ligne si le compte a interrogé le serveur dans les 60 dernières secondes
+- ✅ Messages entre amis : 1 à 500 caractères, 30 par minute, 100 derniers messages, marqués lus à la lecture
+- ✅ Défis entre amis : cadence au choix, valables 5 minutes, partie amicale aux couleurs tirées au sort
+- ✅ Boîte de réception `GET /inbox` : demandes, messages non lus, défis, partie active
+- ✅ Tournois toutes rondes : création, inscription, désinscription, lancement à partir de 3 joueurs, exempt à 1 point, forfait, Sonneborn-Berger, pas de revanche
+- ✅ Suite de la phase 4 relancée sur MariaDB 11.4 le 28/12/2026 (51/51)
+
+### Application — vérifié au simulateur contre le serveur local, autres joueurs pilotés par l'API
+- ✅ Amis : demande reçue (pastille sur l'onglet et sur le bouton), acceptation, recherche et envoi d'une demande, présence, retrait avec confirmation
+- ✅ Messagerie : bannière à la réception, ouverture de la conversation en touchant la bannière, envoi, accusé « Lu », pastille de non-lus remise à zéro
+- ✅ Défi envoyé (attente puis ouverture de la partie à l'acceptation) et défi reçu (alerte Accepter / Refuser, partie jouée jusqu'à l'abandon adverse)
+- ✅ Tournoi rejoint : inscription, ouverture automatique de ma partie, victoire, nulle par accord, classement final et départage
+- ✅ Tournoi créé depuis l'application : création, lancement à 3 joueurs, défaite par forfait faute de premier coup
+- ✅ Fin de partie de tournoi : pas de bouton de revanche, texte d'explication
+- ✅ Missions du jour : progression après une victoire et après une analyse ; bannière et écran des succès (8 sur 19 obtenus pendant l'essai)
+- ✅ Rappel quotidien : l'interrupteur déclenche bien la demande d'autorisation d'iOS
+- 🟡 Rappel quotidien après autorisation (heure, planification, notification reçue) : non vérifié, l'autorisation revient à l'utilisateur
+- ✅ Défi reçu refusé, annulé par l'expéditeur ou expiré pendant l'alerte ; défi envoyé refusé, annulé ou expiré : joués à l'écran
+- ✅ Mission « problèmes » : jouée à l'écran (2 / 2 du premier coup, mission cochée sur l'accueil)
+- ✅ Succès d'entraînement : « Œil tactique » affiché à l'écran au dixième problème résolu
+- ✅ Tournoi à 4 joueurs joué à l'écran sur trois rondes (inscription, ouverture des parties, victoire par forfait, classement final avec départage) ; un second tournoi a servi à vérifier le passage à la ronde suivante
+- ✅ Thème clair : Apprendre, Coach, Amis regardés au simulateur
+- ✅ Blocage : depuis la conversation (via le signalement) et par appui long dans la liste d'amis ; l'ami disparaît, « Joueurs bloqués » le liste, déblocage
+- ✅ Signalement depuis la conversation : motif, envoi, signalement lu côté serveur avec les messages joints (`php bin/reports.php`)
+- ✅ Signalement depuis la fin d'une partie en ligne : joué à l'écran, signalement enregistré avec l'identifiant de la partie, blocage effectif
+- ✅ Écran de confirmation du signalement dans la conversation : revu après correction, le message signalé est joint comme preuve
+- ✅ Correction : la revanche est refusée entre deux joueurs dont l'un a bloqué l'autre (serveur : 403 ; application : bouton masqué après un blocage), couverte par un test
+- ✅ Ajout : à la fin d'une partie de tournoi, si la ronde suivante a déjà commencé, le panneau de résultat l'annonce et propose « Jouer la ronde suivante »
+- 🟡 Limite connue : le forfait au premier coup d'une partie de tournoi n'est constaté que lorsqu'un joueur consulte la partie ou sa boîte de réception
+- ⬜ Modération : lecture manuelle des signalements seulement, ni filtre automatique ni sanction
+- ⬜ Notifications distantes (compte Apple Developer et clé APNs nécessaires)
+
+Corrigé pendant la vérification :
+- La relecture d'une partie ouverte depuis l'historique se refermait aussitôt : lien direct au lieu d'un lien par valeur
+- La partie de la ronde suivante ne s'ouvrait pas seule si le panneau de fin de la précédente était encore affiché
+- En tournoi, l'écran annonçait une « annulation » là où le serveur applique un forfait ou un abandon
+
+## Phase 5 — Intelligence artificielle
+
+### Logique (ChessCore/Coach) — tests unitaires : 89/89 pour le paquet
+- ✅ Phase de jeu d'une position, relevé par coup (perte d'espérance, pièce en prise, prise ou mat manqué, roi exposé, temps)
+- ✅ Diagnostic : dix faiblesses, chacune avec seuil, décompte, gravité et exemples ; rien en dessous de trois parties
+- ✅ Séance du jour : 12 minutes, erreurs à rejouer, leçon et problèmes choisis selon la faiblesse, programme général sinon
+
+### Application — vérifié au simulateur
+- ✅ Temps de réflexion par coup enregistré (ordinateur, local, en ligne) : code relu et compilé, **non contrôlé sur une partie réellement jouée**
+- ✅ Carte « Coach personnel » sur Accueil et Apprendre, avec l'avancement de la séance
+- ✅ Message d'attente tant qu'il manque des parties analysées ; analyse groupée des parties récentes (4 parties en moins de 45 s)
+- ✅ Diagnostic affiché : ouverture, coups précipités, roi au centre ; pertes par phase ; renvoi d'un exemple vers la relecture au bon coup
+- ✅ Rejouer ses erreurs : mauvais coup refusé, indice, solution avec flèche et variante de Stockfish, coup trouvé du premier coup, reprise à 2 / 4 après fermeture, écran de fin
+- ✅ Étape « problèmes » : 3 problèmes du thème, compteur, écran de fin ; étapes cochées à 4 / 4 et 3 / 3
+- ✅ Étape « leçon » du coach : leçon jouée jusqu'au bout à l'écran, étape cochée (bouton de fin renommé « Retour »)
+- ✅ Arrêt de l'analyse groupée, changement de séance au jour suivant (une séance entamée n'est plus bloquée d'un jour sur l'autre), effet d'un effacement de l'historique (le coach se recalcule aussitôt) : essayés, deux défauts corrigés
+- ✅ Faiblesses liées au temps contrôlées sur une partie réelle contre Nyx : l'erreur jouée en 13,8 s s'ajoute aux erreurs chronométrées (36) sans s'ajouter aux erreurs précipitées (35)
+- ✅ Séance du coach menée à son terme : message « Séance terminée. Une nouvelle séance t'attend demain. »
+- ✅ Correction : un coup coûteux joué dans une partie déjà décidée n'est plus décrit comme « presque aussi fort » que le meilleur ; le retour indique la perte en pions et « Partie déjà décidée »
+
+Corrigé pendant la vérification :
+- La liste des erreurs à rejouer se réordonnait dès qu'une erreur était revue : l'écran sautait à une autre position
+- Une séance reprise reproposait quatre erreurs au lieu des seules restantes
+
+## Préparation de l'App Store (28/12/2026)
+
+- ✅ « Se connecter avec Apple » : `POST /auth/apple`, table `apple_tokens`, révocation à la suppression du compte, bouton dans l'écran de compte — 8 tests serveur ; application compilée. 🟡 Jamais essayé contre les serveurs d'Apple
+- ✅ Vérificateur de jetons commun à Google et Apple (`OidcIdTokenVerifier`)
+- ✅ Icône 1024 px (`Tools/AppIcon/make-icon.swift`), version 1.0.0, iPhone seulement, manifeste de confidentialité, déclaration de chiffrement, capacité « Sign in with Apple »
+- ✅ Pages publiques de confidentialité et d'assistance servies par le serveur (3 tests ; essayées sur un serveur local : 200 une fois configurées, 503 sinon), liens dans Profil → À propos
+- ✅ Fichier `LICENSE` (GPL-3.0)
+- ✅ Compilation Release pour iPhone sans signature : réussie, paquet inspecté (version, icône, manifeste, arm64)
+- ✅ Cinq captures 1320 × 2868 dans `docs/app-store/captures/` (données d'essai)
+- ✅ Fiche, questionnaires et étapes : `docs/APP-STORE.md`
+- ✅ Serveur : 80 tests / 1215 assertions sur SQLite (non relancés sur MariaDB) ; archive `dist/chessarena-server.zip` reconstruite (51 fichiers)
+- ✅ Identifiant de bundle changé en `fr.matthieu-lebihan.echecs` (projet, trousseau, journal, schéma d'invitation) ; compilé pour le simulateur. L'iPhone garde l'ancienne version sous l'ancien identifiant
+- ✅ ID client Google : « ID du bundle » passé à `fr.matthieu-lebihan.echecs` (28/12/2026, relu après rechargement). 🟡 Connexion Google non réessayée avec la nouvelle application
+- ✅ Nom « Cavalier Émeraude » reporté dans l'application, les e-mails, les pages publiques et la fiche ; vu au simulateur (titre de l'accueil, nom sous l'icône) ; capture d'accueil refaite ; 80 tests serveur verts. Le projet et le code gardent le nom interne ChessArena
+- ✅ Écran de consentement Google : nom « Cavalier Émeraude » (relu après rechargement)
+- ⬜ Décisions du titulaire : dépôt public du code source, éditeur et adresse de contact
+- ✅ Serveur d'o2switch mis à jour le 28/12/2026 : archive vérifiée par son empreinte, migration passée, `APPLE_CLIENT_IDS=fr.matthieu-lebihan.echecs` ; `/health` annonce `apple: true`, un faux jeton est refusé (401), `smoke.php` passe en entier. Copie de l'ancienne version dans `~/sites/chessarena-server.avant-apple`. Pages publiques fermées (503) faute d'éditeur et de contact
+- ⬜ Clé « Sign in with Apple » (.p8) créée et déposée par le titulaire
+- ✅ Identifiant `fr.matthieu-lebihan.echecs` enregistré dans le compte Apple par la signature automatique, avec « Sign in with Apple » ; version 1.0.0 installée et lancée sur l'iPhone le 28/12/2026 (profil valable jusqu'au 28/12/2027). L'ancienne « ChessArena » 0.2.0 est encore sur le téléphone
+- ⬜ Essai réel sur iPhone : connexion Google avec la nouvelle version ; connexion Apple (après mise à jour du serveur)
+- ⬜ Écran de consentement Google publié (sortie du mode Test)
+- ⬜ Fiche App Store Connect, compte de démonstration, archive signée, TestFlight, soumission
+- ✅ Bouton « Continuer avec Apple » vu au simulateur contre un serveur local qui annonce `apple: true` (non touché : la connexion réelle reste à essayer)
+- ⬜ Écrans en ligne non capturés
+
+## Points ouverts
+- 🟡 Licence : fichier `LICENSE` GPL-3.0 ajouté ; reste à publier le code source (voir `docs/APP-STORE.md`)
+- ✅ `CHESSARENA_API_BASE_URL` = `https://chessarena.matthieu-lebihan.fr` (Debug et Release) ; vérifié sur le simulateur : l'application lit l'état du serveur installé
+- ⬜ Essai sur iPhone physique (haptique, sons, performances de Stockfish, taille de l'app ≈ 80 Mo)
+- ⬜ Étalonner les niveaux par des matchs entre niveaux
+- ✅ Suite du serveur relancée le 28/12/2026 sur MariaDB 11.4 (image Docker déjà présente) et sur MySQL 9.1 : 51/51 sur chacune, refus de revanche entre joueurs bloqués compris
+- ✅ Préparation du déploiement (28/12/2026) : `bin/package.sh` (archive de 38 fichiers, sans tests ni `.env`), `bin/check.php`, `bin/smoke.php`, `.htaccess` de protection. Répétition faite : archive extraite, base MySQL vide, migration lancée deux fois, `check.php` « Installation prête », `smoke.php` 13 contrôles sur 13 ; `check.php` signale bien un `.env` absent et des tables manquantes
+- ✅ Archive installée sur MariaDB 11.4 et servie par Apache 2.4 avec PHP en CGI : `check.php` prêt, `smoke.php` 13/13 (l'en-tête `Authorization` arrive bien par la règle du `.htaccess`), fichiers sensibles en 403 même avec une racine mal réglée, `.well-known` servi
+- ✅ Archive reconstruite le 28/12/2026 avec les e-mails et réinstallée sur MariaDB 11.4 : `migrate.php`, `check.php` (18 tables, alerte sur l'adresse d'exemple de `MAIL_FROM`), `smoke.php` 13/13 sans aucun envoi vers les comptes d'essai
+- ✅ Voie sans terminal : import direct de `schema.sql` dans MariaDB 11.4, 16 tables et 33 index comme par `migrate.php`, réimport sans erreur
+- 🟡 Constaté chez o2switch le 28/12/2026 : PHP 8.4.29 et MariaDB 11.4.14, interrogation longue de 20 s acceptée, pare-feu qui répond 429 aux requêtes sans `User-Agent` (l'application en envoie un ; `smoke.php` corrigé). Non vérifié, y compris après installation pour ce qui suit : le serveur web propre à o2switch, PHP 8.2 ou 8.3 (seul PHP 8.4 a tourné ici), le plafond de processus PHP simultanés face à l'interrogation longue (non publié par o2switch)
+- ✅ Version *Release* compilée avec une adresse de serveur factice : la valeur de `CHESSARENA_API_BASE_URL` arrive bien dans l'application
+- ⬜ Compte Apple Developer et clé APNs pour les notifications distantes
+- ⬜ Avant publication sur l'App Store : procédure de traitement des signalements (qui les lit, sous quel délai, quelles sanctions) et adresse de contact
+
+### Envoi à App Store Connect (28/12/2026)
+
+- ✅ Archive Release signée, re-signée pour la distribution et envoyée : version 1.0.0 (build 1), « Upload succeeded » ; en cours de traitement chez Apple au moment de l'écriture
+- ✅ Fiche créée dans App Store Connect : « Cavalier Émeraude », iOS, français, `fr.matthieu-lebihan.echecs`, UGS `cavalier-emeraude-ios`, identifiant Apple 6853276997
+- ✅ Textes enregistrés : sous-titre, texte promotionnel, description, mots-clés, URL d'assistance, version 1.0.0 ; catégorie Jeux › Jeux de société et Stratégie
+- ✅ Cinq captures déposées au format 6,3" (1206 × 2622), réduites depuis les captures 6,9" : `docs/app-store/captures-6.3/`
+- ✅ Déclarations enregistrées avec l'accord de l'éditeur : aucun contenu tiers ; questionnaire d'âge (messagerie et contenu d'utilisateurs : oui ; « Concours » : fréquent, à cause des classements et tournois ; le reste : aucun) → Apple calcule **13+** ; prix gratuit, 175 pays
+- ✅ Confidentialité de l'app saisie : adresse e-mail, identifiant utilisateur, contenu de jeu, autre contenu utilisateur — fonctionnalité de l'app, liés à l'identité, sans suivi
+- ✅ Réponses de confidentialité publiées le 28/12/2026, avec l'accord de l'éditeur
+- ✅ Build 1 (1.0.0) traité par Apple et rattaché à la version
+- ✅ Copyright enregistré, repris de la fiche Klubby à la demande de l'éditeur
+- ✅ Pages publiques ouvertes sur o2switch le 28/12/2026 (`LEGAL_PUBLISHER`, `LEGAL_CONTACT_EMAIL` comme pour Klubby) : `/confidentialite.html` et `/assistance.html` répondent 200 avec l'éditeur et l'adresse de contact ; `.env` et sa copie `.env.avant-legal` répondent 403 ; test de fumée complet au vert
+- ✅ URL de la politique de confidentialité enregistrée dans App Store Connect
+- ✅ Coordonnées de contact pour la vérification enregistrées, reprises de la fiche Klubby à la demande de l'éditeur
+- ⬜ Compte de démonstration et remarques pour la vérification ; dépôt public du code source (`LEGAL_SOURCE_URL`)
+- ⬜ Soumettre pour vérification (à confirmer par l'éditeur)
+
+## Version Android (28/12/2026)
+
+Dossier `android/`. Légende : [x] fait et vérifié sur émulateur (Pixel 6, Android 15), [~] écrit et couvert par des tests unitaires mais pas essayé à la main, [ ] à faire.
+
+Socle
+- [x] Projet Gradle à huit modules, `strings.xml` en français pour tous les textes, identifiant `fr.matthieu_lebihan.echecs`
+- [x] Relecture des textes en dur : en-têtes PGN du jeu local, textes des leçons et noms d'ouvertures passés en ressources (essai avec une traduction provisoire)
+- [x] Port de ChessCore en Kotlin : 93 tests (les 89 d'origine, perft compris, et 4 de compatibilité JSON)
+- [x] Stockfish 17.1 compilé par le NDK depuis les sources iOS inchangées (6 tests sur émulateur)
+- [x] Client de l'API avec `User-Agent` et interrogation longue (14 tests)
+- [x] Icône (cavalier émeraude sur fond nuit), thèmes sombre et clair, pièces Arena, Duo et Glyphes, sons synthétisés
+- [x] Écran « Licences et crédits » (Stockfish, GPL-3.0, créations originales, bibliothèques)
+
+Phase 1 — jeu local
+- [x] Partie à deux sur l'appareil jusqu'au mat, retournement automatique, pendule 3+2
+- [x] Partie contre l'ordinateur (dix adversaires), indice, annulation, abandon, explication du coup
+- [x] Reprise de la partie après arrêt de l'application, historique, relecture
+- [~] Proposition de nulle à l'ordinateur, chute du drapeau, prémouvements, export PGN, suppression dans l'historique
+
+Phase 2 — jeu en ligne (essais contre un serveur local, comptes `@example.test`)
+- [x] Création de compte, connexion, déconnexion, vérification de l'adresse par code
+- [x] Partie classée par appariement, jouée jusqu'au mat, classement mis à jour
+- [x] Défi reçu d'un ami, nulle par accord, invitation par lien `chessarena://invite/CODE`
+- [x] Demande d'ami, messages dans les deux sens, bannière de message
+- [x] Tournoi à trois joueurs créé, lancé et terminé ; succès « Joueur de tournoi »
+- [x] Signalement, blocage, déblocage, suppression du compte
+- [~] Mot de passe oublié, revanche, modification du pseudo en ligne, reconnexion après coupure du réseau
+- [ ] Connexion Google : code prêt, jamais essayé (aucun client OAuth Android créé)
+- [ ] Connexion Apple sur Android (identifiant de service Apple et évolution du serveur nécessaires)
+
+Phase 3 — apprentissage
+- [x] Analyse d'une partie par Stockfish : courbe, bilan, coups clés
+- [x] Problèmes tactiques (résolution, indice, mauvais coup), leçons, statistiques, missions, succès
+- [x] Écran du coach et séance du jour (programme général)
+- [~] Diagnostic personnalisé du coach (demande trois parties analysées d'au moins dix coups), rappel quotidien par notification
+
+Publication
+- [ ] Compte Google Play, clé de signature, variante release réduite (R8), fiche, essais sur de vrais appareils (voir `android/README.md`)

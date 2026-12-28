@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le jeton de session (chiffré par une clé liée à l'appareil) n'est jamais sauvegardé ni transféré. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="account.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="account.xml" />
+    </device-transfer>
+</data-extraction-rules>

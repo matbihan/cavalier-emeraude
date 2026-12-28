@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Onglet Apprendre -->
+    <string name="learn_title">Apprendre</string>
+    <string name="learn_puzzles_title">Problèmes tactiques</string>
+    <string name="learn_puzzles_detail">%1$d résolus sur %2$d · niveau %3$d sur 5</string>
+    <string name="learn_analyze_title">Analyser une partie</string>
+    <string name="learn_analyze_detail">%1$d dans l\'historique</string>
+    <string name="learn_stats_title">Statistiques</string>
+    <string name="learn_stats_detail">Ouvertures, cadences, évolution</string>
+    <string name="learn_lessons_beginner">Leçons pour débuter</string>
+    <string name="learn_lessons_intermediate">Leçons de tactique et de finales</string>
+    <string name="learn_count_of">%1$d / %2$d</string>
+    <string name="learn_lesson_done">Leçon terminée</string>
+
+    <!-- Choix de la partie à analyser -->
+    <string name="learn_games_empty_title">Aucune partie</string>
+    <string name="learn_games_empty_text">Termine une partie pour pouvoir l\'analyser.</string>
+    <string name="learn_games_players">%1$s – %2$s</string>
+    <string name="learn_games_detail">%1$s · %2$s</string>
+    <string name="learn_games_in_progress">Partie non terminée</string>
+    <string name="learn_games_analyzed">Analysée</string>
+
+    <!-- Leçons -->
+    <string name="learn_lesson_step">Étape %1$d sur %2$d</string>
+    <string name="learn_lesson_prev">Étape précédente</string>
+    <string name="learn_lesson_finish">Terminer la leçon</string>
+    <string name="learn_continue">Continuer</string>
+    <string name="learn_lesson_review">Revoir la leçon</string>
+    <string name="learn_lesson_unknown_title">Leçon introuvable</string>
+    <string name="learn_lesson_unknown_text">Cette leçon ne fait pas partie du catalogue.</string>
+    <string name="learn_exact">Exact !</string>
+    <string name="learn_lesson_wrong">Ce n\'est pas le coup attendu. Réessaie.</string>
+    <string name="learn_well_played">Bien joué, continue.</string>
+    <string name="learn_lesson_your_turn">À toi : joue le coup sur l\'échiquier.</string>
+    <string name="learn_hint">Indice</string>
+    <string name="learn_show_solution">Voir la solution</string>
+
+    <!-- Problèmes -->
+    <string name="learn_puzzle_none_title">Aucun problème</string>
+    <string name="learn_puzzle_none_text">Le recueil de problèmes est vide.</string>
+    <string name="learn_theme">Thème</string>
+    <string name="learn_theme_all">Tous les thèmes</string>
+    <string name="learn_theme_mate1">Mat en 1</string>
+    <string name="learn_theme_mate2">Mat en 2</string>
+    <string name="learn_theme_mate3">Mat en 3</string>
+    <string name="learn_theme_advantage">Avantage décisif</string>
+    <string name="learn_puzzle_header">%1$d / %2$d résolus · niveau %3$d</string>
+    <string name="learn_puzzle_meta">%1$s · Difficulté %2$d sur 5</string>
+    <string name="learn_puzzle_already">Déjà résolu</string>
+    <string name="learn_puzzle_next">Problème suivant</string>
+    <string name="learn_puzzle_retry">Recommencer</string>
+    <string name="learn_solution">Solution</string>
+    <string name="learn_skip">Passer</string>
+    <string name="learn_puzzle_note">Solution calculée et vérifiée par Stockfish 17.1. La difficulté est une estimation d\'après la longueur de la solution, pas un classement Elo.</string>
+    <string name="learn_puzzle_prompt_mate1">%1$s jouent et font mat en 1 coup.</string>
+    <string name="learn_puzzle_prompt_mate">%1$s jouent et font mat en %2$d coups.</string>
+    <string name="learn_puzzle_prompt_win1">%1$s jouent : trouve le coup gagnant.</string>
+    <string name="learn_puzzle_prompt_win">%1$s jouent : trouve les %2$d coups gagnants.</string>
+    <string name="learn_side_white">Les Blancs</string>
+    <string name="learn_side_black">Les Noirs</string>
+    <string name="learn_puzzle_solved">Résolu.</string>
+    <string name="learn_puzzle_solved_first">Résolu du premier coup !</string>
+    <string name="learn_puzzle_wrong">Ce n\'est pas le bon coup. Réessaie.</string>
+    <string name="learn_puzzle_arrow">La flèche montre le coup de Stockfish. Joue-le pour continuer, ou passe au suivant.</string>
+    <string name="learn_puzzle_continue">Bien joué, continue : coup %1$d sur %2$d.</string>
+    <string name="learn_your_turn">À toi de jouer.</string>
+
+    <!-- Analyse de partie -->
+    <string name="learn_analysis_start">Analyser la partie</string>
+    <string name="learn_analysis_running">Analyse en cours… position %1$d sur %2$d</string>
+    <string name="learn_analysis_stop">Arrêter l\'analyse</string>
+    <string name="learn_engine_failed">Le moteur n\'a pas répondu. Réessaie.</string>
+    <string name="learn_analysis_intro">Stockfish évalue chaque position sur ton appareil : courbe d\'évaluation, qualité des coups et coups clés.</string>
+    <string name="learn_analysis_chart">Courbe d\'évaluation</string>
+    <string name="learn_analysis_chart_help">Au-dessus de zéro : avantage aux Blancs, en pions. Touche la courbe pour aller à un coup.</string>
+    <string name="learn_analysis_chart_description">Courbe d\'évaluation de la partie</string>
+    <string name="learn_analysis_footer">Analyse de %1$s à la profondeur %2$d. Les variantes sont celles du moteur, sans ajout.</string>
+    <string name="learn_analysis_move_title">%1$s %2$s — %3$s</string>
+    <string name="learn_analysis_best">C\'est le premier choix de Stockfish.</string>
+    <string name="learn_analysis_preferred">Stockfish préférait %1$s.</string>
+    <string name="learn_analysis_line">Variante du moteur (profondeur %2$d) : %1$s</string>
+    <string name="learn_analysis_summary">Bilan</string>
+    <string name="learn_analysis_avg_loss">Perte moyenne par coup (centipions)</string>
+    <string name="learn_analysis_key_moves">Coups clés</string>
+    <string name="learn_analysis_no_key">Aucune erreur marquante dans cette partie.</string>
+    <string name="learn_analysis_key_title">%1$s %2$s</string>
+    <string name="learn_analysis_key_detail">%1$s de %2$s · %3$s → %4$s</string>
+    <string name="learn_quality_excellent">Excellent</string>
+    <string name="learn_quality_good">Bon</string>
+    <string name="learn_quality_inaccuracy">Imprécision</string>
+    <string name="learn_quality_mistake">Erreur</string>
+    <string name="learn_quality_blunder">Erreur majeure</string>
+    <string name="learn_eval_mate_white">Mat en %1$d pour les Blancs</string>
+    <string name="learn_eval_mate_black">Mat en %1$d pour les Noirs</string>
+    <string name="learn_none">–</string>
+
+    <!-- Statistiques -->
+    <string name="learn_stats_scope">Parties prises en compte</string>
+    <string name="learn_stats_scope_all">Toutes</string>
+    <string name="learn_stats_scope_computer">Ordinateur</string>
+    <string name="learn_stats_scope_online">En ligne</string>
+    <string name="learn_stats_empty_title">Pas encore de partie</string>
+    <string name="learn_stats_empty_text">Termine une partie contre l\'ordinateur ou en ligne pour voir tes statistiques.</string>
+    <string name="learn_stats_games">Parties</string>
+    <string name="learn_stats_wins">Victoires</string>
+    <string name="learn_stats_draws">Nulles</string>
+    <string name="learn_stats_losses">Défaites</string>
+    <string name="learn_stats_moves_per_game">Coups par partie</string>
+    <string name="learn_stats_percent">%1$d %%</string>
+    <string name="learn_stats_evolution">Évolution sur huit semaines</string>
+    <string name="learn_stats_evolution_description">Résultats par semaine sur huit semaines</string>
+    <string name="learn_stats_evolution_help">Parties terminées par semaine (lundi indiqué), selon le résultat.</string>
+    <string name="learn_stats_week_description">Semaine du %1$s : %2$d victoires, %3$d nulles, %4$d défaites</string>
+    <string name="learn_stats_by_color">Par couleur</string>
+    <string name="learn_stats_with_white">Avec les Blancs</string>
+    <string name="learn_stats_with_black">Avec les Noirs</string>
+    <string name="learn_stats_by_cadence">Par cadence</string>
+    <string name="learn_stats_by_opening">Par ouverture</string>
+    <string name="learn_stats_by_opponent">Par adversaire</string>
+    <string name="learn_stats_wdl">%1$d V · %2$d N · %3$d D</string>
+    <string name="learn_stats_other_opening">Autre ouverture</string>
+    <string name="learn_stats_footer">Statistiques calculées sur cet appareil à partir de l\'historique local. Les parties à deux sur le même appareil ne sont pas comptées.</string>
+
+    <!-- Missions du jour -->
+    <string name="learn_missions_title">Missions du jour</string>
+    <string name="learn_missions_streak">%1$d j</string>
+    <plurals name="learn_missions_streak_description">
+        <item quantity="one">%1$d jour parfait de suite</item>
+        <item quantity="other">%1$d jours parfaits de suite</item>
+    </plurals>
+    <string name="learn_mission_done">Mission accomplie</string>
+    <string name="learn_mission_play_one">Termine une partie contre l\'ordinateur ou en ligne</string>
+    <string name="learn_mission_play_many">Termine %1$d parties contre l\'ordinateur ou en ligne</string>
+    <string name="learn_mission_win">Gagne une partie contre l\'ordinateur ou en ligne</string>
+    <string name="learn_mission_puzzles">Résous %1$d problèmes tactiques</string>
+    <string name="learn_mission_first_try">Résous %1$d problèmes du premier coup</string>
+    <string name="learn_mission_lesson">Termine une leçon</string>
+    <string name="learn_mission_analyse">Analyse une de tes parties</string>
+    <string name="learn_missions_all_done">Bravo, les trois missions sont accomplies. De nouvelles missions arrivent demain.</string>
+    <string name="learn_missions_help">Trois objectifs renouvelés chaque jour à minuit, réalisables hors connexion.</string>
+
+    <!-- Succès -->
+    <string name="learn_achievements_title">Succès</string>
+    <string name="learn_achievements_count">%1$d succès sur %2$d</string>
+    <string name="learn_achievements_help">Calculés à partir de tes parties, de tes problèmes et de tes leçons sur cet appareil.</string>
+    <string name="learn_category_play">Jeu</string>
+    <string name="learn_category_online">En ligne</string>
+    <string name="learn_category_training">Entraînement</string>
+    <string name="learn_achievement_unlocked">Obtenu</string>
+    <string name="learn_achievement_locked">À obtenir</string>
+    <string name="learn_banner_unlocked">Succès obtenu : %1$s</string>
+    <string name="learn_banner_unlocked_many">%1$d succès obtenus</string>
+    <string name="learn_achievement_first_game_title">Premiers pas</string>
+    <string name="learn_achievement_first_game_detail">Terminer une partie contre l\'ordinateur ou en ligne</string>
+    <string name="learn_achievement_first_win_title">Première victoire</string>
+    <string name="learn_achievement_first_win_detail">Gagner une partie</string>
+    <string name="learn_achievement_ten_wins_title">Dix victoires</string>
+    <string name="learn_achievement_ten_wins_detail">Gagner 10 parties</string>
+    <string name="learn_achievement_fifty_games_title">Habitué</string>
+    <string name="learn_achievement_fifty_games_detail">Terminer 50 parties</string>
+    <string name="learn_achievement_streak_3_title">Sur sa lancée</string>
+    <string name="learn_achievement_streak_3_detail">Gagner 3 parties de suite</string>
+    <string name="learn_achievement_black_win_title">Côté obscur</string>
+    <string name="learn_achievement_black_win_detail">Gagner avec les Noirs</string>
+    <string name="learn_achievement_quick_mate_title">Mat éclair</string>
+    <string name="learn_achievement_quick_mate_detail">Mater en 20 coups ou moins</string>
+    <string name="learn_achievement_level_5_title">Tombeur de capitaine</string>
+    <string name="learn_achievement_level_5_detail">Battre l\'adversaire de niveau 5</string>
+    <string name="learn_achievement_level_8_title">Tombeur de maître</string>
+    <string name="learn_achievement_level_8_detail">Battre l\'adversaire de niveau 8</string>
+    <string name="learn_achievement_online_debut_title">Entrée dans l\'arène</string>
+    <string name="learn_achievement_online_debut_detail">Terminer une partie en ligne</string>
+    <string name="learn_achievement_online_wins_5_title">Compétiteur</string>
+    <string name="learn_achievement_online_wins_5_detail">Gagner 5 parties en ligne</string>
+    <string name="learn_achievement_tournament_title">Joueur de tournoi</string>
+    <string name="learn_achievement_tournament_detail">Aller au bout d\'un tournoi</string>
+    <string name="learn_achievement_puzzles_10_title">Œil tactique</string>
+    <string name="learn_achievement_puzzles_10_detail">Résoudre 10 problèmes</string>
+    <string name="learn_achievement_puzzles_50_title">Tacticien</string>
+    <string name="learn_achievement_puzzles_50_detail">Résoudre 50 problèmes</string>
+    <string name="learn_achievement_first_try_10_title">Coup d\'œil</string>
+    <string name="learn_achievement_first_try_10_detail">Résoudre 10 problèmes du premier coup</string>
+    <string name="learn_achievement_first_lesson_title">Élève appliqué</string>
+    <string name="learn_achievement_first_lesson_detail">Terminer une leçon</string>
+    <string name="learn_achievement_all_lessons_title">Diplômé</string>
+    <string name="learn_achievement_all_lessons_detail">Terminer toutes les leçons</string>
+    <string name="learn_achievement_analyst_title">Analyste</string>
+    <string name="learn_achievement_analyst_detail">Analyser 3 parties</string>
+    <string name="learn_achievement_perfect_week_title">Assidu</string>
+    <string name="learn_achievement_perfect_week_detail">Accomplir toutes les missions du jour, 7 jours</string>
+
+    <!-- Rappels -->
+    <string name="learn_reminder_section">Notifications</string>
+    <string name="learn_reminder_toggle">Rappel des missions du jour</string>
+    <string name="learn_reminder_time">Heure du rappel</string>
+    <string name="learn_reminder_time_value">%1$02d:%2$02d</string>
+    <plurals name="learn_reminder_pending">
+        <item quantity="one">%1$d rappel planifié sur les 7 prochains jours.</item>
+        <item quantity="other">%1$d rappels planifiés sur les 7 prochains jours.</item>
+    </plurals>
+    <string name="learn_reminder_none_pending">Aucun rappel planifié pour l\'instant.</string>
+    <string name="learn_reminder_open_settings">Autoriser les notifications dans les réglages</string>
+    <string name="learn_reminder_footer">Le rappel est une notification locale, planifiée sur l\'appareil : il ne sonne pas le jour où tes missions sont déjà faites, et se replanifie à chaque ouverture de l\'application. Android peut le présenter avec quelques minutes de retard. Cette section ne règle que ce rappel.</string>
+    <string name="learn_reminder_channel">Rappel des missions du jour</string>
+    <string name="learn_reminder_notification_title">Tes missions du jour t\'attendent</string>
+    <string name="learn_reminder_notification_text">Une partie, quelques problèmes, un peu d\'étude : trois objectifs à accomplir aujourd\'hui.</string>
+
+    <!-- Coach -->
+    <string name="learn_coach_title">Coach</string>
+    <string name="learn_coach_card_title">Coach personnel</string>
+    <plurals name="learn_coach_card_session">
+        <item quantity="one">Séance du jour : %1$d min · %2$d étape sur %3$d</item>
+        <item quantity="other">Séance du jour : %1$d min · %2$d étapes sur %3$d</item>
+    </plurals>
+    <string name="learn_coach_headline_waiting">Diagnostic en attente de parties analysées</string>
+    <string name="learn_coach_headline_none">Aucune faiblesse marquée sur %1$d parties</string>
+    <string name="learn_coach_games_analyzed">parties analysées</string>
+    <string name="learn_coach_moves_studied">coups étudiés</string>
+    <string name="learn_coach_loss_per_move">perte par coup</string>
+    <string name="learn_coach_percent">%1$s %%</string>
+    <string name="learn_coach_dash">—</string>
+    <string name="learn_coach_batch_running">Analyse de la partie %1$d sur %2$d… position %3$d sur %4$d</string>
+    <plurals name="learn_coach_pending">
+        <item quantity="one">%1$d partie récente n\'est pas encore analysée.</item>
+        <item quantity="other">%1$d parties récentes ne sont pas encore analysées.</item>
+    </plurals>
+    <plurals name="learn_coach_analyze_pending">
+        <item quantity="one">Analyser cette partie</item>
+        <item quantity="other">Analyser ces %1$d parties</item>
+    </plurals>
+    <string name="learn_coach_analysis_help">Stockfish étudie chaque position sur l\'appareil : compte quelques secondes à une minute par partie.</string>
+    <string name="learn_coach_weaknesses">Tes points faibles</string>
+    <string name="learn_coach_need_games">Joue quelques parties contre l\'ordinateur ou en ligne : le coach a besoin d\'au moins %1$d parties analysées pour se prononcer.</string>
+    <plurals name="learn_coach_missing_games">
+        <item quantity="one">Il manque %1$d partie analysée : en dessous de %2$d, le coach ne se prononce pas. Seules comptent les parties d\'au moins dix coups contre l\'ordinateur ou en ligne.</item>
+        <item quantity="other">Il manque %1$d parties analysées : en dessous de %2$d, le coach ne se prononce pas. Seules comptent les parties d\'au moins dix coups contre l\'ordinateur ou en ligne.</item>
+    </plurals>
+    <string name="learn_coach_no_weakness">Aucune faiblesse ne ressort nettement de ces %1$d parties. Le programme du jour reste un entraînement général.</string>
+    <string name="learn_coach_phase_loss">Perte d\'espérance de gain par coup</string>
+    <string name="learn_phase_opening">Ouverture</string>
+    <string name="learn_phase_middlegame">Milieu de partie</string>
+    <string name="learn_phase_endgame">Finale</string>
+    <string name="learn_coach_phase_help">Ouverture : dix premiers coups. Finale : au plus une dame et une pièce mineure par camp. %1$d, %2$d et %3$d coups étudiés.</string>
+    <string name="learn_coach_session">Séance du jour</string>
+    <string name="learn_minutes">%1$d min</string>
+    <string name="learn_coach_start_session">Commencer la séance</string>
+    <string name="learn_coach_resume_session">Continuer la séance</string>
+    <string name="learn_coach_session_done">Séance terminée. Une nouvelle séance t\'attend demain.</string>
+    <string name="learn_coach_session_personal">Programme construit à partir de tes points faibles ; il change quand ton diagnostic change.</string>
+    <string name="learn_coach_session_general">Programme général : il deviendra personnel dès que le coach aura relevé un point faible.</string>
+    <string name="learn_coach_footer">Le diagnostic repose sur les %1$d dernières parties d\'au moins dix coups, analysées par Stockfish 17.1 à profondeur %2$d. Chaque constat est un décompte fait sur tes coups ; aucune variante n\'est inventée. Sur peu de parties, il reste une indication, pas une certitude.</string>
+    <string name="learn_coach_example">Contre %1$s, %2$de coup : %3$s</string>
+    <string name="learn_coach_step_done">Étape terminée</string>
+    <plurals name="learn_coach_step_mistakes">
+        <item quantity="one">Rejoue %1$d de tes erreurs</item>
+        <item quantity="other">Rejoue %1$d de tes erreurs</item>
+    </plurals>
+    <string name="learn_coach_step_lesson">Leçon : %1$s</string>
+    <string name="learn_coach_step_puzzles_theme">%1$d problèmes : %2$s</string>
+    <string name="learn_coach_step_puzzles">%1$d problèmes tactiques</string>
+    <string name="learn_coach_step_general">%1$s · entraînement général</string>
+    <string name="learn_coach_step_reason">%1$s · travaille : %2$s</string>
+    <string name="learn_coach_step_unknown_title">Étape introuvable</string>
+    <string name="learn_coach_step_unknown_text">Cette étape ne fait plus partie de la séance du jour.</string>
+
+    <string name="learn_weakness_hanging_title">Tu laisses des pièces en prise</string>
+    <string name="learn_weakness_missed_title">Tu passes à côté de gains tactiques</string>
+    <string name="learn_weakness_king_title">Ton roi reste trop longtemps au centre</string>
+    <string name="learn_weakness_conversion_title">Tu ne convertis pas tes positions gagnantes</string>
+    <string name="learn_weakness_opening_title">L\'ouverture te coûte cher</string>
+    <string name="learn_weakness_middlegame_title">Le milieu de partie te coûte cher</string>
+    <string name="learn_weakness_endgame_title">Les finales te coûtent cher</string>
+    <string name="learn_weakness_pawn_endings_title">Les finales de pions te posent problème</string>
+    <string name="learn_weakness_hasty_title">Tu joues trop vite aux moments critiques</string>
+    <string name="learn_weakness_opening_time_title">Tu dépenses trop de temps en début de partie</string>
+    <string name="learn_weakness_hanging_short">pièces en prise</string>
+    <string name="learn_weakness_missed_short">gains tactiques manqués</string>
+    <string name="learn_weakness_king_short">sécurité du roi</string>
+    <string name="learn_weakness_conversion_short">conclusion des positions gagnantes</string>
+    <string name="learn_weakness_opening_short">ouverture</string>
+    <string name="learn_weakness_middlegame_short">milieu de partie</string>
+    <string name="learn_weakness_endgame_short">finales</string>
+    <string name="learn_weakness_pawn_endings_short">finales de pions</string>
+    <string name="learn_weakness_hasty_short">coups précipités</string>
+    <string name="learn_weakness_opening_time_short">gestion du temps</string>
+    <string name="learn_weakness_hanging_advice">Avant de lâcher une pièce, regarde chaque pièce adverse qui peut prendre au coup suivant.</string>
+    <string name="learn_weakness_missed_advice">À chaque coup, passe en revue les échecs et les prises possibles avant de choisir.</string>
+    <string name="learn_weakness_king_advice">Développe tes pièces mineures et roque avant d\'ouvrir le centre.</string>
+    <string name="learn_weakness_conversion_advice">Avec l\'avantage, simplifie : échange des pièces et garde ton roi à l\'abri.</string>
+    <string name="learn_weakness_opening_advice">Occupe le centre, sors cavaliers et fous, ne joue pas deux fois la même pièce.</string>
+    <string name="learn_weakness_middlegame_advice">Vérifie ce que menace le dernier coup adverse avant de lancer ton propre plan.</string>
+    <string name="learn_weakness_endgame_advice">En finale, le roi est une pièce d\'attaque : amène-le vers le centre et vers les pions.</string>
+    <string name="learn_weakness_hasty_advice">Quand la position se tend, prends au moins quelques secondes pour vérifier ton coup.</string>
+    <string name="learn_weakness_opening_time_advice">Joue les coups de développement naturels plus vite et garde ton temps pour le milieu de partie.</string>
+    <string name="learn_evidence_hanging">%1$d fois en %2$d parties, le premier choix de Stockfish a pris aussitôt une pièce que ton coup laissait mal défendue.</string>
+    <string name="learn_evidence_missed">%1$d fois en %2$d parties, le premier choix de Stockfish gagnait une pièce ou gardait un mat forcé, et tu as joué autre chose.</string>
+    <string name="learn_evidence_king">Dans %1$d parties sur %2$d, tu n\'avais pas roqué au 12e coup.</string>
+    <string name="learn_evidence_king_checks">Erreurs suivies d\'un échec immédiat sur ce roi : %1$d.</string>
+    <string name="learn_evidence_conversion">Stockfish te donnait une position gagnante dans %1$d parties ; tu n\'en as pas gagné %2$d.</string>
+    <string name="learn_evidence_phase">Tu y perds en moyenne %1$s %% d\'espérance de gain par coup, contre %2$s %% sur l\'ensemble (%3$d coups, dont %4$d erreurs).</string>
+    <string name="learn_evidence_pawn_endings">%1$d erreurs en %2$d coups joués dans des finales de pions.</string>
+    <string name="learn_evidence_hasty">%1$d de tes %2$d erreurs chronométrées ont été jouées en moins de 3 secondes.</string>
+    <string name="learn_evidence_opening_time">En moyenne %1$s %% de ton temps initial part dans les dix premiers coups (%2$d parties avec pendule).</string>
+
+    <!-- Séance du coach -->
+    <string name="learn_mistakes_title">Tes erreurs</string>
+    <string name="learn_mistakes_progress">Erreur %1$d sur %2$d</string>
+    <string name="learn_mistakes_done_title">Erreurs revues</string>
+    <string name="learn_mistakes_none">Aucune erreur à rejouer pour l\'instant.</string>
+    <plurals name="learn_mistakes_done_text">
+        <item quantity="one">Tu as revu %1$d position tirée de tes parties.</item>
+        <item quantity="other">Tu as revu %1$d positions tirées de tes parties.</item>
+    </plurals>
+    <string name="learn_mistake_header">Contre %1$s, %2$de coup</string>
+    <string name="learn_mistake_prompt">Tu as joué %1$s : l\'évaluation est passée de %2$s à %3$s. %4$s jouent : retrouve le coup que Stockfish préférait.</string>
+    <string name="learn_mistake_finish">Terminer</string>
+    <string name="learn_mistake_next">Erreur suivante</string>
+    <string name="learn_mistake_line_title">Variante de Stockfish</string>
+    <string name="learn_mistake_note">Coup et variante calculés par %1$s à profondeur %2$d, tels qu\'enregistrés dans l\'analyse de ta partie. Seul son premier choix est accepté ici : d\'autres coups peuvent être presque aussi bons.</string>
+    <string name="learn_mistake_solved">C\'est le coup de Stockfish.</string>
+    <string name="learn_mistake_solved_first">C\'est le coup de Stockfish, trouvé du premier coup !</string>
+    <string name="learn_mistake_arrow">La flèche montre le premier choix de Stockfish.</string>
+    <string name="learn_mistake_wrong">Ce n\'est pas le premier choix de Stockfish. Réessaie.</string>
+    <string name="learn_coach_puzzles_title">Problèmes du jour</string>
+    <string name="learn_coach_puzzles_done_title">Problèmes terminés</string>
+    <string name="learn_coach_puzzles_done_text">Tu as travaillé %1$d problèmes aujourd\'hui.</string>
+    <string name="learn_coach_puzzles_progress">%1$d / %2$d · %3$s · niveau %4$d</string>
+    <string name="learn_coach_back_to_session">Retour à la séance</string>
+</resources>

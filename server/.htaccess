@@ -1,0 +1,5 @@
+# Protection de secours : si la racine web pointait par erreur sur ce dossier au lieu de public/,
+# la configuration et le schéma ne doivent pas être téléchargeables.
+<FilesMatch "^(\.env.*|schema\.sql|VERSION|composer\.(json|lock))$">
+    Require all denied
+</FilesMatch>

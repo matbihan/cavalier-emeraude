@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Adresse de l'API multijoueur : réglage de compilation CHESSARENA_API_BASE_URL. -->
+	<key>ChessArenaAPIBaseURL</key>
+	<string>$(CHESSARENA_API_BASE_URL)</string>
+	<!-- Connexion avec Google : identifiant client OAuth iOS, réglage de compilation CHESSARENA_GOOGLE_CLIENT_ID (vide : bouton masqué). -->
+	<key>ChessArenaGoogleClientID</key>
+	<string>$(CHESSARENA_GOOGLE_CLIENT_ID)</string>
+	<!-- Dépôt public du code source (licence GPL) : réglage de compilation CHESSARENA_SOURCE_URL (vide : lien masqué). -->
+	<key>ChessArenaSourceURL</key>
+	<string>$(CHESSARENA_SOURCE_URL)</string>
+	<!-- Chiffrement : uniquement HTTPS et les fonctions du système, exemptés de déclaration d'exportation. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<!-- Autorise http://localhost pour le serveur de développement ; la production reste en HTTPS. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<!-- Liens d'invitation : chessarena://invite/CODE -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>fr.matthieu-lebihan.echecs.invite</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>chessarena</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

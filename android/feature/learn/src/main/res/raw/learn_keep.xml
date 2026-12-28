@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ces textes sont lus par leur nom (ContentTexts.kt) : la réduction des ressources ne doit pas les retirer. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@string/learn_lesson_*,@string/learn_opening_*" />

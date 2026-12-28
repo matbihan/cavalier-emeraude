@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Erreurs réseau -->
+    <string name="online_error_network">Connexion au serveur impossible. Vérifie ta connexion.</string>
+    <string name="online_not_configured">Le serveur multijoueur n\'est pas configuré dans cette version.</string>
+    <string name="online_error_http">Le serveur a répondu par une erreur (%1$d).</string>
+    <string name="online_error_decoding">Réponse du serveur illisible.</string>
+    <string name="online_error_unauthenticated">Connexion requise.</string>
+
+    <!-- Compte -->
+    <string name="online_account_title">Compte en ligne</string>
+    <string name="online_account_mode_sign_in">Connexion</string>
+    <string name="online_account_mode_sign_up">Créer un compte</string>
+    <string name="online_field_email">Adresse e-mail</string>
+    <string name="online_field_username">Pseudo (3 à 20 caractères)</string>
+    <string name="online_field_password">Mot de passe</string>
+    <string name="online_field_new_account_password">Mot de passe (8 caractères minimum)</string>
+    <string name="online_field_new_password">Nouveau mot de passe (8 caractères minimum)</string>
+    <string name="online_field_code">Code à 6 chiffres</string>
+    <string name="online_action_sign_in">Se connecter</string>
+    <string name="online_action_create_account">Créer mon compte</string>
+    <string name="online_action_google">Continuer avec Google</string>
+    <string name="online_google_failed">La connexion avec Google n\'a pas abouti. Réessaie.</string>
+    <string name="online_action_forgot_password">Mot de passe oublié ?</string>
+    <string name="online_account_sign_up_note">Ton adresse e-mail sert à te connecter et à retrouver ton compte si tu oublies ton mot de passe. Ton pseudo et ton classement sont visibles des autres joueurs. Tu peux supprimer ton compte à tout moment depuis le profil.</string>
+    <string name="online_account_reset_unavailable">La réinitialisation du mot de passe par e-mail n\'est pas disponible sur ce serveur.</string>
+    <string name="online_reset_title">Mot de passe oublié</string>
+    <string name="online_reset_intro">Nous t\'enverrons un code à 6 chiffres pour choisir un nouveau mot de passe.</string>
+    <string name="online_reset_code_sent">Si un compte existe pour cette adresse, un code vient de lui être envoyé. Il est valable 15 minutes. Pense à regarder dans les courriers indésirables.</string>
+    <string name="online_action_receive_code">Recevoir un code</string>
+    <string name="online_action_change_password">Changer le mot de passe</string>
+    <string name="online_action_other_address">Utiliser une autre adresse</string>
+    <string name="online_action_sign_in_or_create">Se connecter ou créer un compte</string>
+    <string name="online_account_username">Pseudo en ligne</string>
+    <string name="online_rename_title">Modifier mon pseudo</string>
+    <string name="online_action_save">Enregistrer</string>
+    <string name="online_email_verified">Adresse vérifiée</string>
+    <string name="online_action_verify_email">Vérifier mon adresse…</string>
+    <string name="online_rating_no_game">Aucune partie</string>
+    <string name="online_rating_record">%1$d V · %2$d N · %3$d D</string>
+    <string name="online_action_sign_out">Se déconnecter</string>
+    <string name="online_action_delete_account">Supprimer mon compte…</string>
+    <string name="online_account_footer">Classements Glicko-2 des parties classées. Le « ? » indique un classement provisoire. L\'avatar choisi ci-dessus est aussi celui que voient tes adversaires.</string>
+    <string name="online_profile_offline">Profil en ligne indisponible hors connexion.</string>
+    <string name="online_verify_title">Vérifier mon adresse</string>
+    <string name="online_verify_intro">Saisis le code à 6 chiffres reçu à %1$s. Il est valable 15 minutes : si tu ne l\'as pas ou s\'il a expiré, demande-en un nouveau.</string>
+    <string name="online_verify_resent">Nouveau code envoyé.</string>
+    <string name="online_action_verify">Vérifier</string>
+    <string name="online_action_resend_code">Envoyer un nouveau code</string>
+    <string name="online_delete_title">Supprimer le compte</string>
+    <string name="online_delete_warning">Ton compte, ton adresse e-mail et tes classements seront supprimés définitivement. Tes parties resteront visibles de tes adversaires sous le nom « Compte supprimé ». Cette action est irréversible.</string>
+    <string name="online_action_delete_forever">Supprimer définitivement mon compte</string>
+    <string name="online_signed_out_notice">Connecte-toi à ton compte en ligne pour accéder à cette page.</string>
+
+    <!-- Section « En ligne » de l'onglet Jouer -->
+    <string name="online_section_title">En ligne</string>
+    <string name="online_section_signed_out">Affronte d\'autres joueurs en parties classées ou invite un ami. Un compte gratuit est nécessaire.</string>
+    <string name="online_section_active_game">Tu as une partie en ligne en cours. Sa pendule continue de tourner.</string>
+    <string name="online_action_resume_game">Reprendre la partie en cours</string>
+    <string name="online_section_intro">Partie classée contre un joueur de ton niveau, ou partie amicale avec un ami.</string>
+    <string name="online_ranked_game">Partie classée</string>
+    <string name="online_invite_title">Inviter un ami</string>
+    <string name="online_action_have_code">J\'ai un code</string>
+    <string name="online_friends_title">Amis</string>
+    <string name="online_tournaments_title">Tournois</string>
+    <plurals name="online_badge_news">
+        <item quantity="one">%1$d nouveauté</item>
+        <item quantity="other">%1$d nouveautés</item>
+    </plurals>
+    <string name="online_cadence">Cadence</string>
+
+    <!-- Recherche d'un adversaire -->
+    <string name="online_seek_searching">Recherche d\'un adversaire…</string>
+    <string name="online_seek_elapsed">%1$s · %2$d s</string>
+    <string name="online_seek_widening">L\'écart de classement accepté s\'élargit avec l\'attente.</string>
+    <string name="online_action_cancel_seek">Annuler la recherche</string>
+    <string name="online_action_seek">Chercher un adversaire</string>
+    <plurals name="online_seek_rating">
+        <item quantity="one">Ton classement %1$s : %2$s · %3$d partie</item>
+        <item quantity="other">Ton classement %1$s : %2$s · %3$d parties</item>
+    </plurals>
+
+    <!-- Invitation -->
+    <string name="online_invite_code_label">Code d\'invitation</string>
+    <string name="online_invite_code_spoken">Code %1$s</string>
+    <string name="online_action_share_link">Partager le lien</string>
+    <string name="online_invite_share_message">Rejoins-moi pour une partie d\'échecs sur Cavalier Émeraude. Code : %1$s</string>
+    <string name="online_invite_waiting">En attente de ton ami… L\'invitation expire au bout d\'une heure.</string>
+    <string name="online_action_cancel_invitation">Annuler l\'invitation</string>
+    <string name="online_invite_expired">L\'invitation a expiré.</string>
+    <string name="online_invite_your_color">Ta couleur</string>
+    <string name="online_color_white">Blancs</string>
+    <string name="online_color_random">Aléatoire</string>
+    <string name="online_color_black">Noirs</string>
+    <string name="online_invite_casual_note">Les parties amicales ne comptent pas pour le classement.</string>
+    <string name="online_action_create_invitation">Créer l\'invitation</string>
+    <string name="online_join_title">Rejoindre une partie</string>
+    <string name="online_join_placeholder">Code à 6 caractères</string>
+    <string name="online_join_bad_format">Ce code n\'a pas le bon format.</string>
+    <string name="online_join_already_accepted">Cette invitation a déjà été acceptée.</string>
+    <string name="online_join_expired">Cette invitation a expiré.</string>
+    <string name="online_join_invites_you">%1$s t\'invite</string>
+    <string name="online_join_details">%1$s · partie amicale · %2$s</string>
+    <string name="online_join_you_play_white">tu joues les Blancs</string>
+    <string name="online_join_you_play_black">tu joues les Noirs</string>
+    <string name="online_join_random_colors">couleurs tirées au sort</string>
+    <string name="online_action_accept_and_play">Accepter et jouer</string>
+    <string name="online_action_see_invitation">Voir l\'invitation</string>
+
+    <!-- Classement -->
+    <string name="online_leaderboard_title">Classement</string>
+    <string name="online_action_refresh">Actualiser</string>
+    <string name="online_leaderboard_signed_out">Connecte-toi pour consulter le classement et y figurer après ta première partie classée.</string>
+    <string name="online_leaderboard_your_rank">Ton rang</string>
+    <string name="online_leaderboard_rank">nº %1$d</string>
+    <string name="online_leaderboard_not_ranked">Joue une partie classée dans cette cadence pour entrer au classement.</string>
+    <string name="online_leaderboard_empty">Aucun joueur classé dans cette cadence pour l\'instant.</string>
+    <string name="online_leaderboard_footer">Classement Glicko-2. Le « ? » signale un classement provisoire, encore peu fiable faute de parties.</string>
+    <plurals name="online_leaderboard_games">
+        <item quantity="one">%1$d partie classée</item>
+        <item quantity="other">%1$d parties classées</item>
+    </plurals>
+    <string name="online_rating_card_title">Classement en ligne</string>
+    <string name="online_rating_card_empty">Aucune partie classée dans cette cadence pour l\'instant.</string>
+    <string name="online_rating_card_hint">Classement après chaque partie classée. Touche la courbe pour lire une valeur.</string>
+    <string name="online_rating_card_point">Partie %1$d · %2$s</string>
+    <plurals name="online_rating_chart_description">
+        <item quantity="one">Évolution du classement %1$s sur %2$d partie classée</item>
+        <item quantity="other">Évolution du classement %1$s sur %2$d parties classées</item>
+    </plurals>
+
+    <!-- Partie en ligne -->
+    <string name="online_game_title">Partie en ligne</string>
+    <string name="online_game_title_tournament">Partie de tournoi</string>
+    <string name="online_game_title_rated">Partie classée</string>
+    <string name="online_game_title_casual">Partie amicale</string>
+    <string name="online_game_loading">Chargement de la partie…</string>
+    <string name="online_game_reconnecting">Connexion perdue. Reconnexion en cours… La pendule continue de tourner.</string>
+    <string name="online_draw_offered_to_me">Ton adversaire propose la nulle.</string>
+    <string name="online_draw_offered_by_me">Nulle proposée. En attente de la réponse de ton adversaire.</string>
+    <string name="online_action_accept">Accepter</string>
+    <string name="online_action_decline">Refuser</string>
+    <string name="online_start_your_move_forfeit">À toi de jouer ton premier coup : %1$d s avant de perdre par forfait.</string>
+    <string name="online_start_your_move_abort">À toi de jouer ton premier coup : %1$d s avant annulation.</string>
+    <string name="online_start_waiting_opponent">En attente du premier coup de ton adversaire (%1$d s).</string>
+    <string name="online_opponent_offline">Ton adversaire semble déconnecté. Sa pendule continue de tourner.</string>
+    <string name="online_action_result">Résultat</string>
+    <string name="online_action_back_to_live">Revenir à la position actuelle</string>
+    <string name="online_action_offer_draw">Proposer la nulle</string>
+    <string name="online_action_abort">Annuler</string>
+    <string name="online_action_resign">Abandonner</string>
+    <string name="online_abort_title">Annuler la partie ?</string>
+    <string name="online_resign_title">Abandonner la partie ?</string>
+    <string name="online_action_abort_game">Annuler la partie</string>
+    <string name="online_action_continue_game">Continuer la partie</string>
+    <string name="online_abort_message">Aucun coup n\'a été échangé : le classement ne changera pas.</string>
+    <string name="online_resign_message">L\'abandon compte comme une défaite.</string>
+    <string name="online_result_win">Victoire !</string>
+    <string name="online_result_loss">Défaite</string>
+    <string name="online_result_draw">Partie nulle</string>
+    <string name="online_result_aborted">Partie annulée</string>
+    <string name="online_result_rating">Classement %1$s</string>
+    <string name="online_result_casual">Partie amicale : le classement ne change pas.</string>
+    <string name="online_result_next_round_started">La ronde suivante a commencé : ton adversaire t\'attend.</string>
+    <string name="online_action_next_round">Jouer la ronde suivante</string>
+    <string name="online_result_tournament_note">Partie de tournoi : s\'il reste une ronde, elle commence quand toutes les parties sont finies.</string>
+    <string name="online_rematch_waiting">Revanche proposée, en attente…</string>
+    <string name="online_action_accept_rematch">Accepter la revanche</string>
+    <string name="online_action_offer_rematch">Proposer une revanche</string>
+    <string name="online_action_review">Revoir la partie</string>
+    <string name="online_action_report_opponent">Signaler l\'adversaire</string>
+    <string name="online_reason_checkmate">Par échec et mat</string>
+    <string name="online_reason_resignation">Par abandon</string>
+    <string name="online_reason_timeout">Au temps</string>
+    <string name="online_reason_stalemate">Par pat</string>
+    <string name="online_reason_insufficient_material">Matériel insuffisant pour mater</string>
+    <string name="online_reason_fifty_moves">Règle des 50 coups</string>
+    <string name="online_reason_repetition">Triple répétition de la position</string>
+    <string name="online_reason_agreement">Par accord mutuel</string>
+    <string name="online_reason_timeout_insufficient">Temps écoulé, mais l\'adversaire ne peut plus mater</string>
+    <string name="online_reason_forfeit">Par forfait : le premier coup n\'a pas été joué à temps</string>
+    <string name="online_reason_aborted">Partie annulée avant le premier coup de chaque camp. Le classement ne change pas.</string>
+    <string name="online_pgn_event_rated">Cavalier Émeraude - partie classée</string>
+    <string name="online_pgn_event_casual">Cavalier Émeraude - partie amicale</string>
+    <string name="online_pgn_site">Cavalier Émeraude</string>
+
+    <!-- Amis -->
+    <string name="online_presence_online">En ligne</string>
+    <string name="online_presence_offline">Hors ligne</string>
+    <string name="online_friend_add_title">Ajouter un ami</string>
+    <string name="online_friends_incoming">Demandes reçues</string>
+    <string name="online_friend_decline">Refuser la demande de %1$s</string>
+    <string name="online_friends_mine">Mes amis (%1$d)</string>
+    <string name="online_friends_empty">Tu n\'as pas encore d\'ami. Cherche un joueur par son pseudo pour lui envoyer une demande.</string>
+    <string name="online_action_search_player">Chercher un joueur</string>
+    <plurals name="online_unread_messages">
+        <item quantity="one">%1$d message non lu</item>
+        <item quantity="other">%1$d messages non lus</item>
+    </plurals>
+    <string name="online_friend_write">Écrire à %1$s</string>
+    <string name="online_friend_more">Autres actions pour %1$s</string>
+    <string name="online_action_remove_friend">Retirer de mes amis</string>
+    <string name="online_action_report">Signaler</string>
+    <string name="online_action_block">Bloquer</string>
+    <string name="online_friends_outgoing">Demandes envoyées</string>
+    <string name="online_block_title">Bloquer %1$s ?</string>
+    <string name="online_block_message">Vous ne pourrez plus vous écrire, vous défier ni être appariés. Ce joueur n\'en est pas averti.</string>
+    <string name="online_action_block_and_erase">Bloquer et effacer la conversation</string>
+    <string name="online_friend_remove_title">Retirer %1$s de tes amis ?</string>
+    <string name="online_action_remove_and_erase">Retirer et effacer la conversation</string>
+    <string name="online_search_placeholder">Pseudo du joueur</string>
+    <string name="online_search_too_short">Saisis au moins deux caractères du pseudo.</string>
+    <string name="online_search_no_match">Aucun joueur ne correspond.</string>
+    <string name="online_relation_friend">Ami</string>
+    <string name="online_relation_outgoing">Demande envoyée</string>
+    <string name="online_action_add">Ajouter</string>
+    <string name="online_banner_friend_request_title">Demande d\'ami</string>
+    <string name="online_banner_friend_request_text">%1$s souhaite t\'ajouter.</string>
+
+    <!-- Défis -->
+    <string name="online_challenge_title">Défier %1$s</string>
+    <string name="online_challenge_waiting">En attente de la réponse de %1$s…</string>
+    <string name="online_challenge_waiting_note">Ton ami voit le défi s\'il a l\'application ouverte. Le défi expire au bout de cinq minutes.</string>
+    <string name="online_action_cancel_challenge">Annuler le défi</string>
+    <string name="online_challenge_casual_note">Partie amicale, couleurs tirées au sort : le classement ne change pas.</string>
+    <string name="online_action_send_challenge">Envoyer le défi</string>
+    <string name="online_challenge_declined">%1$s a refusé le défi.</string>
+    <string name="online_challenge_expired">Le défi a expiré sans réponse.</string>
+    <string name="online_challenge_received">Défi reçu</string>
+    <string name="online_challenge_received_message">%1$s te propose une partie amicale en %2$s %3$s.</string>
+    <string name="online_challenge_banner_title">Défi</string>
+
+    <!-- Messages -->
+    <string name="online_conversation_title">Conversation</string>
+    <string name="online_conversation_empty">Aucun message. Écris le premier !</string>
+    <string name="online_conversation_placeholder">Message</string>
+    <string name="online_action_send">Envoyer</string>
+    <string name="online_message_read">%1$s · Lu</string>
+    <string name="online_report_or_block">Signaler ou bloquer</string>
+
+    <!-- Signalement et blocage -->
+    <string name="online_report_title">Signaler %1$s</string>
+    <string name="online_report_reason">Motif</string>
+    <string name="online_report_reason_cheating">Triche (aide d\'un moteur)</string>
+    <string name="online_report_reason_insults">Propos déplacés</string>
+    <string name="online_report_reason_username">Pseudo inapproprié</string>
+    <string name="online_report_reason_other">Autre</string>
+    <string name="online_report_details">Précision (facultative)</string>
+    <string name="online_report_details_placeholder">Ce qui s\'est passé</string>
+    <string name="online_report_also_block">Bloquer aussi ce joueur</string>
+    <string name="online_report_note">Le signalement est enregistré puis examiné à la main : aucune sanction n\'est automatique.</string>
+    <string name="online_report_note_insults">Le signalement est enregistré puis examiné à la main : aucune sanction n\'est automatique. Les derniers messages que ce joueur t\'a envoyés y sont joints.</string>
+    <string name="online_action_send_report">Envoyer le signalement</string>
+    <string name="online_report_sent">Signalement envoyé</string>
+    <string name="online_report_sent_blocked">%1$s est bloqué : vous ne pouvez plus vous écrire, vous défier ni être appariés.</string>
+    <string name="online_report_sent_thanks">Merci. Tu peux aussi bloquer ce joueur depuis ta liste d\'amis.</string>
+    <string name="online_blocked_title">Joueurs bloqués</string>
+    <string name="online_blocked_empty">Tu n\'as bloqué aucun joueur.</string>
+    <string name="online_action_unblock">Débloquer</string>
+    <string name="online_blocked_note">Un joueur bloqué ne peut plus t\'écrire, te défier, t\'ajouter en ami ni être apparié avec toi. Il n\'en est pas averti. Dans un tournoi, vous pouvez encore être opposés.</string>
+
+    <!-- Tournois -->
+    <string name="online_tournament_title">Tournoi</string>
+    <string name="online_tournaments_intro">Tournois toutes rondes de 3 à 8 joueurs : chacun affronte tous les autres. Les parties ne comptent pas pour le classement.</string>
+    <string name="online_tournaments_mine">Mes tournois</string>
+    <string name="online_tournaments_mine_empty">Tu ne participes à aucun tournoi.</string>
+    <string name="online_tournaments_open">Ouverts aux inscriptions</string>
+    <string name="online_tournaments_open_empty">Aucun tournoi n\'attend de joueurs. Crée le tien !</string>
+    <string name="online_tournament_create">Créer un tournoi</string>
+    <string name="online_tournament_status_open">Inscriptions ouvertes · %1$d / %2$d joueurs</string>
+    <string name="online_tournament_status_running">Ronde %1$d sur %2$d</string>
+    <string name="online_tournament_status_finished">Terminé</string>
+    <string name="online_tournament_organized_by">Organisé par %1$s</string>
+    <string name="online_tournament_new_title">Nouveau tournoi</string>
+    <string name="online_tournament_name">Nom du tournoi</string>
+    <string name="online_tournament_name_placeholder">Par exemple : Blitz du vendredi</string>
+    <string name="online_tournament_name_rule">De 3 à 40 caractères.</string>
+    <string name="online_tournament_max_players">Jusqu\'à %1$d joueurs</string>
+    <string name="online_tournament_fewer_players">Un joueur de moins</string>
+    <string name="online_tournament_more_players">Un joueur de plus</string>
+    <string name="online_tournament_create_note">Tu lances le tournoi quand au moins trois joueurs sont inscrits. Avec un nombre impair, un joueur est exempt à chaque ronde et marque un point.</string>
+    <string name="online_action_create_tournament">Créer le tournoi</string>
+    <string name="online_tournament_gone">Ce tournoi n\'existe plus : son organisateur l\'a annulé.</string>
+    <string name="online_tournament_format">%1$s %2$s · toutes rondes</string>
+    <string name="online_tournament_registered">Inscrits</string>
+    <string name="online_tournament_organizer">Organisateur</string>
+    <string name="online_action_start_tournament">Lancer le tournoi</string>
+    <string name="online_tournament_needs_three">Il faut au moins 3 joueurs pour lancer le tournoi.</string>
+    <string name="online_action_cancel_tournament">Annuler le tournoi</string>
+    <string name="online_tournament_joined_note">Tu es inscrit. Garde l\'application ouverte : la première ronde démarre dès que l\'organisateur lance le tournoi.</string>
+    <string name="online_action_leave_tournament">Me désinscrire</string>
+    <string name="online_action_join_tournament">M\'inscrire</string>
+    <string name="online_tournament_my_game_note">Ta partie de cette ronde est en cours. Joue ton premier coup dans la minute, sinon tu perds par forfait.</string>
+    <string name="online_action_join_my_game">Rejoindre ma partie</string>
+    <string name="online_tournament_standings">Classement</string>
+    <string name="online_tournament_final_standings">Classement final</string>
+    <string name="online_tournament_column_player">Joueur</string>
+    <string name="online_tournament_column_games">Parties</string>
+    <string name="online_tournament_column_tiebreak">Dép.</string>
+    <string name="online_tournament_column_points">Points</string>
+    <string name="online_tournament_standings_note">Dép. : départage Sonneborn-Berger. Victoire 1 point, nulle ½, exempt 1 point.</string>
+    <string name="online_tournament_round">Ronde %1$d</string>
+    <string name="online_tournament_bye">%1$s : exempt</string>
+    <string name="online_tournament_result_running">en cours</string>
+    <string name="online_tournament_result_double_forfeit">0-0 (double forfait)</string>
+</resources>

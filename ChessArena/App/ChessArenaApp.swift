@@ -1,0 +1,266 @@
+import ChessCore
+import Observation
+import SwiftUI
+
+/// Racine de l'état applicatif : services partagés et partie affichée.
+@Observable
+final class AppModel {
+    let settings: AppSettings
+    let store: GameStore
+    let feedback: FeedbackPlayer
+    let account = AccountModel()
+    let training = TrainingStore()
+    let engagement: EngagementStore
+    let social: SocialModel
+    let coach: CoachStore
+
+    /// Partie affichée en plein écran, le cas échéant.
+    var activeSession: GameSession?
+    /// Partie en ligne affichée en plein écran, le cas échéant.
+    var onlineSession: OnlineGameSession?
+    var selectedTab = AppTab.home
+    /// Code reçu par un lien d'invitation, en attente de traitement par l'onglet Jouer.
+    var pendingInviteCode: String?
+    /// Écrans empilés dans l'onglet Jouer (amis, conversation, tournois).
+    var playPath: [PlayRoute] = []
+    /// Bannières en attente d'affichage, la première étant visible.
+    private(set) var banners: [AppBanner] = []
+
+    init() {
+        let settings = AppSettings()
+        self.settings = settings
+        let store = GameStore()
+        self.store = store
+        feedback = FeedbackPlayer(settings: settings)
+        let engagement = EngagementStore(store: store, training: training)
+        self.engagement = engagement
+        social = SocialModel(account: account)
+        let coach = CoachStore(store: store, training: training)
+        self.coach = coach
+
+        store.onArchive = { [weak self] record in
+            if let result = record.humanResult { engagement.handle(.gameFinished(won: result == .win)) }
+            coach.refresh()
+            self?.announceUnlocks()
+        }
+        store.onDelete = { coach.refresh() }
+        training.onEvent = { [weak self] event in
+            engagement.handle(event)
+            self?.announceUnlocks()
+        }
+        coach.onAnalysis = { [weak self] in self?.noteAnalysisCompleted() }
+        social.onBanner = { [weak self] in self?.banners.append($0) }
+        announceUnlocks()
+    }
+
+    /// Une analyse de partie vient d'aboutir.
+    func noteAnalysisCompleted() {
+        engagement.handle(.analysisCompleted)
+        coach.refresh()
+        announceUnlocks()
+    }
+
+    /// Annonce les succès nouvellement obtenus (regroupés s'il y en a plusieurs).
+    func announceUnlocks() {
+        let unlocked = engagement.pendingUnlocks
+        guard !unlocked.isEmpty else { return }
+        engagement.pendingUnlocks = []
+        if unlocked.count == 1, let achievement = unlocked.first {
+            banners.append(AppBanner(symbol: achievement.symbol, title: String(localized: "Succès obtenu : \(achievement.title)"), text: achievement.detail))
+        } else {
+            banners.append(AppBanner(
+                symbol: "rosette", title: String(localized: "\(unlocked.count) succès obtenus"),
+                text: unlocked.map(\.title).joined(separator: ", ")
+            ))
+        }
+    }
+
+    func show(_ banner: AppBanner) {
+        banners.append(banner)
+    }
+
+    func dismiss(_ banner: AppBanner) {
+        banners.removeAll { $0.id == banner.id }
+    }
+
+    /// Appui sur une bannière : ouvre l'écran concerné, ou la liste des succès.
+    func open(_ banner: AppBanner) {
+        dismiss(banner)
+        guard activeSession == nil, onlineSession == nil else { return }
+        if let route = banner.route {
+            selectedTab = .play
+            playPath = route == .friends ? [.friends] : [.friends, route]
+        } else {
+            selectedTab = .profile
+            showAchievements = true
+        }
+    }
+
+    /// Demande à l'onglet Profil d'afficher les succès.
+    var showAchievements = false
+
+    private var services: GameServices {
+        GameServices(settings: settings, store: store, feedback: feedback)
+    }
+
+    /// Démarre une nouvelle partie. Une éventuelle partie en cours non terminée est remplacée.
+    func start(_ setup: GameSetup) {
+        activeSession?.close()
+        store.clearCurrent()
+        settings.lastSetup = setup
+        activeSession = GameSession(setup: setup, services: services)
+    }
+
+    /// Reprend la partie sauvegardée.
+    func resume() {
+        guard let snapshot = store.current else { return }
+        if let session = GameSession(snapshot: snapshot, services: services) {
+            activeSession = session
+        } else {
+            store.clearCurrent()
+        }
+    }
+
+    func closeGame() {
+        activeSession?.close()
+        activeSession = nil
+    }
+
+    // MARK: - Parties en ligne
+
+    /// Ouvre (ou rouvre) une partie en ligne ; elle continue côté serveur si l'écran est fermé.
+    func openOnlineGame(_ id: String) {
+        guard onlineSession?.id != id else { return }
+        closeGame()
+        onlineSession?.close()
+        account.noteActiveGame(id)
+        onlineSession = OnlineGameSession(id: id, account: account, services: services) { [weak self] next in
+            self?.openOnlineGame(next)
+        }
+    }
+
+    func closeOnlineGame() {
+        onlineSession?.close()
+        onlineSession = nil
+        Task { await account.refresh() }
+    }
+
+    func handle(url: URL) {
+        guard let code = ServerConfig.inviteCode(from: url) else { return }
+        pendingInviteCode = code
+        selectedTab = .play
+    }
+}
+
+enum AppTab: Hashable {
+    case home, play, learn, leaderboard, profile
+}
+
+@main
+struct ChessArenaApp: App {
+    @State private var model = AppModel()
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environment(model)
+                .environment(model.settings)
+                .environment(model.store)
+                .environment(model.account)
+                .environment(model.training)
+                .environment(model.engagement)
+                .environment(model.coach)
+                .preferredColorScheme(model.settings.appearance.colorScheme)
+                .tint(Theme.emerald)
+                .onOpenURL { model.handle(url: $0) }
+                .task { await model.account.refresh() }
+        }
+    }
+}
+
+struct RootView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
+
+    private var canPresentChallenge: Bool { model.activeSession == nil && model.onlineSession == nil }
+
+    var body: some View {
+        @Bindable var model = model
+        TabView(selection: $model.selectedTab) {
+            NavigationStack { HomeView() }
+                .tabItem { Label("Accueil", systemImage: "house.fill") }
+                .tag(AppTab.home)
+            NavigationStack(path: $model.playPath) { PlayView() }
+                .tabItem { Label("Jouer", systemImage: "gamecontroller.fill") }
+                .badge(model.social.badgeCount)
+                .tag(AppTab.play)
+            NavigationStack { LearnView() }
+                .tabItem { Label("Apprendre", systemImage: "book.fill") }
+                .tag(AppTab.learn)
+            NavigationStack { LeaderboardView() }
+                .tabItem { Label("Classement", systemImage: "trophy.fill") }
+                .tag(AppTab.leaderboard)
+            NavigationStack { ProfileView() }
+                .tabItem { Label("Profil", systemImage: "person.crop.circle.fill") }
+                .tag(AppTab.profile)
+        }
+        .fullScreenCover(item: $model.activeSession) { session in
+            GameView(session: session)
+                .environment(model)
+                .environment(model.settings)
+                .environment(model.store)
+                .preferredColorScheme(model.settings.appearance.colorScheme)
+        }
+        .fullScreenCover(item: $model.onlineSession) { session in
+            OnlineGameView(session: session)
+                .environment(model)
+                .environment(model.settings)
+                .environment(model.store)
+                .environment(model.account)
+                .preferredColorScheme(model.settings.appearance.colorScheme)
+                .overlay { BannerOverlay().environment(model) }
+        }
+        .overlay { BannerOverlay() }
+        .alert(
+            "Défi reçu",
+            isPresented: Binding(
+                get: { model.social.incomingChallenge != nil && canPresentChallenge },
+                set: { _ in }
+            ),
+            presenting: model.social.incomingChallenge
+        ) { challenge in
+            Button("Accepter") { Task { await answer(challenge, accept: true) } }
+            Button("Refuser", role: .cancel) { Task { await answer(challenge, accept: false) } }
+        } message: { challenge in
+            let control = TimeControl(initialMs: challenge.initialMs, incrementMs: challenge.incrementMs)
+            Text("\(challenge.from.username) te propose une partie amicale en \(control.category.frenchName) \(control.label).")
+        }
+        .task(id: "\(model.account.isSignedIn)-\(scenePhase == .active)") {
+            guard scenePhase == .active else { return }
+            await model.social.run()
+        }
+        .onChange(of: scenePhase) {
+            model.activeSession?.setActive(scenePhase == .active)
+            if scenePhase == .active {
+                model.onlineSession?.resync()
+                model.engagement.refresh()
+                Task { await model.account.refresh() }
+            }
+        }
+    }
+
+    private func answer(_ challenge: RemoteChallenge, accept: Bool) async {
+        model.social.markChallengeHandled(challenge.id)
+        do {
+            if accept {
+                let envelope: ChallengeEnvelope = try await model.account.request("POST", "/challenges/\(challenge.id)/accept")
+                if let gameID = envelope.challenge.gameId { model.openOnlineGame(gameID) }
+            } else {
+                let _: OKResponse = try await model.account.request("DELETE", "/challenges/\(challenge.id)")
+            }
+        } catch {
+            model.show(AppBanner(symbol: "exclamationmark.triangle.fill", title: String(localized: "Défi"), text: describe(error)))
+        }
+        await model.social.refresh()
+    }
+}

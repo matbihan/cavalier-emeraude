@@ -1,0 +1,131 @@
+# Cavalier Émeraude — application Android
+
+Version Android native de l'application d'échecs « Cavalier Émeraude » (nom interne ChessArena) :
+Kotlin, Jetpack Compose, Material 3. Elle reprend les fonctions de l'application iOS et parle au même
+serveur (`/api/v1`). Identifiant d'application : `fr.matthieu_lebihan.echecs`.
+
+L'application embarque le moteur Stockfish 17.1 (GPL-3.0) : elle est donc distribuée sous GPL-3.0, comme le
+reste du projet (`../LICENSE`). L'écran Profil → « Licences et crédits » le mentionne.
+
+## État au 28/12/2026
+
+L'application se compile, passe ses tests et tourne sur émulateur (Pixel 6, Android 15, arm64).
+Elle n'est **pas publiée** : aucune clé de signature de publication, aucun compte Google Play, aucun
+client OAuth n'a été créé. Voir « Ce qu'il reste pour publier ».
+
+## Outillage
+
+| Outil | Version utilisée |
+|---|---|
+| JDK | 17 |
+| Android SDK | plateforme 36 (`compileSdk` 36, `minSdk` 26, `targetSdk` 36) |
+| NDK | 27.1.12297006 |
+| CMake | 3.22.1 |
+| Gradle | 8.14.3 (wrapper fourni), plugin Android 8.13.2, Kotlin 2.3.21 |
+| PHP | 8.x, seulement pour lancer le serveur local pendant les essais en ligne |
+
+`local.properties` (non versionné) doit contenir `sdk.dir=/chemin/vers/Android/sdk`. Les bibliothèques sont
+téléchargées par Gradle depuis Google Maven et Maven Central à la première compilation.
+
+## Modules
+
+| Module | Rôle |
+|---|---|
+| `:core` | Règles du jeu (port de `Packages/ChessCore`) : positions, coups légaux, SAN, PGN, pendule, problèmes, leçons, coach, missions. Kotlin pur, sans Android. Lit `puzzles.json` du projet iOS, sans le copier. |
+| `:engine` | Stockfish 17.1 compilé par le NDK à partir des sources du projet iOS (`ChessArena/Engine/Stockfish`), inchangées, avec son réseau NNUE embarqué. arm64-v8a seulement. |
+| `:network` | Client de l'API (OkHttp, kotlinx.serialization), interrogation longue, en-tête `User-Agent`. Kotlin pur. |
+| `:common` | Thème, composants, pièces dessinées, échiquier, sons synthétisés, réglages, historique local, contrat de navigation entre modules. |
+| `:feature:play` | Partie contre l'ordinateur et à deux sur l'appareil, pendules, historique, relecture, export PGN. |
+| `:feature:online` | Compte, appariement classé, invitations, amis, messages, défis, tournois, signalement, blocage, suppression de compte, classement. |
+| `:feature:learn` | Analyse des parties, problèmes tactiques, leçons, statistiques, missions, succès, coach, rappel quotidien. |
+| `:app` | Application : onglets, navigation, accueil, profil et réglages, licences. |
+
+Les modules de fonctionnalités ne se connaissent pas : ils passent par `AppNavigator`, `BannerCenter` et
+`AppEvents` (dans `:common`), câblés par `:app`. Tous les textes sont dans les `strings.xml` (français par
+défaut, prêts pour la traduction ; préfixes `play_`, `online_`, `learn_`, `app_`).
+
+Cas particuliers de la traduction :
+- Les textes des onze leçons et les 52 noms d'ouvertures restent écrits dans le catalogue de `:core` (repris de
+  l'application iOS), mais l'écran les lit dans `feature/learn/src/main/res/values/content.xml`, sous des noms
+  calculés (`ContentTexts.kt`). `ContentTextsTest` échoue si ce fichier ne suit plus le catalogue ; il écrit la
+  version attendue dans `feature/learn/build/content.xml`, à recopier.
+- Les énoncés de `puzzles.json` ne contiennent pas de texte ; les thèmes sont traduits par `strings.xml`.
+- Restent en dur, volontairement : les prénoms des adversaires virtuels, les noms propres (« Stockfish ») et les
+  messages d'erreur internes écrits dans le journal.
+
+## Compiler et installer
+
+```bash
+cd android
+./gradlew :app:assembleDebug            # APK : app/build/outputs/apk/debug/app-debug.apk (≈ 110 Mo, réseau NNUE compris)
+./gradlew :app:installDebug             # sur l'émulateur ou l'appareil arm64 branché
+```
+
+La première compilation construit Stockfish (quelques minutes).
+
+## Variables
+
+Aucun secret dans le code ni dans le dépôt. Les réglages se passent en `-Pnom=valeur`, dans
+`gradle.properties` ou dans `local.properties` :
+
+| Propriété | Défaut | Rôle |
+|---|---|---|
+| `chessarena.apiBaseUrl` | `https://chessarena.matthieu-lebihan.fr` | Adresse du serveur. Vide : le jeu en ligne affiche « serveur non configuré ». |
+| `chessarena.googleClientId` | vide | Identifiant client OAuth Google pour Android (valeur publique). Vide : pas de bouton Google. |
+| `chessarena.sourceUrl` | vide | Adresse du dépôt public du code source, affichée dans l'écran des licences. |
+
+Essai contre un serveur local (l'émulateur joint la machine hôte par `10.0.2.2` ; le HTTP en clair n'est
+autorisé que dans la variante debug) :
+
+```bash
+cd server && PORT=8090 sh bin/serve.sh
+cd android && ./gradlew :app:installDebug -Pchessarena.apiBaseUrl=http://10.0.2.2:8090
+```
+
+En développement, le serveur écrit les e-mails (codes de vérification) dans `server/var/mail`.
+
+## Tests
+
+```bash
+./gradlew test                                  # tous les tests unitaires (JVM)
+./gradlew :engine:connectedDebugAndroidTest     # Stockfish réel, sur émulateur ou appareil arm64
+```
+
+Résultats du 28/12/2026 (0 échec) :
+
+| Module | Tests | Contenu |
+|---|---|---|
+| `:core` | 93 | les 89 tests de ChessCore portés (perft sur six positions compris) + 4 de compatibilité avec le format JSON de l'application iOS |
+| `:network` | 14 | requêtes, erreurs, `User-Agent`, interrogation longue (serveur simulé) |
+| `:engine` | 2 + 6 sur appareil | analyse des réponses UCI ; sur appareil : recherche, mat, MultiPV, niveau, arrêt |
+| `:common` | 17 | suivi des pièces de l'échiquier, pendule affichée, notation française, sons, réglages, historique |
+| `:feature:play` | 40 | déroulement d'une partie, ordinateur (répertoire, déviation), annulation, nulle, drapeau, reprise, explication des coups |
+| `:feature:online` | 57 | compte, session de partie en ligne, boîte de réception, connexion Google (PKCE), messages d'erreur, liens d'invitation |
+| `:feature:learn` | 44 | progression, missions et succès, analyse, coach, statistiques, rappels, concordance des textes de leçons avec les ressources |
+
+Il n'y a pas de tests d'interface automatisés : les écrans ont été vérifiés à la main sur l'émulateur (voir
+la section Android de `../TASKS.md` pour le détail de ce qui a été vérifié ou non).
+
+## Connexions Google et Apple
+
+- **Google** : le code est prêt (code d'autorisation + PKCE dans un onglet personnalisé, puis `POST /auth/google`).
+  Le bouton n'apparaît que si `chessarena.googleClientId` est renseigné **et** si le serveur annonce Google.
+  Il faut créer un client OAuth pour Android dans la console Google (nom du paquet + empreinte SHA-1 de la clé
+  de signature) et faire accepter cet identifiant par le serveur comme audience. Jamais essayé contre Google.
+- **Apple** : pas de bouton. Sur Android, « Se connecter avec Apple » passe par le Web et demande un
+  identifiant de service Apple, une adresse de retour https et une évolution du serveur. Un compte créé avec
+  Apple sur iPhone ne peut donc pas encore se connecter sur Android.
+
+## Ce qu'il reste pour publier sur Google Play
+
+1. Décisions du titulaire, communes avec l'App Store : dépôt public du code (GPL-3.0), contact d'assistance.
+2. Compte développeur Google Play (payant, vérification d'identité).
+3. Clé de signature de publication (Play App Signing) et configuration `signingConfigs` de la variante release,
+   hors dépôt ; activer la réduction du code (R8) et vérifier la variante release sur appareil.
+4. Client OAuth Google pour Android, puis essai réel de la connexion ; décision sur la connexion Apple.
+5. Liens d'invitation en https (App Links) : aujourd'hui seul `chessarena://invite/CODE` ouvre l'application.
+6. Essais sur de vrais téléphones (tailles d'écran, Android 8 à 16, TalkBack, sons, vibrations, notifications).
+7. Fiche Play Store : captures, description, classification du contenu, formulaire « Sécurité des données »
+   (compte, e-mail, messages entre amis, suppression de compte dans l'application et page web de suppression).
+8. Format Android App Bundle (`./gradlew :app:bundleRelease`) ; l'ABI x86_64 n'est pas compilée (inutile sur
+   téléphone, nécessaire seulement pour un émulateur Intel).

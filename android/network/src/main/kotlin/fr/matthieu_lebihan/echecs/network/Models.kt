@@ -1,0 +1,264 @@
+package fr.matthieu_lebihan.echecs.network
+
+import kotlinx.serialization.Serializable
+
+// Données échangées avec l'API. Les noms de champs sont ceux du serveur.
+
+@Serializable
+data class RatingInfo(
+    val rating: Int,
+    val deviation: Int,
+    val provisional: Boolean,
+    val games: Int,
+    val wins: Int,
+    val draws: Int,
+    val losses: Int,
+) {
+    /** « 1500? » tant que le classement est provisoire. */
+    val label: String get() = "$rating${if (provisional) "?" else ""}"
+}
+
+@Serializable
+data class RemoteUser(
+    val id: String,
+    val username: String,
+    val avatar: String,
+    val ratings: Map<String, RatingInfo> = emptyMap(),
+    val email: String? = null,
+    /** Absent sur les profils publics. */
+    val emailVerified: Boolean? = null,
+    /** Faux pour un compte ouvert avec Google ou Apple qui n'a jamais choisi de mot de passe. */
+    val hasPassword: Boolean? = null,
+)
+
+@Serializable
+data class HealthResponse(
+    val status: String,
+    val longPollSeconds: Int? = null,
+    /** Le serveur sait-il envoyer des e-mails (vérification d'adresse, mot de passe oublié) ? */
+    val email: Boolean? = null,
+    val google: Boolean? = null,
+    val apple: Boolean? = null,
+)
+
+@Serializable
+data class RatingHistory(val category: String, val initialRating: Int, val points: List<Point>) {
+    @Serializable
+    data class Point(
+        /** Nombre de parties classées jouées dans la cadence, celle-ci comprise. */
+        val games: Int,
+        val rating: Int,
+        /** Millisecondes depuis 1970. */
+        val at: Long,
+    )
+}
+
+@Serializable
+data class AuthResponse(
+    val token: String,
+    val user: RemoteUser,
+    /** Présent après une connexion avec Google ou Apple : vrai si le compte vient d'être créé. */
+    val created: Boolean? = null,
+)
+
+@Serializable
+data class MeResponse(val user: RemoteUser, val activeGameId: String? = null)
+
+@Serializable
+data class UserEnvelope(val user: RemoteUser)
+
+@Serializable
+data class OkResponse(val ok: Boolean)
+
+@Serializable
+data class RemotePlayer(
+    val id: String,
+    val username: String,
+    val avatar: String,
+    val rating: Int,
+    val ratingAfter: Int? = null,
+)
+
+@Serializable
+data class RemoteGame(
+    val id: String,
+    val white: RemotePlayer,
+    val black: RemotePlayer,
+    /** « w » ou « b ». */
+    val you: String? = null,
+    val initialMs: Int,
+    val incrementMs: Int,
+    val category: String,
+    val rated: Boolean,
+    /** « active », « finished » ou « aborted ». */
+    val status: String,
+    val result: String? = null,
+    val reason: String? = null,
+    val moves: List<String>,
+    val whiteMs: Long,
+    val blackMs: Long,
+    val running: String? = null,
+    val startDeadlineMs: Long? = null,
+    val drawOfferBy: String? = null,
+    val rematchOfferBy: String? = null,
+    val nextGameId: String? = null,
+    /** Tournoi auquel appartient la partie, le cas échéant. */
+    val tournamentId: String? = null,
+    val opponentOnline: Boolean = false,
+    val version: Int,
+    val createdAt: Long,
+) {
+    val isActive: Boolean get() = status == "active"
+}
+
+@Serializable
+data class GameEnvelope(val game: RemoteGame)
+
+@Serializable
+data class SeekStatus(val status: String, val gameId: String? = null)
+
+@Serializable
+data class RemoteInvitation(
+    val code: String,
+    val creator: Creator,
+    val initialMs: Int,
+    val incrementMs: Int,
+    val creatorColor: String,
+    val gameId: String? = null,
+    val expired: Boolean = false,
+) {
+    @Serializable
+    data class Creator(val id: String, val username: String, val avatar: String)
+}
+
+@Serializable
+data class InvitationEnvelope(val invitation: RemoteInvitation)
+
+@Serializable
+data class LeaderboardEntry(
+    val rank: Int,
+    val userId: String,
+    val username: String,
+    val avatar: String,
+    val rating: Int,
+    val provisional: Boolean,
+    val games: Int,
+)
+
+@Serializable
+data class LeaderboardResponse(val category: String, val entries: List<LeaderboardEntry>, val me: LeaderboardEntry? = null)
+
+@Serializable
+data class SocialUser(
+    val id: String,
+    val username: String,
+    val avatar: String,
+    val online: Boolean? = null,
+    val unread: Int? = null,
+    /** « none », « friend », « incoming » ou « outgoing » (résultats de recherche). */
+    val relation: String? = null,
+)
+
+@Serializable
+data class FriendsResponse(val friends: List<SocialUser>, val incoming: List<SocialUser>, val outgoing: List<SocialUser>)
+
+@Serializable
+data class UserSearchResponse(val users: List<SocialUser>)
+
+@Serializable
+data class RelationResponse(val relation: String)
+
+@Serializable
+data class ChatMessage(val id: String, val mine: Boolean, val body: String, val createdAt: Long, val read: Boolean)
+
+@Serializable
+data class ConversationResponse(val friend: SocialUser, val messages: List<ChatMessage>)
+
+@Serializable
+data class RemoteChallenge(
+    val id: String,
+    val from: SocialUser,
+    val to: SocialUser,
+    val initialMs: Int,
+    val incrementMs: Int,
+    /** « pending », « accepted », « declined » ou « expired ». */
+    val status: String,
+    val gameId: String? = null,
+    val expiresAt: Long,
+)
+
+@Serializable
+data class ChallengeEnvelope(val challenge: RemoteChallenge)
+
+@Serializable
+data class InboxResponse(
+    val requests: List<SocialUser>,
+    val unread: List<Thread>,
+    val challenges: List<RemoteChallenge>,
+    val activeGameId: String? = null,
+) {
+    @Serializable
+    data class Thread(val from: SocialUser, val count: Int, val preview: String, val latestAt: Long)
+}
+
+@Serializable
+data class RemoteTournament(
+    val id: String,
+    val name: String,
+    val organizer: Player,
+    val initialMs: Int,
+    val incrementMs: Int,
+    val maxPlayers: Int,
+    val playerCount: Int,
+    /** « open », « running » ou « finished ». */
+    val status: String,
+    val round: Int,
+    val rounds: Int,
+    val joined: Boolean,
+    val isOrganizer: Boolean,
+    val standings: List<Standing>? = null,
+    val schedule: List<Round>? = null,
+    val myGameId: String? = null,
+) {
+    @Serializable
+    data class Player(val id: String, val username: String, val avatar: String? = null)
+
+    @Serializable
+    data class Standing(val user: Player, val points: Double, val played: Int, val tieBreak: Double, val rank: Int)
+
+    @Serializable
+    data class Pairing(
+        val board: Int,
+        val white: Player? = null,
+        val black: Player? = null,
+        /** « 1-0 », « 0-1 », « 1/2-1/2 », « bye », « 0-0 » ou nul tant que la partie se joue. */
+        val result: String? = null,
+        val gameId: String? = null,
+    )
+
+    @Serializable
+    data class Round(val round: Int, val pairings: List<Pairing>)
+}
+
+@Serializable
+data class TournamentListResponse(val open: List<RemoteTournament>, val mine: List<RemoteTournament>)
+
+@Serializable
+data class TournamentEnvelope(val tournament: RemoteTournament)
+
+// Corps des requêtes
+
+@Serializable data class RegisterRequest(val email: String, val username: String, val password: String)
+@Serializable data class LoginRequest(val email: String, val password: String)
+@Serializable data class ProfileUpdateRequest(val username: String? = null, val avatar: String? = null)
+@Serializable data class PasswordRequest(val password: String)
+@Serializable data class GoogleSignInRequest(val idToken: String, val nonce: String)
+@Serializable data class EmailRequest(val email: String)
+@Serializable data class CodeRequest(val code: String)
+@Serializable data class PasswordResetRequest(val email: String, val code: String, val password: String)
+@Serializable data class TimeControlRequest(val initialMs: Int, val incrementMs: Int, val color: String? = null)
+@Serializable data class MoveRequest(val uci: String, val ply: Int)
+@Serializable data class UserIdBody(val userId: String)
+@Serializable data class MessageBody(val body: String)
+@Serializable data class ReportBody(val userId: String, val reason: String, val details: String? = null, val gameId: String? = null)
+@Serializable data class TournamentRequest(val name: String, val initialMs: Int, val incrementMs: Int, val maxPlayers: Int)

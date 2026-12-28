@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="default_player_name">Joueur</string>
+
+    <!-- Échiquier -->
+    <string name="board_description">Échiquier</string>
+    <string name="board_white_to_move">Trait aux Blancs</string>
+    <string name="board_black_to_move">Trait aux Noirs</string>
+    <string name="board_promotion">Promotion</string>
+    <string name="board_theme_emerald">Émeraude</string>
+    <string name="board_theme_night">Nuit</string>
+    <string name="board_theme_sand">Sable</string>
+    <string name="board_theme_slate">Ardoise</string>
+    <string name="piece_style_arena">Arena</string>
+    <string name="piece_style_duo">Duo</string>
+    <string name="piece_style_glyphs">Glyphes</string>
+
+    <!-- Pièces et camps -->
+    <string name="piece_pawn">pion</string>
+    <string name="piece_knight">cavalier</string>
+    <string name="piece_bishop">fou</string>
+    <string name="piece_rook">tour</string>
+    <string name="piece_queen">dame</string>
+    <string name="piece_king">roi</string>
+    <string name="piece_white_format">%1$s blanc</string>
+    <string name="piece_black_format">%1$s noir</string>
+    <string name="color_white_side">Blancs</string>
+    <string name="color_black_side">Noirs</string>
+
+    <!-- Fin de partie -->
+    <string name="outcome_white_wins">Victoire des Blancs</string>
+    <string name="outcome_black_wins">Victoire des Noirs</string>
+    <string name="outcome_draw">Partie nulle</string>
+    <string name="reason_checkmate">par échec et mat</string>
+    <string name="reason_resignation">par abandon</string>
+    <string name="reason_timeout">au temps</string>
+    <string name="reason_stalemate">par pat</string>
+    <string name="reason_insufficient_material">position morte : matériel insuffisant</string>
+    <string name="reason_fivefold">quintuple répétition de la position</string>
+    <string name="reason_seventy_five">règle des 75 coups</string>
+    <string name="reason_threefold">triple répétition réclamée</string>
+    <string name="reason_fifty">règle des 50 coups réclamée</string>
+    <string name="reason_agreement">par accord mutuel</string>
+    <string name="reason_timeout_insufficient">temps écoulé, mais l\'adversaire ne peut plus mater</string>
+    <string name="result_victory">Victoire !</string>
+    <string name="result_defeat">Défaite</string>
+
+    <!-- Cadences -->
+    <string name="category_bullet">Bullet</string>
+    <string name="category_blitz">Blitz</string>
+    <string name="category_rapid">Rapide</string>
+    <string name="category_classical">Classique</string>
+    <string name="no_clock">Sans pendule</string>
+
+    <!-- Partie -->
+    <string name="clock_remaining_format">Temps restant %1$s</string>
+    <string name="computer_thinking">L\'ordinateur réfléchit</string>
+    <string name="to_move">Au trait</string>
+    <string name="no_move_played">Aucun coup joué</string>
+
+    <!-- Actions communes -->
+    <string name="action_rematch">Revanche</string>
+    <string name="action_review_game">Revoir la partie</string>
+    <string name="action_close">Fermer</string>
+    <string name="action_back">Retour</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_ok">OK</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_confirm">Confirmer</string>
+</resources>

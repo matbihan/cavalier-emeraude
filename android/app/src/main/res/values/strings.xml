@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cavalier Émeraude</string>
+
+    <!-- Onglets -->
+    <string name="app_tab_home">Accueil</string>
+    <string name="app_tab_play">Jouer</string>
+    <string name="app_tab_learn">Apprendre</string>
+    <string name="app_tab_leaderboard">Classement</string>
+    <string name="app_tab_profile">Profil</string>
+    <string name="app_tab_play_badge">%1$d notification(s)</string>
+
+    <!-- Accueil -->
+    <plurals name="app_home_games_played">
+        <item quantity="one">%1$d partie jouée sur cet appareil</item>
+        <item quantity="many">%1$d parties jouées sur cet appareil</item>
+        <item quantity="other">%1$d parties jouées sur cet appareil</item>
+    </plurals>
+    <string name="app_home_win_streak">Série de victoires</string>
+    <string name="app_home_play_now">Jouer maintenant</string>
+    <string name="app_home_quick_ai">Contre %1$s (niveau %2$d) · %3$s</string>
+    <string name="app_home_quick_local">Partie locale à deux joueurs · %1$s</string>
+    <string name="app_home_resume_title">Reprendre la partie en cours</string>
+    <plurals name="app_home_resume_detail">
+        <item quantity="one">%1$s – %2$s · %3$d coup</item>
+        <item quantity="many">%1$s – %2$s · %3$d coups</item>
+        <item quantity="other">%1$s – %2$s · %3$d coups</item>
+    </plurals>
+    <string name="app_home_online_title">Partie en ligne en cours</string>
+    <string name="app_home_online_detail">Ta pendule continue de tourner : reviens vite à l\'échiquier.</string>
+    <string name="app_home_weekly">Progression hebdomadaire</string>
+    <plurals name="app_home_weekly_count">
+        <item quantity="one">%1$d partie</item>
+        <item quantity="many">%1$d parties</item>
+        <item quantity="other">%1$d parties</item>
+    </plurals>
+    <string name="app_home_weekday_initials">L,M,M,J,V,S,D</string>
+    <plurals name="app_home_day_description">
+        <item quantity="one">Jour %1$d : %2$d partie</item>
+        <item quantity="many">Jour %1$d : %2$d parties</item>
+        <item quantity="other">Jour %1$d : %2$d parties</item>
+    </plurals>
+    <string name="app_home_recent">Dernières parties</string>
+    <string name="app_home_see_all">Tout voir</string>
+    <string name="app_home_no_games">Tes parties terminées apparaîtront ici.</string>
+
+    <!-- Profil et réglages -->
+    <string name="app_profile_section">Profil</string>
+    <string name="app_profile_name">Pseudo</string>
+    <string name="app_profile_avatar_symbol">Avatar %1$d</string>
+    <string name="app_profile_avatar_color">Couleur d\'avatar %1$d</string>
+    <string name="app_profile_progress">Progression</string>
+    <string name="app_profile_achievements">Succès</string>
+    <string name="app_profile_stats_section">Statistiques contre l\'ordinateur</string>
+    <string name="app_profile_wins">Victoires</string>
+    <string name="app_profile_losses">Défaites</string>
+    <string name="app_profile_draws">Nulles</string>
+    <string name="app_profile_win_rate">Pourcentage de victoires</string>
+    <string name="app_profile_as_white">Avec les Blancs</string>
+    <string name="app_profile_as_black">Avec les Noirs</string>
+    <string name="app_profile_detailed_stats">Statistiques détaillées</string>
+    <string name="app_profile_history">Historique des parties (%1$d)</string>
+    <string name="app_profile_appearance">Apparence</string>
+    <string name="app_profile_theme">Thème</string>
+    <string name="app_appearance_dark">Sombre</string>
+    <string name="app_appearance_light">Clair</string>
+    <string name="app_appearance_system">Système</string>
+    <string name="app_profile_board">Échiquier</string>
+    <string name="app_profile_pieces">Pièces</string>
+    <string name="app_profile_show_legal">Afficher les coups possibles</string>
+    <string name="app_profile_show_coordinates">Afficher les coordonnées</string>
+    <string name="app_profile_premoves">Prémouvements contre l\'ordinateur</string>
+    <string name="app_profile_sound_section">Sons et vibrations</string>
+    <string name="app_profile_sounds">Effets sonores</string>
+    <string name="app_profile_volume">Volume</string>
+    <string name="app_profile_haptics">Retours haptiques</string>
+    <string name="app_profile_data">Données</string>
+    <string name="app_profile_erase">Effacer l\'historique local</string>
+    <string name="app_profile_erase_confirm">Effacer définitivement toutes les parties enregistrées ?</string>
+    <string name="app_profile_erase_action">Effacer l\'historique</string>
+    <string name="app_profile_about">À propos</string>
+    <string name="app_profile_privacy">Politique de confidentialité</string>
+    <string name="app_profile_support">Assistance</string>
+    <string name="app_profile_licenses">Licences et crédits</string>
+    <string name="app_profile_version">Version</string>
+    <string name="app_value_none">–</string>
+
+    <!-- Licences -->
+    <string name="app_licenses_stockfish_title">Stockfish 17.1</string>
+    <string name="app_licenses_stockfish_text">L\'intelligence artificielle et les analyses reposent sur le moteur Stockfish, © The Stockfish developers, distribué sous licence GNU GPL version 3. Son code source, inchangé, est fourni avec celui de Cavalier Émeraude, qui est par conséquent distribué sous la même licence.</string>
+    <string name="app_licenses_stockfish_site">stockfishchess.org</string>
+    <string name="app_licenses_gpl">Texte de la licence GPL-3.0</string>
+    <string name="app_licenses_source">Code source de Cavalier Émeraude</string>
+    <string name="app_licenses_original_title">Pièces, sons et identité visuelle</string>
+    <string name="app_licenses_original_text">Les jeux de pièces « Arena » et « Duo », les effets sonores (synthétisés par l\'application) et l\'identité visuelle sont des créations originales de Cavalier Émeraude. Le jeu « Glyphes » utilise les symboles d\'échecs Unicode de la police système.</string>
+    <string name="app_licenses_libraries_title">Bibliothèques Android</string>
+    <string name="app_licenses_libraries_text">L\'application utilise Kotlin et kotlinx (JetBrains), AndroidX, Jetpack Compose, Material 3 et les icônes Material (Google), ainsi qu\'OkHttp et Okio (Square), tous distribués sous licence Apache 2.0, compatible avec la GPL version 3.</string>
+    <string name="app_licenses_apache">Texte de la licence Apache 2.0</string>
+    <string name="app_link_failed">Impossible d\'ouvrir ce lien : aucun navigateur disponible.</string>
+</resources>

@@ -1,0 +1,170 @@
+# Déployer le serveur ChessArena sur o2switch
+
+État au 28/12/2026 : **le serveur est installé** sur `https://chessarena.matthieu-lebihan.fr`.
+
+| Élément | Valeur |
+|---|---|
+| Sous-domaine | `chessarena.matthieu-lebihan.fr`, certificat Let's Encrypt (extension cPanel « Let's Encrypt SSL ») |
+| Dossier | `~/sites/chessarena-server/`, racine web `public/` |
+| PHP / base | PHP 8.4.29, MariaDB 11.4.14, base `<compte>_chessarena`, utilisateur `<compte>_chess` |
+| `.env` | droits 600 ; mot de passe de la base tiré au hasard sur le serveur, présent uniquement dans ce fichier |
+| E-mails | fermés (`MAIL_TRANSPORT=none`) : créer une adresse d'expédition, puis `MAIL_TRANSPORT=mail` et `MAIL_FROM` |
+| Connexion Google | ouverte : `GOOGLE_CLIENT_IDS` du `.env` = ID client iOS du projet Google Cloud `chessarena-519117` ; `/health` renvoie `google: true` |
+| Contrôles | `check.php` : installation prête, 19 tables depuis l'ajout de la connexion Google ; `smoke.php` depuis le Mac : 13/13 |
+
+**Mis à jour le 28/12/2026** avec « Se connecter avec Apple » et les pages publiques : 20 tables, `APPLE_CLIENT_IDS=fr.matthieu-lebihan.echecs`, `/health` renvoie `apple: true`, `smoke.php` passe en entier. Pages publiques ouvertes le même jour : `LEGAL_PUBLISHER` et `LEGAL_CONTACT_EMAIL` renseignés, `/confidentialite.html` et `/assistance.html` répondent 200 (copie du `.env` d'avant : `.env.avant-legal`, droits 600, 403 de l'extérieur). `check.php` : installation prête, deux points d'attention (e-mails fermés, révocation Apple sans clé). Restent à renseigner dans le `.env` : `LEGAL_SOURCE_URL`, puis `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY_FILE` une fois la clé `.p8` déposée hors de `public/` (droits 600). La version précédente est conservée dans `~/sites/chessarena-server.avant-apple` (retour arrière : échanger les deux dossiers ; à supprimer quand la nouvelle est éprouvée).
+
+À savoir : le pare-feu d'o2switch répond 429 à toute requête sans en-tête `User-Agent`. L'application et `smoke.php` en envoient un.
+
+Mettre à jour : reconstruire l'archive (`server/bin/package.sh`), l'envoyer dans `~/sites/`, `unzip -o` (le `.env` n'est pas dans l'archive, il est conservé), puis `php bin/migrate.php && php bin/check.php`.
+
+La suite décrit la procédure d'origine, valable pour une réinstallation ailleurs.
+
+Ce qui a été vérifié ici, le 28/12/2026 :
+
+- L'archive installée sur **MariaDB 11.4** vide, servie par **Apache 2.4 avec PHP en CGI** (le mode qui retire l'en-tête `Authorization`, comme sur certains mutualisés) : `check.php` et `smoke.php` passent.
+- Les `.htaccess` sur ce même Apache : `.env`, `.htaccess`, `schema.sql`, `src/` et `bin/` répondent 403, y compris quand la racine du document est mal réglée sur le dossier entier ; un fichier sous `.well-known/` reste servi.
+- Les tests du serveur sur MariaDB 11.4, MySQL 9.1 et SQLite (voir `TASKS.md` pour le décompte à jour).
+- Mot de passe oublié et vérification d'adresse : essayés de bout en bout sur le simulateur avec le serveur local, les messages étant écrits dans un fichier. **L'envoi réel par la fonction `mail()` de PHP n'a pas été essayé** : il dépend de l'hébergement.
+- L'import direct de `schema.sql` dans MariaDB 11.4 (voie sans terminal), deux fois de suite.
+
+Ce qui ne l'a pas été : la remise réelle des e-mails, le serveur web propre à o2switch (les règles sont du mod_rewrite courant, mais seul Apache a tourné ici), PHP 8.2 et 8.3 (seul PHP 8.4 a tourné), et le nombre de processus PHP simultanés que l'hébergement accepte. Les étapes 6 et 7 lèvent les deux premiers doutes.
+
+## Ce qu'il te faut
+
+- Un accès cPanel o2switch.
+- Un nom de domaine ou sous-domaine pour l'API, par exemple `api.mondomaine.fr`.
+- Un terminal sur l'hébergement. D'après la FAQ d'o2switch, l'outil « Terminal » de cPanel fonctionne sans réglage ; une connexion SSH depuis le Mac demande d'abord d'autoriser ton adresse IP dans l'outil « Autorisation SSH ». Sans terminal, voir « Sans terminal » plus bas.
+
+## Étapes
+
+### 1. Construire l'archive (sur le Mac)
+
+```bash
+server/bin/package.sh
+```
+
+Le script produit `dist/chessarena-server.zip` et son empreinte SHA-256. L'archive contient `public/`, `src/`, `bin/` (migration, contrôle, modération), `schema.sql`, `.env.example` et les `.htaccess`. Elle ne contient ni tests, ni `vendor/`, ni base locale, ni `.env`. Aucune dépendance Composer n'est nécessaire en production.
+
+### 2. Créer le sous-domaine
+
+Dans cPanel, section des domaines : créer `api.mondomaine.fr` avec pour **racine du document** `chessarena-server/public` (chemin relatif à ton dossier personnel). Seul `public/` doit être servi ; le reste du dossier reste hors du web.
+
+### 3. HTTPS et version de PHP
+
+- Vérifier que le certificat du sous-domaine est émis (outil SSL/TLS de cPanel) et activer la redirection forcée vers HTTPS pour ce domaine.
+- Dans « Sélectionner une version de PHP », choisir **PHP 8.2 ou plus récent** et vérifier que les extensions `pdo_mysql` et `mbstring` sont cochées. Ce réglage peut s'appliquer à tout l'hébergement : si d'autres sites y tournent, vérifier qu'ils acceptent cette version.
+
+Le code a été écrit pour PHP 8.2 mais n'a tourné ici que sous PHP 8.4 ; `check.php` (étape 6) refuse une version trop ancienne.
+
+### 4. Créer la base
+
+Dans « Bases de données MySQL » : créer une base, un utilisateur avec un mot de passe long fait de lettres et de chiffres, puis donner à cet utilisateur tous les privilèges sur cette base. Noter les noms complets : cPanel les préfixe par ton identifiant (`identifiant_chessarena`).
+
+### 5. Envoyer et configurer
+
+1. Envoyer `chessarena-server.zip` dans ton dossier personnel (gestionnaire de fichiers de cPanel) et l'extraire : on obtient `chessarena-server/`.
+2. Dans ce dossier, copier `.env.example` en `.env` et renseigner :
+
+```
+APP_ENV=prod
+DATABASE_DSN=mysql:host=localhost;dbname=identifiant_chessarena;charset=utf8mb4
+DATABASE_USER=identifiant_utilisateur
+DATABASE_PASSWORD=le_mot_de_passe
+LONG_POLL_SECONDS=20
+MAIL_TRANSPORT=mail
+MAIL_FROM=ne-pas-repondre@mondomaine.fr
+```
+
+`MAIL_FROM` doit être une adresse de ton domaine, créée au préalable dans cPanel (« Comptes de messagerie ») : c'est l'expéditeur des codes de « mot de passe oublié » et de vérification d'adresse. Sans `MAIL_TRANSPORT=mail` ou avec une adresse invalide, le serveur fonctionne mais ces deux fonctions sont fermées, et l'application l'indique au lieu de proposer un bouton sans effet.
+
+3. Restreindre le fichier : droits `600` (clic droit → permissions, ou `chmod 600 .env`).
+
+Le mot de passe ne doit ni commencer ni finir par une espace ou un guillemet : ils seraient retirés à la lecture.
+
+### 6. Créer les tables et contrôler
+
+Dans le terminal de l'hébergement :
+
+```bash
+cd ~/chessarena-server && php bin/migrate.php && php bin/check.php
+```
+
+`migrate.php` peut être relancé sans risque. `check.php` ne modifie rien : il contrôle PHP, les extensions, le `.env`, la connexion et la présence des 18 tables, le réglage des e-mails, et doit finir par « Installation prête ». Si la commande `php` du terminal n'est pas la bonne version, `check.php` le dira ; utiliser alors le chemin du PHP choisi à l'étape 3.
+
+### 7. Essai de bout en bout (depuis le Mac)
+
+```bash
+php server/bin/smoke.php https://api.mondomaine.fr
+```
+
+Le script crée deux comptes temporaires, joue une partie amicale jusqu'au mat, lit le classement, puis supprime les deux comptes. Il vérifie au passage que l'en-tête `Authorization` arrive jusqu'à PHP et que l'interrogation longue attend bien. Il doit finir par « Tous les contrôles passent ».
+
+Trace laissée en base : deux comptes anonymisés (« Compte supprimé », sans e-mail ni mot de passe) et une partie amicale. Pour repartir d'une base vierge avant l'ouverture, vider la base dans phpMyAdmin puis relancer `php bin/migrate.php`.
+
+Le script crée deux comptes d'essai sur un domaine réservé (`example.invalid`) puis les supprime ; le serveur n'envoie rien à ces adresses. Il indique si les e-mails sont ouverts, sans en envoyer : pour contrôler la remise, crée un compte avec ta propre adresse depuis l'application, puis utilise « Mot de passe oublié ? ».
+
+### 8. Brancher l'application
+
+Dans Xcode, cible ChessArena → *Build Settings* → `CHESSARENA_API_BASE_URL`, ligne *Release* : `https://api.mondomaine.fr`. Ou en ligne de commande :
+
+```bash
+xcodebuild -project ChessArena.xcodeproj -scheme ChessArena -configuration Release CHESSARENA_API_BASE_URL='https://api.mondomaine.fr' build
+```
+
+Vérifié ici avec une adresse factice : la valeur arrive bien dans l'application compilée. L'adresse doit être en HTTPS, iOS refuse le HTTP hors réseau local.
+
+## Sans terminal
+
+- Tables : dans phpMyAdmin, importer `schema.sql` dans la base. Essayé ici sur MariaDB 11.4 avec le client en ligne de commande (16 tables à ce moment-là, mêmes index que par `migrate.php`, réimport sans erreur ; le schéma en compte 18 depuis, les deux nouvelles sont de la même forme) ; l'écran d'import de phpMyAdmin lui-même n'a pas été essayé. Ne fonctionne pas sur MySQL, qui refuse `CREATE INDEX IF NOT EXISTS`.
+- `check.php` ne peut pas être lancé : passer directement à l'étape 7, qui révèle les mêmes problèmes de l'extérieur.
+
+## Processus PHP simultanés
+
+Avec `LONG_POLL_SECONDS=20`, chaque joueur en partie occupe un processus PHP presque en permanence. Les hébergements mutualisés plafonnent le nombre de processus par compte ; o2switch publie ses quotas de processeur, de mémoire et de disque par offre, mais pas, à ma connaissance, le nombre de processus simultanés : le demander au support, ou surveiller l'outil de suivi des ressources de cPanel.
+
+Signe que le plafond est atteint : erreurs 503 ou 508, ou site lent dès quelques joueurs. Dans ce cas, mettre `LONG_POLL_SECONDS=0` dans `.env` : l'application passe d'elle-même à une interrogation par seconde, plus bavarde mais qui ne retient aucun processus. Le changement est immédiat, sans recompiler l'application.
+
+## Dépannage
+
+| Symptôme | Cause probable | Remède |
+| --- | --- | --- |
+| 404 sur `/api/v1/health` | La racine du document ne pointe pas sur `public/`, ou la réécriture d'URL est inactive | Corriger la racine (étape 2) ; vérifier que `public/.htaccess` est bien présent (fichier caché) |
+| 403 partout | Droits des dossiers, ou règle d'un `.htaccess` refusée par le serveur web | Dossiers en 755, fichiers en 644 ; lire le journal d'erreurs de cPanel |
+| 500 dès la première requête | Directive `.htaccess` non acceptée | Journal d'erreurs de cPanel ; retirer la ligne signalée |
+| 503 « Service momentanément indisponible » | `.env` absent ou base injoignable | `php bin/check.php` |
+| 401 sur toutes les requêtes authentifiées | En-tête `Authorization` non transmis | Vérifier la ligne `HTTP_AUTHORIZATION` de `public/.htaccess` ; sinon demander au support |
+| Certificat HTTPS non renouvelé | Dossier `.well-known` bloqué | `public/.htaccess` le laisse déjà passer ; vérifier qu'il n'a pas été modifié |
+
+Les erreurs PHP sont écrites dans le journal d'erreurs de l'hébergement, préfixées par `[ChessArena]`. En `APP_ENV=prod`, aucun détail n'est renvoyé aux clients.
+
+## Mettre à jour plus tard
+
+1. Sauvegarder la base (ci-dessous).
+2. `server/bin/package.sh`, envoyer l'archive, l'extraire par-dessus `chessarena-server/`. Le `.env` n'est pas dans l'archive : il est conservé.
+3. `php bin/migrate.php && php bin/check.php`, puis `smoke.php` depuis le Mac.
+
+`migrate.php` ne fait que créer ce qui manque (tables, index). Une évolution qui modifierait une table existante demandera un script dédié ; il n'y en a aucune à ce jour.
+
+## Sauvegarde et retour arrière
+
+- Base : export depuis phpMyAdmin, ou dans le terminal `mysqldump -u identifiant_utilisateur -p identifiant_chessarena > sauvegarde.sql` (le mot de passe est demandé, il n'apparaît pas dans la commande).
+- Code : garder l'archive précédente ; revenir en arrière consiste à la ré-extraire.
+- Arrêt d'urgence : renommer `public/index.php`. L'application affiche alors une erreur de connexion et tout le jeu hors ligne continue de fonctionner.
+
+## Modération
+
+Les signalements se traitent à la main, dans le terminal :
+
+```bash
+cd ~/chessarena-server && php bin/reports.php
+```
+
+`php bin/reports.php close <id>` clôt un signalement.
+
+## Hors du périmètre de cette procédure
+
+- Publication sur l'App Store (compte Apple Developer, décision sur la licence GPL de Stockfish : voir `ROADMAP.md`).
+- Notifications distantes : non développées.
+- Sign in with Apple : non développé (demande un compte Apple Developer payant).
+- Délivrabilité des e-mails (SPF, DKIM du domaine) : à régler dans cPanel si les codes arrivent en courrier indésirable.

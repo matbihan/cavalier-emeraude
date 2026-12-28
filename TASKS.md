@@ -252,7 +252,8 @@ Corrigé pendant la vérification :
 - ✅ URL de la politique de confidentialité enregistrée dans App Store Connect
 - ✅ Coordonnées de contact pour la vérification enregistrées, reprises de la fiche Klubby à la demande de l'éditeur
 - ✅ Code source publié le 28/12/2026 : https://github.com/matbihan/cavalier-emeraude (public, iOS + Android + serveur, GPL-3.0) ; adresse affichée sur `/assistance.html` (`LEGAL_SOURCE_URL`)
-- ⬜ Compte de démonstration (à créer et saisir par l'éditeur) et remarques pour la vérification
+- ✅ Remarques pour la vérification saisies (en anglais : fonctionnement sans compte, signalement et blocage, suppression de compte, licence et dépôt)
+- ⬜ Compte de démonstration : à créer dans l'app et à saisir dans App Store Connect par l'éditeur (mot de passe)
 - ⬜ Soumettre pour vérification (à confirmer par l'éditeur)
 
 ## Version Android (28/12/2026)

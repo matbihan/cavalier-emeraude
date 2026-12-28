@@ -251,7 +251,8 @@ Corrigé pendant la vérification :
 - ✅ Pages publiques ouvertes sur o2switch le 28/12/2026 (`LEGAL_PUBLISHER`, `LEGAL_CONTACT_EMAIL` comme pour Klubby) : `/confidentialite.html` et `/assistance.html` répondent 200 avec l'éditeur et l'adresse de contact ; `.env` et sa copie `.env.avant-legal` répondent 403 ; test de fumée complet au vert
 - ✅ URL de la politique de confidentialité enregistrée dans App Store Connect
 - ✅ Coordonnées de contact pour la vérification enregistrées, reprises de la fiche Klubby à la demande de l'éditeur
-- ⬜ Compte de démonstration et remarques pour la vérification ; dépôt public du code source (`LEGAL_SOURCE_URL`)
+- ✅ Code source publié le 28/12/2026 : https://github.com/matbihan/cavalier-emeraude (public, iOS + Android + serveur, GPL-3.0) ; adresse affichée sur `/assistance.html` (`LEGAL_SOURCE_URL`)
+- ⬜ Compte de démonstration (à créer et saisir par l'éditeur) et remarques pour la vérification
 - ⬜ Soumettre pour vérification (à confirmer par l'éditeur)
 
 ## Version Android (28/12/2026)

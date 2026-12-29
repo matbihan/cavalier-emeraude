@@ -127,7 +127,7 @@ Aucun secret dans le code ni dans le dépôt. Les réglages se passent en `-Pnom
 | Propriété | Défaut | Rôle |
 |---|---|---|
 | `chessarena.apiBaseUrl` | `https://chessarena.matthieu-lebihan.fr` | Adresse du serveur. Vide : le jeu en ligne affiche « serveur non configuré ». |
-| `chessarena.googleClientId` | vide | Identifiant client OAuth Google pour Android (valeur publique). Vide : pas de bouton Google. |
+| `chessarena.googleClientId` | réglé dans `gradle.properties` | Identifiant client OAuth Google pour Android (valeur publique). Vide : pas de bouton Google. |
 | `chessarena.sourceUrl` | vide | Adresse du dépôt public du code source, affichée dans l'écran des licences. |
 
 Essai contre un serveur local (l'émulateur joint la machine hôte par `10.0.2.2` ; le HTTP en clair n'est
@@ -164,10 +164,14 @@ la section Android de `../TASKS.md` pour le détail de ce qui a été vérifié 
 
 ## Connexions Google et Apple
 
-- **Google** : le code est prêt (code d'autorisation + PKCE dans un onglet personnalisé, puis `POST /auth/google`).
+- **Google** : code d'autorisation + PKCE dans un onglet personnalisé, puis `POST /auth/google`.
   Le bouton n'apparaît que si `chessarena.googleClientId` est renseigné **et** si le serveur annonce Google.
-  Il faut créer un client OAuth pour Android dans la console Google (nom du paquet + empreinte SHA-1 de la clé
-  de signature) et faire accepter cet identifiant par le serveur comme audience. Jamais essayé contre Google.
+  L'identifiant est réglé dans `gradle.properties` (valeur publique) : client OAuth de type Android du projet
+  Google Cloud « ChessArena », paquet `fr.matthieu_lebihan.echecs`, empreinte SHA-1 de la clé de signature
+  d'application de Google Play, schéma d'URI personnalisé activé (paramètres avancés du client).
+  Le serveur doit accepter cet identifiant comme audience (`GOOGLE_CLIENT_IDS`, séparés par des virgules) : fait sur o2switch le 29/12/2026.
+  Vérifié le 29/12/2026 : bouton affiché sur l'émulateur, Google accepte l'identifiant et l'adresse de retour
+  et refuse une adresse fausse. Connexion complète jamais menée à son terme sur Android.
 - **Apple** : pas de bouton. Sur Android, « Se connecter avec Apple » passe par le Web et demande un
   identifiant de service Apple, une adresse de retour https et une évolution du serveur. Un compte créé avec
   Apple sur iPhone ne peut donc pas encore se connecter sur Android.

@@ -287,7 +287,7 @@ Phase 2 — jeu en ligne (essais contre un serveur local, comptes `@example.test
 - [x] Signalement, blocage, déblocage, suppression du compte
 - [x] Mot de passe oublié (code reçu par e-mail, mauvais code refusé, ancien mot de passe refusé ensuite) et revanche (proposée puis acceptée dans les deux sens, couleurs inversées), essayés le 29/12/2026
 - [x] Modification du pseudo en ligne (pseudo déjà pris refusé) et reconnexion après coupure du réseau en partie (coupure signalée, coup adverse reçu au retour, coup joué hors ligne envoyé au retour), essayés le 29/12/2026
-- [ ] Connexion Google : code prêt, jamais essayé (aucun client OAuth Android créé)
+- [ ] Connexion Google (29/12/2026) : client OAuth Android créé dans le projet Google Cloud « ChessArena » (empreinte de la clé de signature Play, schéma d'URI personnalisé activé), identifiant réglé dans `android/gradle.properties`, version passée à 2 (1.0.1), lot signé reconstruit. Vérifié : bouton « Continuer avec Google » affiché sur l'émulateur, Google accepte l'identifiant et l'adresse de retour (les 57 tests de `:feature:online` n'ont pas été relancés : code du module inchangé depuis 12:34). Serveur o2switch : identifiant ajouté à `GOOGLE_CLIENT_IDS`, `php bin/check.php` annonce 2 identifiants clients. **Reste** : connexion complète jamais menée à son terme
 - [ ] Connexion Apple sur Android (identifiant de service Apple et évolution du serveur nécessaires)
 
 Phase 3 — apprentissage
@@ -324,5 +324,6 @@ Publication
 - ✅ Play Console, 29/12/2026 : « Informations de connexion » remplie par l'éditeur ; « Cible et contenu » enregistrée (13-15, 16-17, 18 ans et plus) ; « Sécurité des données » enregistrée, OAuth décoché car le lot Android n'a pas de bouton Google (aucun identifiant client réglé)
 - ✅ Play Console, 29/12/2026, sur accord de l'éditeur et comme pour Klubby : « Statut de professionnel » enregistré à « Oui », sans URL de conditions d'utilisation ; fiche Play Store enregistrée avec l'icône et l'image de présentation signalées comme créées avec l'IA (les six captures ne le sont pas)
 - ✅ Play Console, 29/12/2026, sur accord de l'éditeur : canal de production ouvert à 177 pays et régions (tous sauf la Chine continentale), version 1 (1.0.0) confirmée (un avertissement non bloquant : symboles de débogage du code natif non importés), puis 13 modifications envoyées à Google pour examen — état « Modifications en cours d'examen », vérifications rapides de Google terminées sans problème signalé ; publication gérée désactivée, donc mise en ligne automatique après approbation
-- ⬜ Attendre le résultat de l'examen de Google (habituellement sous sept jours)
+- ✅ Examen de Google terminé le 29/12/2026 : Play Console annonce « Mise à jour de l'appli publiée », canal de production « Actif », dernière release 1 (1.0.0). Présence sur la boutique publique non contrôlée
+- ⬜ Version 2 (1.0.1, avec la connexion Google) : lot déposé, release « 2 (1.0.1) » et notes de version enregistrées, « OAuth » coché dans la sécurité des données ; 2 modifications envoyées à Google pour examen le 29/12/2026 (« Modifications en cours d'examen », vérifications rapides de Play Console encore en cours au moment de l'envoi) ; publication automatique à l'approbation
 - ⬜ Clé de signature, lot signé, client OAuth Android, envoi en test puis en production

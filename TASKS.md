@@ -217,7 +217,7 @@ Corrigé pendant la vérification :
 - ⬜ Clé « Sign in with Apple » (.p8) créée et déposée par le titulaire
 - ✅ Identifiant `fr.matthieu-lebihan.echecs` enregistré dans le compte Apple par la signature automatique, avec « Sign in with Apple » ; version 1.0.0 installée et lancée sur l'iPhone le 28/12/2026 (profil valable jusqu'au 28/12/2027). L'ancienne « ChessArena » 0.2.0 est encore sur le téléphone
 - ⬜ Essai réel sur iPhone : connexion Google avec la nouvelle version ; connexion Apple (après mise à jour du serveur)
-- ⬜ Écran de consentement Google publié (sortie du mode Test)
+- ✅ Écran de consentement Google publié le 29/12/2026 (état « En production ») ; branding complété : page d'accueil, règles de confidentialité, domaine autorisé `matthieu-lebihan.fr`
 - ⬜ Fiche App Store Connect, compte de démonstration, archive signée, TestFlight, soumission
 - ✅ Bouton « Continuer avec Apple » vu au simulateur contre un serveur local qui annonce `apple: true` (non touché : la connexion réelle reste à essayer)
 - ⬜ Écrans en ligne non capturés

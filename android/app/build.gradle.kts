@@ -20,6 +20,12 @@ val apiBaseUrl = setting("chessarena.apiBaseUrl", "https://chessarena.matthieu-l
 val googleClientId = setting("chessarena.googleClientId", "")
 val sourceUrl = setting("chessarena.sourceUrl", "")
 
+// Signature de publication : lue dans android/keystore.properties (jamais versionné). Sans ce fichier,
+// la variante release se compile quand même, mais n'est pas signée.
+val keystoreProperties: Properties? = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { file ->
+    Properties().apply { file.inputStream().use { load(it) } }
+}
+
 android {
     namespace = "fr.matthieu_lebihan.echecs.app"
     compileSdk = 36
@@ -29,7 +35,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Stockfish n'est compilé que pour arm64 (téléphones actuels et émulateurs Apple Silicon).
@@ -49,13 +55,34 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        if (keystoreProperties != null) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ""
         }
         release {
-            // Publication : aucune clé de signature n'est créée ni référencée ici (voir android/README.md).
-            isMinifyEnabled = false
+            // Code et ressources réduits par R8. Signée seulement si android/keystore.properties existe.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
+        }
+        // Essai de la variante de publication : même code réduit que « release », mais signée avec la clé
+        // de développement et autorisée à joindre un serveur local en HTTP (src/essai). Jamais publiée.
+        create("essai") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
         }
     }
 

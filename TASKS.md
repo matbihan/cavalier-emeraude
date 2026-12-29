@@ -275,7 +275,8 @@ Phase 1 — jeu local
 - [x] Partie contre l'ordinateur (dix adversaires), indice, annulation, abandon, explication du coup
 - [x] Reprise de la partie après arrêt de l'application, historique, relecture
 - [x] Chute du drapeau (1+0 à deux, « Victoire des Noirs / Au temps »), prémouvement contre l'ordinateur (joué seul après la réponse), export PGN, essayés le 28 et le 29/12/2026
-- [~] Proposition de nulle à l'ordinateur, suppression dans l'historique, prémouvement devenu illégal, nulle au temps faute de matériel
+- [x] Prémouvement devenu illégal (abandonné sans rien jouer) et nulle au temps contre un roi seul (« Temps écoulé, mais l'adversaire ne peut plus mater »), essayés le 29/12/2026
+- [x] Proposition de nulle à l'ordinateur (refusée au premier coup, acceptée au 20e en position favorable) et suppression dans l'historique (bouton du mode édition et glissement, conservée après redémarrage), essayées le 29/12/2026
 
 Phase 2 — jeu en ligne (essais contre un serveur local, comptes `@example.test`)
 - [x] Création de compte, connexion, déconnexion, vérification de l'adresse par code
@@ -296,4 +297,26 @@ Phase 3 — apprentissage
 - [~] Diagnostic personnalisé du coach (demande trois parties analysées d'au moins dix coups), rappel quotidien par notification
 
 Publication
-- [ ] Compte Google Play, clé de signature, variante release réduite (R8), fiche, essais sur de vrais appareils (voir `android/README.md`)
+- [x] Variante release réduite par R8 (code et ressources), règles pour le pont JNI et la sérialisation ; `:app:bundleRelease` produit `android/app/build/outputs/bundle/release/app-release.aab` (73 Mo, non signé faute de clé)
+- [x] Signature release facultative lue dans `android/keystore.properties` ; sans ce fichier la compilation passe, le lot n'est pas signé
+- [x] Variante `essai` (même code réduit, clé de développement, serveur local) essayée sur émulateur le 29/12/2026 : partie contre l'ordinateur avec indices, analyse d'une partie, leçon avec exercice, création de compte et connexion par e-mail, partie classée en ligne
+- [x] Même variante `essai`, le 29/12/2026 : problèmes tactiques (mauvais coup refusé, solution, filtre par thème, mat en 2 résolu, progression conservée après redémarrage) et tournoi à 3 joueurs créé dans l'application puis joué jusqu'au classement final
+- [x] Même variante `essai`, le 29/12/2026 : indice d'un problème (case de départ surlignée, sans équivalent textuel) ; tournoi d'un autre joueur rejoint, quitté puis rejoint depuis l'application, première ronde ouverte au lancement par l'organisateur, classement final
+- [x] Même variante `essai`, le 29/12/2026 : tournoi annulé par l'organisateur (disparaît pour tous, sans demande de confirmation) ; nulle en tournoi proposée depuis l'application puis reçue et acceptée, comptée ½-½ au classement final
+- [x] Valeurs relevées : version 1 / 1.0.0, `targetSdk` 36, arm64-v8a seul, bibliothèques natives alignées sur 16 Ko
+- [~] Lot signé avec une vraie clé : jamais construit (aucune clé créée)
+- [ ] Clé d'envoi (commande dans `android/README.md`), compte Google Play, fiche, essais sur de vrais appareils
+
+### Google Play (29/12/2026)
+
+- ✅ Fiche « Cavalier Émeraude » créée dans Play Console (compte d'organisation de l'éditeur) : package `fr.matthieu_lebihan.echecs`, jeu, sans frais, langue par défaut fr-FR ; les deux déclarations cochées à la demande de l'éditeur
+- ✅ Variante release (R8, signature facultative) : faite par la session Android, voir « Publication » ci-dessus ; clé de signature à créer par l'éditeur
+- ✅ Enregistré dans Play Console le 29/12/2026 : URL de confidentialité ; annonces : non ; identifiant publicitaire : non ; applis gouvernementales : non ; fonctionnalités financières : aucune ; applis de santé : aucune ; catégorie « Jeux de société » ; coordonnées (adresse de contact, page d'assistance comme site web, pas de téléphone)
+- ✅ Sécurité des données, enregistrée en brouillon : données chiffrées en transit ; création de compte par identifiant et mot de passe, et OAuth ; suppression du compte par `/assistance.html` ; collectées, non partagées, facultatives, pour le fonctionnement de l'appli : adresse e-mail et ID utilisateur (aussi « gestion des comptes »), autres messages, autre contenu généré par l'utilisateur, autres actions. Play Console n'accepte l'envoi du formulaire qu'après « Cible et contenu ». « OAuth » suppose la connexion Google, pas encore utilisable sur Android : à retirer si elle n'est pas livrée
+- ✅ Fiche Play Store, enregistrée en brouillon : nom, brève description (73/80), description complète adaptée à Android (connexion par e-mail seule, sans nombre de problèmes)
+- ✅ Classification du contenu, enregistrée le 29/12/2026 (conditions IARC acceptées à la demande de l'éditeur) : catégorie Jeu ; non à violence, peur, sexualité, jeux d'argent, propos choquants, substances, humour grossier, achats numériques, emplacement, symboles interdits, terrorisme, actes criminels ; oui aux échanges entre utilisateurs, au blocage et au signalement ; non à la modération des conversations (les signalements sont traités à la main) et non à la limitation aux amis invités (parties classées et tournois entre inconnus). Résultat : PEGI 3, ESRB Tout public, USK tous publics, avec la mention « Interactivité des utilisateurs »
+- ⬜ À faire par l'éditeur : « Informations de connexion » (identifiants du compte de démonstration), puis « Cible et contenu » (verrouillée tant que la précédente manque) ; « Statut de professionnel » (Play Console propose « oui » par défaut, hérité du compte)
+- ✅ Visuels créés le 29/12/2026 dans `docs/play-store/` : `icone-512.png` (réduction de l'icône de l'app) et `presentation-1024x500.png` (icône, nom et sous-titre) ; déposés dans la fiche Play Store et enregistrés en brouillon (« Vos modifications ont été enregistrées »)
+- ✅ Six captures de téléphone prises sur l'émulateur Android (1080 × 2400) dans `docs/play-store/captures/` : accueil, partie contre l'ordinateur, analyse, problème tactique, coach et séance du jour, tournoi ; relues une à une, déposées dans la fiche et enregistrées en brouillon le 29/12/2026 (l'ordre d'affichage dans la fiche n'a pas été réglé : la partie vient en premier)
+- ✅ Carte du joueur de l'accueil Android corrigée le 29/12/2026 (`HomeScreen.kt` : écart de 12 dp et libellé « Série de victoires » sur deux lignes, le nombre de parties ne touche plus la série) ; vérifiée sur émulateur en thèmes clair et sombre, capture `01-accueil.png` refaite et remplacée dans la fiche. Après la correction : 267 tests unitaires relancés pour de bon le 29/12/2026 à 12 h 34 (core 93, online 57, learn 44, play 40, common 17, network 14, engine 2), aucun échec — le module `app`, où se trouve la correction, n'a pas de test unitaire ; lot `app-release.aab` reconstruit à 12 h 34 (73 Mo), toujours non signé faute de clé. L'APK debug date d'avant la correction
+- ⬜ Clé de signature, lot signé, client OAuth Android, envoi en test puis en production

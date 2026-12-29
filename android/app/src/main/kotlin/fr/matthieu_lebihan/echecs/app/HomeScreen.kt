@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.matthieu_lebihan.echecs.common.LocalAppNavigator
 import fr.matthieu_lebihan.echecs.common.data.CommonServices
@@ -148,6 +150,7 @@ private fun ProfileHeader(name: String, symbol: String, color: Color, stats: Loc
                     style = Theme.footnote, color = Theme.colors.textSecondary,
                 )
             }
+            Spacer(Modifier.width(12.dp))
             Column(
                 Modifier.clearAndSetSemantics { contentDescription = "$streakLabel : ${stats.winStreak}" },
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -157,7 +160,11 @@ private fun ProfileHeader(name: String, symbol: String, color: Color, stats: Loc
                     Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, tint = Theme.colors.gold, modifier = Modifier.size(20.dp))
                     Text("${stats.winStreak}", style = Theme.number, color = Theme.colors.textPrimary)
                 }
-                Text(streakLabel, style = Theme.caption2, color = Theme.colors.textSecondary)
+                // Largeur bornée : le libellé passe sur deux lignes et laisse la place au nombre de parties.
+                Text(
+                    streakLabel, style = Theme.caption2, color = Theme.colors.textSecondary,
+                    textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 72.dp),
+                )
             }
         }
     }

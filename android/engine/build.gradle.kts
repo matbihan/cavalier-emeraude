@@ -16,7 +16,8 @@ android {
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild {
             cmake {
-                arguments += listOf("-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON")
+                // Toujours optimisé (en -O0 le moteur serait inutilisable) ; pages de 16 Ko acceptées (exigence de Google Play).
+                arguments += listOf("-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON", "-DCMAKE_BUILD_TYPE=Release")
             }
         }
     }
@@ -28,10 +29,7 @@ android {
         }
     }
 
-    buildTypes {
-        // Le moteur est toujours compilé optimisé : en -O0 il serait inutilisable.
-        debug { externalNativeBuild { cmake { arguments += "-DCMAKE_BUILD_TYPE=Release" } } }
-    }
+    defaultConfig { consumerProguardFiles("consumer-rules.pro") }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

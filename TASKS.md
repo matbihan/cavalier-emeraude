@@ -253,8 +253,9 @@ Corrigé pendant la vérification :
 - ✅ Coordonnées de contact pour la vérification enregistrées, reprises de la fiche Klubby à la demande de l'éditeur
 - ✅ Code source publié le 28/12/2026 : https://github.com/matbihan/cavalier-emeraude (public, iOS + Android + serveur, GPL-3.0) ; adresse affichée sur `/assistance.html` (`LEGAL_SOURCE_URL`)
 - ✅ Remarques pour la vérification saisies (en anglais : fonctionnement sans compte, signalement et blocage, suppression de compte, licence et dépôt)
-- ⬜ Compte de démonstration : à créer dans l'app et à saisir dans App Store Connect par l'éditeur (mot de passe)
-- ⬜ Soumettre pour vérification (à confirmer par l'éditeur)
+- ✅ Compte de démonstration créé et saisi par l'éditeur (connexion par adresse e-mail)
+- ✅ Chine continentale retirée de la disponibilité le 29/12/2026 (évaluation de sécurité et déclaration AIGC exigées, non fournies) : 174 pays
+- ✅ Version 1.0.0 (build 1) envoyée pour vérification le 29/12/2026 à 11 h 07 : état « En attente de vérification »
 
 ## Version Android (28/12/2026)
 
@@ -273,7 +274,8 @@ Phase 1 — jeu local
 - [x] Partie à deux sur l'appareil jusqu'au mat, retournement automatique, pendule 3+2
 - [x] Partie contre l'ordinateur (dix adversaires), indice, annulation, abandon, explication du coup
 - [x] Reprise de la partie après arrêt de l'application, historique, relecture
-- [~] Proposition de nulle à l'ordinateur, chute du drapeau, prémouvements, export PGN, suppression dans l'historique
+- [x] Chute du drapeau (1+0 à deux, « Victoire des Noirs / Au temps »), prémouvement contre l'ordinateur (joué seul après la réponse), export PGN, essayés le 28 et le 29/12/2026
+- [~] Proposition de nulle à l'ordinateur, suppression dans l'historique, prémouvement devenu illégal, nulle au temps faute de matériel
 
 Phase 2 — jeu en ligne (essais contre un serveur local, comptes `@example.test`)
 - [x] Création de compte, connexion, déconnexion, vérification de l'adresse par code
@@ -282,7 +284,8 @@ Phase 2 — jeu en ligne (essais contre un serveur local, comptes `@example.test
 - [x] Demande d'ami, messages dans les deux sens, bannière de message
 - [x] Tournoi à trois joueurs créé, lancé et terminé ; succès « Joueur de tournoi »
 - [x] Signalement, blocage, déblocage, suppression du compte
-- [~] Mot de passe oublié, revanche, modification du pseudo en ligne, reconnexion après coupure du réseau
+- [x] Mot de passe oublié (code reçu par e-mail, mauvais code refusé, ancien mot de passe refusé ensuite) et revanche (proposée puis acceptée dans les deux sens, couleurs inversées), essayés le 29/12/2026
+- [x] Modification du pseudo en ligne (pseudo déjà pris refusé) et reconnexion après coupure du réseau en partie (coupure signalée, coup adverse reçu au retour, coup joué hors ligne envoyé au retour), essayés le 29/12/2026
 - [ ] Connexion Google : code prêt, jamais essayé (aucun client OAuth Android créé)
 - [ ] Connexion Apple sur Android (identifiant de service Apple et évolution du serveur nécessaires)
 

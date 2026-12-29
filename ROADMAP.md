@@ -85,6 +85,6 @@ Fait et vérifié sur émulateur (Pixel 6, Android 15) :
 - Phase 3 : analyse d'une partie par Stockfish, problèmes tactiques, leçons, statistiques, missions, succès, écran du coach.
 
 Reste :
-- Non essayé : connexion Google (aucun client OAuth Android créé), mot de passe oublié, revanche en ligne, diagnostic personnalisé du coach sur de vraies parties analysées, notification de rappel, vrais téléphones, TalkBack.
+- Non essayé : connexion Google (aucun client OAuth Android créé), diagnostic personnalisé du coach sur de vraies parties analysées, notification de rappel, vrais téléphones, TalkBack.
 - Connexion Apple absente sur Android (demande un identifiant de service Apple et une évolution du serveur).
 - Publication sur Google Play : compte développeur, clé de signature, fiche, essais sur appareils (liste dans `android/README.md`).

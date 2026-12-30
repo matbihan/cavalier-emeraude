@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import fr.matthieu_lebihan.echecs.common.LocalAppNavigator
 import fr.matthieu_lebihan.echecs.common.data.CommonServices
 import fr.matthieu_lebihan.echecs.common.data.LocalStats
+import fr.matthieu_lebihan.echecs.common.design.FittedText
 import fr.matthieu_lebihan.echecs.common.design.ArenaCard
 import fr.matthieu_lebihan.echecs.common.design.ArenaScrollScreen
 import fr.matthieu_lebihan.echecs.common.design.AvatarView
@@ -144,7 +145,7 @@ private fun ProfileHeader(name: String, symbol: String, color: Color, stats: Loc
             AvatarView(symbol, color, size = 60.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(name, style = Theme.title, color = Theme.colors.textPrimary, maxLines = 1)
+                FittedText(name, style = Theme.title, color = Theme.colors.textPrimary)
                 Text(
                     pluralStringResource(R.plurals.app_home_games_played, stats.total, stats.total),
                     style = Theme.footnote, color = Theme.colors.textSecondary,
@@ -161,9 +162,9 @@ private fun ProfileHeader(name: String, symbol: String, color: Color, stats: Loc
                     Text("${stats.winStreak}", style = Theme.number, color = Theme.colors.textPrimary)
                 }
                 // Largeur bornée : le libellé passe sur deux lignes et laisse la place au nombre de parties.
-                Text(
+                FittedText(
                     streakLabel, style = Theme.caption2, color = Theme.colors.textSecondary,
-                    textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 72.dp),
+                    maxLines = 2, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 72.dp),
                 )
             }
         }

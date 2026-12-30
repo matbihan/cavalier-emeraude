@@ -29,6 +29,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -181,5 +184,33 @@ fun Pill(text: String, modifier: Modifier = Modifier, container: Color = Theme.c
         style = Theme.caption.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
         color = content,
         modifier = modifier.clip(CircleShape).background(container).padding(horizontal = 10.dp, vertical = 5.dp),
+    )
+}
+
+/**
+ * Texte qui rétrécit jusqu'à tenir dans la place disponible (écran étroit, texte agrandi), au lieu
+ * d'être coupé ou de déborder. Il ne descend pas sous [minScale] fois sa taille ; au-delà, il finit par « … ».
+ */
+@Composable
+fun FittedText(
+    text: String,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    maxLines: Int = 1,
+    minScale: Float = 0.6f,
+    textAlign: TextAlign? = null,
+) {
+    var shrink by remember(text, style, maxLines) { mutableFloatStateOf(1f) }
+    Text(
+        text,
+        modifier = modifier,
+        color = color,
+        style = style.copy(fontSize = style.fontSize * shrink),
+        maxLines = maxLines,
+        softWrap = maxLines > 1,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = textAlign,
+        onTextLayout = { if (it.hasVisualOverflow && shrink > minScale) shrink = (shrink * 0.93f).coerceAtLeast(minScale) },
     )
 }

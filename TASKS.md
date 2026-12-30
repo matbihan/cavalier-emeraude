@@ -306,6 +306,8 @@ Publication
 - [x] Valeurs relevées : version 1 / 1.0.0, `targetSdk` 36, arm64-v8a seul, bibliothèques natives alignées sur 16 Ko
 - [~] Lot signé avec une vraie clé : jamais construit (aucune clé créée)
 - [ ] Clé d'envoi (commande dans `android/README.md`), compte Google Play, fiche, essais sur de vrais appareils
+- [x] Barre d'onglets : les libellés rétrécissent au lieu de se chevaucher sur écran étroit avec texte agrandi (vu sur émulateur en 320 dp à 150 % et 200 %, le 29/12/2026) ; non committé
+- [x] Carte du joueur de l'accueil : le pseudo et « Série de victoires » rétrécissent au lieu d'être coupés (vu sur émulateur en 320 dp avec le texte à 200 %) ; pseudo long non essayé ; non committé
 
 ### Google Play (29/12/2026)
 
@@ -325,5 +327,5 @@ Publication
 - ✅ Play Console, 29/12/2026, sur accord de l'éditeur et comme pour Klubby : « Statut de professionnel » enregistré à « Oui », sans URL de conditions d'utilisation ; fiche Play Store enregistrée avec l'icône et l'image de présentation signalées comme créées avec l'IA (les six captures ne le sont pas)
 - ✅ Play Console, 29/12/2026, sur accord de l'éditeur : canal de production ouvert à 177 pays et régions (tous sauf la Chine continentale), version 1 (1.0.0) confirmée (un avertissement non bloquant : symboles de débogage du code natif non importés), puis 13 modifications envoyées à Google pour examen — état « Modifications en cours d'examen », vérifications rapides de Google terminées sans problème signalé ; publication gérée désactivée, donc mise en ligne automatique après approbation
 - ✅ Examen de Google terminé le 29/12/2026 : Play Console annonce « Mise à jour de l'appli publiée », canal de production « Actif », dernière release 1 (1.0.0). Présence sur la boutique publique non contrôlée
-- ⬜ Version 2 (1.0.1, avec la connexion Google) : lot déposé, release « 2 (1.0.1) » et notes de version enregistrées, « OAuth » coché dans la sécurité des données ; 2 modifications envoyées à Google pour examen le 29/12/2026 (« Modifications en cours d'examen », vérifications rapides de Play Console encore en cours au moment de l'envoi) ; publication automatique à l'approbation
+- ✅ Version 2 (1.0.1, avec la connexion Google) : lot déposé, release « 2 (1.0.1) » et notes de version enregistrées, « OAuth » coché dans la sécurité des données ; 2 modifications envoyées à Google pour examen le 29/12/2026 (« Modifications en cours d'examen », vérifications rapides de Play Console encore en cours au moment de l'envoi) ; examen terminé, constaté le 30/12/2026 : plus aucune modification en attente, canal de production « Actif », dernière release 2 (1.0.1). Présence sur la boutique publique non contrôlée
 - ⬜ Clé de signature, lot signé, client OAuth Android, envoi en test puis en production

@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow as Overflow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,6 +64,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import fr.matthieu_lebihan.echecs.common.AppBanner
 import fr.matthieu_lebihan.echecs.common.BannerCenter
+import fr.matthieu_lebihan.echecs.common.design.FittedText
 import fr.matthieu_lebihan.echecs.common.design.Theme
 import fr.matthieu_lebihan.echecs.common.design.symbolIcon
 import fr.matthieu_lebihan.echecs.learn.AnalysisSection
@@ -146,7 +148,7 @@ private fun MainTabs() {
                                 Icon(item.icon, contentDescription = null)
                             }
                         },
-                        label = { Text(label, style = Theme.caption2, maxLines = 1, softWrap = false, overflow = Overflow.Visible) },
+                        label = { TabLabel(label) },
                         modifier = Modifier.testTag("tab_${item.name}"),
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Theme.colors.emerald,
@@ -173,6 +175,16 @@ private fun MainTabs() {
 }
 
 /** Bannière brève en haut de l'écran ; un appui ouvre l'écran concerné. */
+/**
+ * Libellé d'onglet sur une ligne : s'il déborde de son onglet (écran étroit, texte agrandi),
+ * il rétrécit jusqu'à tenir, au lieu de recouvrir le libellé voisin.
+ */
+@Composable
+private fun TabLabel(text: String) {
+    // Plancher : jamais sous 80 % de la taille prévue sans agrandissement du texte.
+    FittedText(text, style = Theme.caption2, minScale = 0.8f / LocalDensity.current.fontScale.coerceAtLeast(1f))
+}
+
 @Composable
 private fun BannerOverlay(onOpen: (AppBanner) -> Unit) {
     val banner = BannerCenter.banners.firstOrNull()

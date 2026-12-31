@@ -162,9 +162,18 @@ cd ~/chessarena-server && php bin/reports.php
 
 `php bin/reports.php close <id>` clôt un signalement.
 
+## Notifications distantes
+
+Écrites et testées en local le 31/12/2026, **jamais envoyées à un vrai appareil** ; pas encore installées sur o2switch. Contrat et format : `docs/NOTIFICATIONS.md`. Tant que les réglages ci-dessous sont vides, `/health` annonce `push.ios` et `push.android` à `false` et les applications ne proposent rien.
+
+1. Mettre à jour le serveur (« Mettre à jour plus tard ») puis `php bin/migrate.php` : la table `push_devices` est créée.
+2. **iPhone** — dans le compte Apple Developer, activer « Push Notifications » sur l'identifiant de l'application et créer une clé « Apple Push Notifications service (APNs) » (fichier `.p8`, téléchargeable une seule fois). La déposer hors de `public/`, `chmod 600`, puis renseigner `APNS_TEAM_ID`, `APNS_KEY_ID`, `APNS_PRIVATE_KEY_FILE` dans `.env`.
+3. **Android** — créer un projet Firebase, y ajouter l'application Android, puis « Paramètres du projet › Comptes de service › Générer une nouvelle clé privée ». Déposer le fichier JSON hors de `public/`, `chmod 600`, et renseigner `FCM_SERVICE_ACCOUNT_FILE`. Les quatre valeurs publiques du projet vont dans l'application (`android/README.md`).
+4. `php bin/check.php` : les lignes « Notifications iOS » et « Notifications Android » doivent passer à `[ OK ]`. Le contrôle signale notamment un curl sans HTTP/2 (indispensable pour Apple) : **non vérifié sur o2switch à ce jour**.
+5. Le dossier `var/` doit être inscriptible : les jetons d'accès d'Apple et de Google y sont gardés (`var/push`, fichiers en 600).
+
 ## Hors du périmètre de cette procédure
 
 - Publication sur l'App Store (compte Apple Developer, décision sur la licence GPL de Stockfish : voir `ROADMAP.md`).
-- Notifications distantes : non développées.
 - Sign in with Apple : non développé (demande un compte Apple Developer payant).
 - Délivrabilité des e-mails (SPF, DKIM du domaine) : à régler dans cPanel si les codes arrivent en courrier indésirable.

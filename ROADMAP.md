@@ -41,7 +41,7 @@ Livré :
 
 Limites connues :
 
-- **Pas de notification distante.** Un message, une demande d'ami ou un défi n'est signalé que si l'application est ouverte (relève toutes les 8 s). Les notifications distantes demandent un compte Apple Developer et une clé APNs.
+- **Notifications distantes écrites le 31/12/2026, jamais reçues sur un appareil.** Message, demande d'ami, défi et « à toi de jouer » : serveur, iOS et Android sont écrits et testés en local (`docs/NOTIFICATIONS.md`), mais rien ne peut partir tant que la clé APNs et le projet Firebase n'existent pas, et le serveur d'o2switch n'est pas mis à jour. En attendant, ces événements ne sont signalés que si l'application est ouverte (relève toutes les 8 s). Question ouverte côté Android : Firebase Cloud Messaging embarque des bibliothèques Google Play non libres, à côté de Stockfish sous GPL-3.0.
 - Blocage et signalement : ajoutés après coup (voir plus bas). **La modération reste manuelle** : les signalements sont enregistrés et se lisent avec `php bin/reports.php` ; il n'y a ni filtre automatique des messages, ni sanction, ni écran d'administration.
 - Tournois : pas de retrait en cours de tournoi (un joueur absent perd ses parties par forfait) ; la ronde suivante n'est créée que lorsqu'un participant consulte le tournoi ; parties non classées ; pas de tournoi programmé à heure fixe ; le forfait au premier coup n'est constaté que lorsqu'un joueur consulte la partie ou sa boîte de réception. À la fin d'une partie, le panneau de résultat signale la ronde suivante dès qu'elle a commencé.
 - Les succès sont propres à l'appareil, non synchronisés avec le compte ; effacer l'historique ne retire pas un succès déjà obtenu.

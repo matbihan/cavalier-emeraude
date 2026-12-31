@@ -7,8 +7,12 @@ declare(strict_types=1);
 // Ne modifie rien. Code de sortie 0 si tout est bon, 1 sinon.
 require dirname(__DIR__) . '/src/autoload.php';
 
+use ChessArena\Push\CredentialCache;
+use ChessArena\Push\FcmSender;
+use ChessArena\Push\HttpClient;
 use ChessArena\Support\Config;
 use ChessArena\Support\Database;
+use ChessArena\Support\SystemClock;
 
 $root = dirname(__DIR__);
 $failures = 0;
@@ -99,6 +103,35 @@ if ($appleIds === []) {
     } else {
         $report((fileperms($appleKeyFile) & 0o077) === 0 ? 'ok' : 'warn', 'Révocation Apple', (fileperms($appleKeyFile) & 0o077) === 0 ? 'clé privée lisible' : 'clé privée lisible par d\'autres comptes : chmod 600');
     }
+}
+
+// Notifications distantes.
+$apnsFile = $config->get('APNS_PRIVATE_KEY_FILE');
+if ($config->get('APNS_TEAM_ID') === '' && $config->get('APNS_KEY_ID') === '' && $apnsFile === '') {
+    $report('warn', 'Notifications iOS', "APNS_TEAM_ID, APNS_KEY_ID et APNS_PRIVATE_KEY_FILE vides : aucune notification distante sur iPhone, l'application ne les propose pas");
+} elseif ($config->get('APNS_TEAM_ID') === '' || $config->get('APNS_KEY_ID') === '' || $apnsFile === '') {
+    $report('fail', 'Notifications iOS', 'APNS_TEAM_ID, APNS_KEY_ID et APNS_PRIVATE_KEY_FILE doivent être renseignés ensemble');
+} elseif (!is_readable($apnsFile) || @openssl_pkey_get_private((string) file_get_contents($apnsFile)) === false) {
+    $report('fail', 'Notifications iOS', 'APNS_PRIVATE_KEY_FILE : fichier illisible ou clé privée invalide');
+} elseif (($config->get('APNS_BUNDLE_ID') ?: ($appleIds[0] ?? '')) === '') {
+    $report('fail', 'Notifications iOS', 'identifiant de bundle inconnu : renseigner APNS_BUNDLE_ID ou APPLE_CLIENT_IDS');
+} elseif (!HttpClient::supportsHttp2()) {
+    $report('fail', 'Notifications iOS', "curl sans HTTP/2 sur cet hébergement : le service d'Apple est injoignable");
+} else {
+    $report((fileperms($apnsFile) & 0o077) === 0 ? 'ok' : 'warn', 'Notifications iOS', (fileperms($apnsFile) & 0o077) === 0 ? 'clé APNs lisible, curl avec HTTP/2' : 'clé APNs lisible par d\'autres comptes : chmod 600');
+}
+$fcmFile = $config->get('FCM_SERVICE_ACCOUNT_FILE');
+if ($fcmFile === '') {
+    $report('warn', 'Notifications Android', "FCM_SERVICE_ACCOUNT_FILE vide : aucune notification distante sur Android, l'application ne les propose pas");
+} elseif (!FcmSender::fromFile($fcmFile, new SystemClock(), new CredentialCache(null, new SystemClock()))->isAvailable()) {
+    $report('fail', 'Notifications Android', 'FCM_SERVICE_ACCOUNT_FILE : fichier illisible ou sans project_id, client_email, private_key');
+} elseif (!function_exists('curl_init')) {
+    $report('fail', 'Notifications Android', 'extension curl absente');
+} else {
+    $report((fileperms($fcmFile) & 0o077) === 0 ? 'ok' : 'warn', 'Notifications Android', (fileperms($fcmFile) & 0o077) === 0 ? 'compte de service lisible' : 'compte de service lisible par d\'autres comptes : chmod 600');
+}
+if (($apnsFile !== '' || $fcmFile !== '') && !is_writable(is_dir($root . '/var') ? $root . '/var' : $root)) {
+    $report('warn', 'Dossier var/', "non inscriptible : les jetons d'accès Apple et Google ne seront pas gardés d'une requête à l'autre (envois plus lents, refus possibles d'Apple)");
 }
 
 // Pages publiques (politique de confidentialité, assistance).

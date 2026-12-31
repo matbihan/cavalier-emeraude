@@ -39,7 +39,26 @@ data class HealthResponse(
     val email: Boolean? = null,
     val google: Boolean? = null,
     val apple: Boolean? = null,
+    /** Le serveur sait-il envoyer des notifications distantes, par plate-forme ? Absent sur un serveur plus ancien. */
+    val push: PushSupport? = null,
 )
+
+@Serializable
+data class PushSupport(val ios: Boolean = false, val android: Boolean = false)
+
+/** `PUT /me/devices` : appareil à prévenir. `families` liste les familles de notifications activées. */
+@Serializable
+data class DeviceRequest(
+    val token: String,
+    val families: List<String>,
+    val platform: String = "android",
+    /** Seulement utile à iOS ; le serveur l'ignore pour Android. */
+    val environment: String = "production",
+)
+
+/** `DELETE /me/devices`. */
+@Serializable
+data class DeviceTokenBody(val token: String)
 
 @Serializable
 data class RatingHistory(val category: String, val initialRating: Int, val points: List<Point>) {

@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.matthieu_lebihan.echecs.common.LocalAppNavigator
@@ -145,7 +146,11 @@ private fun ProfileHeader(name: String, symbol: String, color: Color, stats: Loc
             AvatarView(symbol, color, size = 60.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                FittedText(name, style = Theme.title, color = Theme.colors.textPrimary)
+                // Un pseudo long rétrécit d'abord, puis passe à la ligne (de préférence après un trait d'union) plutôt que d'être coupé.
+                FittedText(
+                    name, style = Theme.title.copy(hyphens = Hyphens.Auto), color = Theme.colors.textPrimary,
+                    startLines = 1, maxLines = 3, minScale = 0.75f,
+                )
                 Text(
                     pluralStringResource(R.plurals.app_home_games_played, stats.total, stats.total),
                     style = Theme.footnote, color = Theme.colors.textSecondary,

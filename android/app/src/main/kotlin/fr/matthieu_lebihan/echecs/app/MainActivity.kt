@@ -68,10 +68,12 @@ class MainActivity : ComponentActivity() {
         handleLink(intent)
     }
 
-    /** Liens entrants : retour de connexion OAuth ou lien d'invitation à une partie. */
+    /** Intentions entrantes : notification distante touchée, retour de connexion OAuth ou lien d'invitation à une partie. */
     private fun handleLink(intent: Intent?) {
-        val uri = intent?.data ?: return
+        intent ?: return
         val online = OnlineServices.get(this)
+        if (online.handleNotificationIntent(intent)) return
+        val uri = intent.data ?: return
         if (!online.handleRedirect(uri) && online.handleInviteLink(uri)) PendingLinks.openPlayTab.value = true
     }
 }

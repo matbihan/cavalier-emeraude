@@ -44,6 +44,13 @@ class AccountModel(
         private set
     private var googleEnabledByServer: Boolean by mutableStateOf(false)
 
+    /** Le serveur sait-il envoyer des notifications distantes à Android (`/health`) ? Faux tant qu'il n'a pas répondu. */
+    var pushAvailable: Boolean by mutableStateOf(false)
+        private set
+
+    /** Appelé avant `POST /auth/logout`, session encore ouverte (retrait de l'appareil des notifications distantes). */
+    var beforeSignOut: (suspend () -> Unit)? = null
+
     private val googleClientId: String? = GoogleSignInConfig.validClientId(googleClientId)
 
     /** Appels authentifiés. Une session refusée par le serveur (401) déconnecte localement. */
@@ -72,6 +79,7 @@ class AccountModel(
         attempt { api.health() }?.let { health ->
             emailAvailable = health.email ?: false
             googleEnabledByServer = health.google ?: false
+            pushAvailable = health.push?.android ?: false
         }
     }
 
@@ -131,6 +139,7 @@ class AccountModel(
     fun cancelGoogleSignIn() = google.cancel()
 
     suspend fun signOut() {
+        attempt { beforeSignOut?.invoke() }
         attempt { api.logout() }
         clearSession()
     }

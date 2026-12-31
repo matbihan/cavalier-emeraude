@@ -19,6 +19,12 @@ fun setting(name: String, default: String): String {
 val apiBaseUrl = setting("chessarena.apiBaseUrl", "https://chessarena.matthieu-lebihan.fr")
 val googleClientId = setting("chessarena.googleClientId", "")
 val sourceUrl = setting("chessarena.sourceUrl", "")
+// Projet Firebase des notifications distantes (valeurs publiques d'un google-services.json). Si l'une est vide,
+// Firebase n'est pas initialisé : le projet se compile et tourne sans projet Firebase.
+val firebaseProjectId = setting("chessarena.firebaseProjectId", "")
+val firebaseAppId = setting("chessarena.firebaseAppId", "")
+val firebaseApiKey = setting("chessarena.firebaseApiKey", "")
+val firebaseSenderId = setting("chessarena.firebaseSenderId", "")
 
 // Signature de publication : lue dans android/keystore.properties (jamais versionné). Sans ce fichier,
 // la variante release se compile quand même, mais n'est pas signée.
@@ -44,6 +50,10 @@ android {
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
         buildConfigField("String", "GOOGLE_CLIENT_ID", "\"$googleClientId\"")
         buildConfigField("String", "SOURCE_URL", "\"$sourceUrl\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"$firebaseProjectId\"")
+        buildConfigField("String", "FIREBASE_APP_ID", "\"$firebaseAppId\"")
+        buildConfigField("String", "FIREBASE_API_KEY", "\"$firebaseApiKey\"")
+        buildConfigField("String", "FIREBASE_SENDER_ID", "\"$firebaseSenderId\"")
         // Schéma de retour OAuth de Google : identifiant client inversé (sans effet tant qu'il est vide).
         manifestPlaceholders["googleRedirectScheme"] =
             if (googleClientId.isEmpty()) "fr.matthieu_lebihan.echecs.oauth-inactif"

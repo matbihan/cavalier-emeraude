@@ -7,5 +7,9 @@
 	<array>
 		<string>Default</string>
 	</array>
+	<!-- Notifications distantes. « development » est la valeur de travail : à l'export pour l'App Store ou TestFlight,
+	     Xcode signe avec le profil de distribution, qui porte « production ». -->
+	<key>aps-environment</key>
+	<string>development</string>
 </dict>
 </plist>

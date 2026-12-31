@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChessArena\Service;
 
 use ChessArena\Chess\Position;
+use ChessArena\Push\PushService;
 use ChessArena\Support\ApiError;
 use ChessArena\Support\Clock;
 use ChessArena\Support\Database;
@@ -21,7 +22,7 @@ final class GameService
     /** Un joueur est considéré connecté s'il a interrogé la partie récemment. */
     public const PRESENCE_MS = 30_000;
 
-    public function __construct(private Database $db, private Clock $clock, private RatingService $ratings)
+    public function __construct(private Database $db, private Clock $clock, private RatingService $ratings, private ?PushService $push = null)
     {
     }
 
@@ -117,7 +118,8 @@ final class GameService
             throw new ApiError(422, 'illegal_move', 'Coup invalide.');
         }
 
-        return $this->mutate($gameId, $userId, function (array &$game, string $color, int $now) use ($uci, $ply): void {
+        $played = false;
+        $state = $this->mutate($gameId, $userId, function (array &$game, string $color, int $now) use ($uci, $ply, &$played): void {
             $moves = self::moveList($game);
             $count = count($moves);
             // Un coup renvoyé après une coupure réseau ne doit pas être joué deux fois.
@@ -162,7 +164,14 @@ final class GameService
             } elseif (self::repetitions($moves) >= 3) {
                 $this->finish($game, '1/2-1/2', 'repetition', $now);
             }
+            $played = true;
         });
+        if ($played && $state['status'] === 'active') {
+            $opponent = $state['white']['id'] === $userId ? $state['black']['id'] : $state['white']['id'];
+            $this->push?->queue($opponent, $userId, 'your_turn', ['gameId' => $gameId]);
+        }
+
+        return $state;
     }
 
     /** @return array<string, mixed> */

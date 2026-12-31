@@ -230,3 +230,16 @@ CREATE TABLE IF NOT EXISTS apple_tokens (
     refresh_token TEXT NOT NULL,
     created_at BIGINT NOT NULL
 );
+
+-- Appareils à qui envoyer les notifications distantes. « families » : familles activées, séparées par des virgules.
+CREATE TABLE IF NOT EXISTS push_devices (
+    token_hash CHAR(64) NOT NULL PRIMARY KEY,
+    token TEXT NOT NULL,
+    user_id VARCHAR(16) NOT NULL,
+    platform VARCHAR(8) NOT NULL,
+    environment VARCHAR(10) NOT NULL,
+    families VARCHAR(64) NOT NULL,
+    updated_at BIGINT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS push_devices_user ON push_devices (user_id);

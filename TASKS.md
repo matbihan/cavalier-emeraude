@@ -97,7 +97,7 @@ Mis à jour le 28/12/2026. Légende : ✅ fait et vérifié · 🟡 fait, vérif
 - ⬜ Essai à deux appareils réels sur Internet (latence réelle, bullet)
 - ✅ Connexion avec Google (28/12/2026) : développée côté serveur (`POST /auth/google`, table `user_identities`, vérification RS256 sans bibliothèque) et côté application (bouton « Continuer avec Google », suppression de compte sans mot de passe pour ces comptes). 9 tests automatiques, serveur mis à jour chez o2switch (19 tables, `smoke.php` 13/13). **Fermée et jamais essayée avec Google** : il manque l'ID client OAuth iOS à créer dans Google Cloud (`CHESSARENA_GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_IDS`)
   - 28/12/2026 (suite) : projet Google Cloud « ChessArena » créé (écran de consentement externe, mode Test, un utilisateur de test), ID client iOS créé et renseigné (application + `.env` o2switch). Vérifié : `/health` → `google: true`, bouton affiché sur simulateur, annulation sans erreur, Google accepte l'ID et l'adresse de retour. Application réinstallée sur l'iPhone ; connexion complète confirmée sur l'iPhone par le titulaire du compte le 28/12/2026.
-- ⬜ Sign in with Apple, notifications push : non développés, bloqués par l'absence de compte Apple Developer payant (les deux capacités sont refusées à une signature gratuite, et les activer empêcherait l'installation sur iPhone avec un compte gratuit)
+- ✅ Sign in with Apple : développé depuis (voir plus bas). Notifications push : voir « Notifications distantes (31/12/2026) » en fin de fichier
 
 ## Phase 3 — Progression
 
@@ -166,7 +166,7 @@ Mis à jour le 28/12/2026. Légende : ✅ fait et vérifié · 🟡 fait, vérif
 - ✅ Ajout : à la fin d'une partie de tournoi, si la ronde suivante a déjà commencé, le panneau de résultat l'annonce et propose « Jouer la ronde suivante »
 - 🟡 Limite connue : le forfait au premier coup d'une partie de tournoi n'est constaté que lorsqu'un joueur consulte la partie ou sa boîte de réception
 - ⬜ Modération : lecture manuelle des signalements seulement, ni filtre automatique ni sanction
-- ⬜ Notifications distantes (compte Apple Developer et clé APNs nécessaires)
+- 🟡 Notifications distantes : écrites le 31/12/2026, pas en service (voir la section en fin de fichier)
 
 Corrigé pendant la vérification :
 - La relecture d'une partie ouverte depuis l'historique se refermait aussitôt : lien direct au lieu d'un lien par valeur
@@ -234,7 +234,7 @@ Corrigé pendant la vérification :
 - ✅ Voie sans terminal : import direct de `schema.sql` dans MariaDB 11.4, 16 tables et 33 index comme par `migrate.php`, réimport sans erreur
 - 🟡 Constaté chez o2switch le 28/12/2026 : PHP 8.4.29 et MariaDB 11.4.14, interrogation longue de 20 s acceptée, pare-feu qui répond 429 aux requêtes sans `User-Agent` (l'application en envoie un ; `smoke.php` corrigé). Non vérifié, y compris après installation pour ce qui suit : le serveur web propre à o2switch, PHP 8.2 ou 8.3 (seul PHP 8.4 a tourné ici), le plafond de processus PHP simultanés face à l'interrogation longue (non publié par o2switch)
 - ✅ Version *Release* compilée avec une adresse de serveur factice : la valeur de `CHESSARENA_API_BASE_URL` arrive bien dans l'application
-- ⬜ Compte Apple Developer et clé APNs pour les notifications distantes
+- ⬜ Clé APNs pour les notifications distantes (le compte Apple Developer existe ; la clé reste à créer par l'éditeur)
 - ⬜ Avant publication sur l'App Store : procédure de traitement des signalements (qui les lit, sous quel délai, quelles sanctions) et adresse de contact
 
 ### Envoi à App Store Connect (28/12/2026)
@@ -307,7 +307,7 @@ Publication
 - [~] Lot signé avec une vraie clé : jamais construit (aucune clé créée)
 - [ ] Clé d'envoi (commande dans `android/README.md`), compte Google Play, fiche, essais sur de vrais appareils
 - [x] Barre d'onglets : les libellés rétrécissent au lieu de se chevaucher sur écran étroit avec texte agrandi (vu sur émulateur en 320 dp à 150 % et 200 %, le 29/12/2026) ; non committé
-- [x] Carte du joueur de l'accueil : le pseudo et « Série de victoires » rétrécissent au lieu d'être coupés (vu sur émulateur en 320 dp avec le texte à 200 %) ; pseudo long non essayé ; non committé
+- [x] Carte du joueur de l'accueil : le pseudo et « Série de victoires » rétrécissent au lieu d'être coupés (vu sur émulateur en 320 dp avec le texte à 200 %) ; un pseudo de 20 caractères tient sur une ligne en largeur normale et sur deux lignes en 320 dp, coupé après le trait d'union (30/12/2026) ; il reste tronqué en 320 dp avec le texte à 150 % et à 200 % ; mêmes résultats avec la variante `essai` (R8), 267 tests unitaires passés (30/12/2026) ; non committé
 
 ### Google Play (29/12/2026)
 
@@ -329,3 +329,17 @@ Publication
 - ✅ Examen de Google terminé le 29/12/2026 : Play Console annonce « Mise à jour de l'appli publiée », canal de production « Actif », dernière release 1 (1.0.0). Présence sur la boutique publique non contrôlée
 - ✅ Version 2 (1.0.1, avec la connexion Google) : lot déposé, release « 2 (1.0.1) » et notes de version enregistrées, « OAuth » coché dans la sécurité des données ; 2 modifications envoyées à Google pour examen le 29/12/2026 (« Modifications en cours d'examen », vérifications rapides de Play Console encore en cours au moment de l'envoi) ; examen terminé, constaté le 30/12/2026 : plus aucune modification en attente, canal de production « Actif », dernière release 2 (1.0.1). Présence sur la boutique publique non contrôlée
 - ⬜ Clé de signature, lot signé, client OAuth Android, envoi en test puis en production
+
+### Notifications distantes (31/12/2026)
+
+Contrat : `docs/NOTIFICATIONS.md`. Rien n'est commité, rien n'est installé sur o2switch, rien n'est envoyé aux boutiques.
+
+- ✅ Serveur : table `push_devices`, `PUT` et `DELETE /me/devices`, `push` dans `/health`, envoi après la réponse, déclencheurs (message, demande d'ami et acceptation, défi et acceptation, « à toi de jouer » si l'adversaire est absent depuis 60 s), familles coupées par appareil, jeton périmé oublié, appareils effacés avec le compte, `bin/check.php` et `.env.example` complétés
+- ✅ Serveur vérifié : 100 tests PHPUnit (19 nouveaux dans `PushTest.php`, dont les formats APNs et FCM et les signatures ES256/RS256 contrôlées avec la clé publique) ; essai HTTP réel sur base jetable (enregistrement, refus, retrait) ; le transport réel joint Apple en HTTP/2 et Google, qui refusent une fausse clé (403 `InvalidProviderToken`, 401)
+- ✅ iOS : réglages dans Profil → Notifications (interrupteur général et quatre familles, affichés seulement si le serveur annonce `push.ios`), autorisation demandée à l'activation, enregistrement de l'appareil, retrait avant déconnexion, ouverture de l'écran au toucher, dix textes `push_*`. 103 tests du paquet ChessCore (14 nouveaux), construction Debug pour simulateur réussie
+- ✅ Android : Firebase initialisé à la main depuis quatre propriétés Gradle vides par défaut (sans `google-services.json`), service de réception, un canal par famille, mêmes réglages et mêmes règles. 296 tests unitaires (29 nouveaux), `assembleDebug` et `assembleEssai` réussis ; propriétés vides : démarrage sans plantage et aucun réglage affiché (émulateur)
+- 🟡 Jamais vu : une notification reçue, sur aucune plate-forme ; la demande d'autorisation et l'écran de réglages (ils n'apparaissent que si le serveur annonce la plate-forme) ; le toucher d'une notification ; `PUT /me/devices` émis par une application ; HTTP/2 dans le curl d'o2switch
+- ⬜ À décider par l'éditeur : Firebase Cloud Messaging embarque des bibliothèques Google Play (`play-services-*`) sous licence non libre, dans une application distribuée sous GPL-3.0 à cause de Stockfish
+- ⬜ Avec l'éditeur : capacité Push et clé APNs (.p8) ; projet Firebase et compte de service ; réglages sur o2switch puis `migrate` et `check` ; `aps-environment` de l'archive à contrôler ; déclarations de confidentialité des deux boutiques (identifiant de l'appareil) ; iOS 1.0.1 et Android version 3
+- 🟡 Limite connue : après une session expirée (401), l'appareil reste enregistré côté serveur jusqu'à la prochaine connexion ou jusqu'à ce que son jeton soit périmé
+

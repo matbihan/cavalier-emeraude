@@ -2,8 +2,8 @@ import Foundation
 import Observation
 import UserNotifications
 
-/// Rappel quotidien des missions, par notification locale. Aucune notification distante n'est envoyée :
-/// l'application ne peut prévenir que de ce qu'elle sait sans réseau.
+/// Rappel quotidien des missions, par notification locale : l'application le planifie elle-même, sans réseau.
+/// Les notifications distantes (messages, amis, défis, « à toi de jouer ») relèvent de `PushModel`.
 @Observable
 final class ReminderScheduler {
     private enum Key {

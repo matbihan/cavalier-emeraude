@@ -303,4 +303,26 @@
     <string name="online_tournament_bye">%1$s : exempt</string>
     <string name="online_tournament_result_running">en cours</string>
     <string name="online_tournament_result_double_forfeit">0-0 (double forfait)</string>
+
+    <!-- Notifications distantes : réglages -->
+    <string name="online_push_section">Notifications en ligne</string>
+    <string name="online_push_toggle">Notifications</string>
+    <string name="online_push_family_message">Messages</string>
+    <string name="online_push_family_friend">Amis</string>
+    <string name="online_push_family_challenge">Défis</string>
+    <string name="online_push_family_your_turn">À toi de jouer</string>
+    <string name="online_push_open_settings">Autoriser les notifications dans les réglages</string>
+    <string name="online_push_footer">Quand l\'application est fermée, cet appareil te prévient d\'un message, d\'une demande d\'ami, d\'un défi ou de ton tour de jouer. Ces réglages ne valent que pour cet appareil.</string>
+
+    <!-- Notifications distantes : textes désignés par le serveur (clés du contrat, docs/NOTIFICATIONS.md). Ne pas renommer. -->
+    <string name="push_friend_request_title">Demande d\'ami</string>
+    <string name="push_friend_request_body">%1$s veut t\'ajouter en ami.</string>
+    <string name="push_friend_accept_title">Nouvel ami</string>
+    <string name="push_friend_accept_body">%1$s a accepté ta demande.</string>
+    <string name="push_challenge_title">Défi reçu</string>
+    <string name="push_challenge_body">%1$s te défie en %2$s.</string>
+    <string name="push_challenge_accept_title">Défi accepté</string>
+    <string name="push_challenge_accept_body">%1$s a accepté ton défi : la partie commence.</string>
+    <string name="push_your_turn_title">À toi de jouer</string>
+    <string name="push_your_turn_body">%1$s a joué.</string>
 </resources>

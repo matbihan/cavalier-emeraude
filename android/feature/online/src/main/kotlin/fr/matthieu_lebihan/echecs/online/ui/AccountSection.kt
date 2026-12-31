@@ -115,6 +115,9 @@ fun AccountSection() {
         }
     }
 
+    // Notifications distantes : rien n'est affiché sans compte ouvert, serveur capable et Firebase configuré.
+    PushSettingsSection()
+
     account.user?.let { user ->
         if (showVerify) user.email?.let { VerifyEmailSheet(it) { showVerify = false } }
         if (showDelete) DeleteAccountSheet { showDelete = false }

@@ -12,6 +12,9 @@ use ChessArena\Kernel;
 use ChessArena\Mail\FileMailer;
 use ChessArena\Mail\NullMailer;
 use ChessArena\Mail\PhpMailer;
+use ChessArena\Push\ApnsSender;
+use ChessArena\Push\CredentialCache;
+use ChessArena\Push\FcmSender;
 use ChessArena\Support\Config;
 use ChessArena\Support\Database;
 use ChessArena\Support\SystemClock;
@@ -71,7 +74,21 @@ try {
         $appleKeyFile !== '' && is_readable($appleKeyFile) ? (string) file_get_contents($appleKeyFile) : '',
         $clock,
     );
-    $kernel = new Kernel($db, $clock, $config->int('LONG_POLL_SECONDS', 20), $config->isDebug(), $mailer, $google, $apple, $appleTokens);
+    // Notifications distantes : chaque plate-forme reste fermée tant que ses réglages manquent (voir docs/NOTIFICATIONS.md).
+    $pushCache = new CredentialCache($root . '/var/push', $clock);
+    $apnsKeyFile = $config->get('APNS_PRIVATE_KEY_FILE');
+    $pushSenders = [
+        'ios' => new ApnsSender(
+            $config->get('APNS_BUNDLE_ID') ?: ($appleClientIds[0] ?? ''),
+            $config->get('APNS_TEAM_ID'),
+            $config->get('APNS_KEY_ID'),
+            $apnsKeyFile !== '' && is_readable($apnsKeyFile) ? (string) file_get_contents($apnsKeyFile) : '',
+            $clock,
+            $pushCache,
+        ),
+        'android' => FcmSender::fromFile($config->get('FCM_SERVICE_ACCOUNT_FILE'), $clock, $pushCache),
+    ];
+    $kernel = new Kernel($db, $clock, $config->int('LONG_POLL_SECONDS', 20), $config->isDebug(), $mailer, $google, $apple, $appleTokens, $pushSenders);
 } catch (Throwable $error) {
     error_log('[ChessArena] ' . $error);
     http_response_code(503);
@@ -106,3 +123,16 @@ set_time_limit(60);
 
 http_response_code($status);
 echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+// Les notifications partent une fois la réponse rendue : Apple ou Google lents ne font pas attendre le joueur.
+if ($kernel->hasPendingNotifications()) {
+    ignore_user_abort(true);
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    } elseif (function_exists('litespeed_finish_request')) {
+        litespeed_finish_request();
+    } else {
+        flush();
+    }
+    $kernel->deliverNotifications();
+}

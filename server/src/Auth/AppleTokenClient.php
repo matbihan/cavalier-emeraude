@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChessArena\Auth;
 
 use ChessArena\Support\Clock;
+use ChessArena\Support\Jwt;
 use Closure;
 
 /**
@@ -75,30 +76,11 @@ final class AppleTokenClient
     public function clientSecret(): string
     {
         $now = intdiv($this->clock->nowMs(), 1000);
-        $signed = self::b64((string) json_encode(['alg' => 'ES256', 'kid' => $this->keyId])) . '.' . self::b64((string) json_encode([
+
+        return Jwt::sign('ES256', ['kid' => $this->keyId], [
             'iss' => $this->teamId, 'iat' => $now, 'exp' => $now + 300,
             'aud' => 'https://appleid.apple.com', 'sub' => $this->clientId,
-        ]));
-        $der = '';
-        if (!@openssl_sign($signed, $der, $this->privateKey, OPENSSL_ALGO_SHA256)) {
-            return '';
-        }
-
-        return $signed . '.' . self::b64(self::rawSignature($der));
-    }
-
-    /** Signature ECDSA : d'ASN.1 (SEQUENCE de deux INTEGER) vers R‖S sur 64 octets, comme l'attend un JWT. */
-    private static function rawSignature(string $der): string
-    {
-        $offset = 2 + ((ord($der[1]) & 0x80) !== 0 ? ord($der[1]) & 0x7f : 0);
-        $parts = [];
-        for ($i = 0; $i < 2; $i++) {
-            $length = ord($der[$offset + 1]);
-            $parts[] = str_pad(ltrim(substr($der, $offset + 2, $length), "\x00"), 32, "\x00", STR_PAD_LEFT);
-            $offset += 2 + $length;
-        }
-
-        return $parts[0] . $parts[1];
+        ], $this->privateKey);
     }
 
     /**
@@ -121,10 +103,5 @@ final class AppleTokenClient
         $body = curl_exec($handle);
 
         return [(int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE), is_string($body) ? $body : ''];
-    }
-
-    private static function b64(string $bytes): string
-    {
-        return rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
     }
 }

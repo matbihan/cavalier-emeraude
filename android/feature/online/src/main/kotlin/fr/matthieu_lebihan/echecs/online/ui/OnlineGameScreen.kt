@@ -102,7 +102,10 @@ internal fun OnlineGameScreen(routeId: String) {
     // De retour au premier plan, l'état du serveur est relu sans attendre la prochaine interrogation.
     LifecycleResumeEffect(session) {
         session?.resync()
-        onPauseOrDispose { }
+        // Partie à l'écran : ses « à toi de jouer » ne font pas de notification distante.
+        val shown = session?.id
+        services.visibleGameId = shown
+        onPauseOrDispose { if (services.visibleGameId == shown) services.visibleGameId = null }
     }
 
     val context = LocalContext.current

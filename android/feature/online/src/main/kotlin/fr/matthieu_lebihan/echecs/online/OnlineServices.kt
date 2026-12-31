@@ -1,6 +1,7 @@
 package fr.matthieu_lebihan.echecs.online
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +12,13 @@ import fr.matthieu_lebihan.echecs.common.data.PreferencesKeyValueStore
 import fr.matthieu_lebihan.echecs.common.data.SoundEffect
 import fr.matthieu_lebihan.echecs.core.TimeControl
 import fr.matthieu_lebihan.echecs.network.ApiClient
+import fr.matthieu_lebihan.echecs.online.push.FirebasePushPlatform
+import fr.matthieu_lebihan.echecs.online.push.PushDestination
+import fr.matthieu_lebihan.echecs.online.push.PushMessage
+import fr.matthieu_lebihan.echecs.online.push.PushModel
+import fr.matthieu_lebihan.echecs.online.push.PushNotifier
+import fr.matthieu_lebihan.echecs.online.push.PushTexts
+import fr.matthieu_lebihan.echecs.online.push.VisibleScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
 
@@ -59,6 +67,24 @@ class OnlineServices private constructor(context: Context, val config: OnlineCon
     internal var invitePromptedFor: String? = null
 
     private val preferences = PreferencesKeyValueStore(context, "online")
+
+    /** Notifications distantes : réglages et enregistrement de l'appareil. Inactives sans projet Firebase configuré. */
+    val push = PushModel(account, preferences, FirebasePushPlatform.start(context, config.push), scope)
+    private val notifier = PushNotifier(context)
+
+    /** Partie en ligne à l'écran, application au premier plan : ses « à toi de jouer » ne font pas de notification. */
+    @Volatile internal var visibleGameId: String? = null
+
+    /** L'application est au premier plan (tenu par `OnlineHost`) : elle signale elle-même messages, demandes d'ami et défis. */
+    @Volatile internal var isForeground: Boolean = false
+
+    /** Écran demandé par un appui sur une notification, en attente d'être ouvert par `OnlineHost`. */
+    var pendingPushDestination: PushDestination? by mutableStateOf(null)
+        internal set
+
+    init {
+        account.beforeSignOut = { push.unregisterBeforeSignOut() }
+    }
 
     /** Dernière cadence cherchée en partie classée (3+2 par défaut). */
     internal var lastSeekControl: TimeControl
@@ -130,6 +156,23 @@ class OnlineServices private constructor(context: Context, val config: OnlineCon
         if (!uri.scheme.equals(scheme, ignoreCase = true)) return false
         account.completeGoogleSignIn(uri.toString())
         return true
+    }
+
+    /**
+     * Intention reçue par l'activité hôte : si elle vient d'une notification distante touchée, mémorise
+     * l'écran à ouvrir. Faux pour toute autre intention.
+     */
+    fun handleNotificationIntent(intent: Intent): Boolean {
+        pendingPushDestination = PushNotifier.consumeDestination(intent) ?: return false
+        return true
+    }
+
+    /** Message FCM reçu (données seules) : affiche la notification, sauf réglage coupé ou signal déjà donné par l'application au premier plan. */
+    internal fun receivePush(data: Map<String, String>) {
+        val message = PushMessage.parse(data) ?: return
+        if (!push.accepts(message, VisibleScreen(isForeground, visibleGameId, onlineGameOpen = gameSession != null))) return
+        val text = message.text(PushTexts.resolver(texts)) ?: return
+        notifier.show(message, text)
     }
 
     /**

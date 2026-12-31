@@ -191,6 +191,12 @@ nonisolated struct HealthResponse: Codable, Sendable {
     let google: Bool?
     /// Le serveur accepte-t-il « Se connecter avec Apple » ?
     let apple: Bool?
+    /// Le serveur sait-il envoyer des notifications distantes ? Absent sur un serveur plus ancien.
+    let push: Push?
+
+    struct Push: Codable, Sendable {
+        let ios: Bool?
+    }
 }
 
 nonisolated struct RatingHistory: Codable, Sendable, Equatable {

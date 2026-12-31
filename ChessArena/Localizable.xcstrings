@@ -95,6 +95,7 @@
     "Annuler le défi": {},
     "Annuler le tournoi": {},
     "Apparence": {},
+    "Apple n'a pas délivré d'identifiant de notification à cet appareil : rien ne peut lui être envoyé pour l'instant.": {},
     "Apprendre": {},
     "Appui long sur un ami pour le retirer, le signaler ou le bloquer.": {},
     "Ardoise": {},
@@ -207,6 +208,7 @@
     "De 3 à 40 caractères.": {},
     "Demande d'ami": {},
     "Demande envoyée": {},
+    "Demandes d'ami": {},
     "Demandes envoyées": {},
     "Demandes reçues": {},
     "Demi-coup": {},
@@ -226,6 +228,7 @@
     "Défi": {},
     "Défi reçu": {},
     "Défier %@": {},
+    "Défis": {},
     "Déjà résolu": {},
     "Dép.": {},
     "Dép. : départage Sonneborn-Berger. Victoire 1 point, nulle ½, exempt 1 point.": {},
@@ -311,7 +314,7 @@
     "Le défi a expiré sans réponse.": {},
     "Le milieu de partie te coûte cher": {},
     "Le moteur n'a pas répondu. Réessaie.": {},
-    "Le rappel est une notification locale, planifiée sur l'appareil : il ne sonne pas le jour où tes missions sont déjà faites, et se replanifie à chaque ouverture de l'application. Les messages, demandes d'ami et défis ne sont signalés que lorsque l'application est ouverte : cette version n'envoie pas de notification distante.": {},
+    "Le rappel est une notification locale, planifiée sur l'appareil : il ne sonne pas le jour où tes missions sont déjà faites, et se replanifie à chaque ouverture de l'application.": {},
     "Le recueil de problèmes est vide.": {},
     "Le serveur a répondu par une erreur (%lld).": {},
     "Le serveur multijoueur n'est pas configuré dans cette version.": {},
@@ -319,11 +322,13 @@
     "Le signalement est enregistré puis examiné à la main : aucune sanction n'est automatique. Les derniers messages que ce joueur t'a envoyés y sont joints.": {},
     "Les %@ abandonnent ?": {},
     "Les Blancs": {},
+    "Les messages, demandes d'ami et défis ne sont signalés que lorsque l'application est ouverte.": {},
     "Les Noirs": {},
     "Les deux joueurs acceptent-ils la nulle ?": {},
     "Les finales de pions te posent problème": {},
     "Les finales te coûtent cher": {},
     "Les jeux de pièces « Arena » et « Duo », les effets sonores (synthétisés par l'application) et l'identité visuelle sont des créations originales de Cavalier Émeraude. Le jeu « Glyphes » utilise les symboles d'échecs Unicode de la police système.": {},
+    "Les notifications du jeu en ligne sont envoyées par le serveur quand l'application est fermée ; « À toi de jouer » ne part que si tu as quitté la partie.": {},
     "Les parties amicales ne comptent pas pour le classement.": {},
     "Leçon : %@": {},
     "Leçon terminée": {},
@@ -345,6 +350,7 @@
     "Mes amis (%lld)": {},
     "Mes tournois": {},
     "Message": {},
+    "Messages": {},
     "Milieu de partie": {},
     "Missions du jour": {},
     "Mot de passe": {},
@@ -358,6 +364,7 @@
     "Nom du tournoi": {},
     "Non, continuer": {},
     "Notifications": {},
+    "Notifications du jeu en ligne": {},
     "Nous t'enverrons un code à 6 chiffres pour choisir un nouveau mot de passe.": {},
     "Nouveau code envoyé.": {},
     "Nouveau mot de passe (8 caractères minimum)": {},
@@ -440,6 +447,126 @@
     "Pseudo du joueur": {},
     "Pseudo en ligne": {},
     "Pseudo inapproprié": {},
+    "push_challenge_accept_body": {
+      "comment": "Notification distante : clé envoyée par le serveur (docs/NOTIFICATIONS.md).",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a accepté ton défi : la partie commence."
+          }
+        }
+      }
+    },
+    "push_challenge_accept_title": {
+      "comment": "Notification distante : clé envoyée par le serveur (docs/NOTIFICATIONS.md).",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Défi accepté"
+          }
+        }
+      }
+    },
+    "push_challenge_body": {
+      "comment": "Notification distante : clé envoyée par le serveur (docs/NOTIFICATIONS.md).",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ te défie en %2$@."
+          }
+        }
+      }
+    },
+    "push_challenge_title": {
+      "comment": "Notification distante : clé envoyée par le serveur (docs/NOTIFICATIONS.md).",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Défi reçu"
+          }
+        }
+      }
+    },
+    "push_friend_accept_body": {
+      "comment": "Notification distante : clé envoyée par le serveur (docs/NOTIFICATIONS.md).",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a accepté ta demande."
+          }
+        }
+      }
+    },
+    "push_friend_accept_title": {
+      "comment": "Notification distante : clé envoyée par le serveur (docs/NOTIFICATIONS.md).",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvel ami"
+          }
+        }
+      }
+    },
+    "push_friend_request_body": {
+      "comment": "Notification distante : clé envoyée par le serveur (docs/NOTIFICATIONS.md).",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ veut t'ajouter en ami."
+          }
+        }
+      }
+    },
+    "push_friend_request_title": {
+      "comment": "Notification distante : clé envoyée par le serveur (docs/NOTIFICATIONS.md).",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demande d'ami"
+          }
+        }
+      }
+    },
+    "push_your_turn_body": {
+      "comment": "Notification distante : clé envoyée par le serveur (docs/NOTIFICATIONS.md).",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a joué."
+          }
+        }
+      }
+    },
+    "push_your_turn_title": {
+      "comment": "Notification distante : clé envoyée par le serveur (docs/NOTIFICATIONS.md).",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À toi de jouer"
+          }
+        }
+      }
+    },
     "Quand la position se tend, prends au moins quelques secondes pour vérifier ton coup.": {},
     "Rapide": {},
     "Rappel des missions du jour": {},
@@ -645,6 +772,7 @@
     "À obtenir": {},
     "À propos": {},
     "À toi : joue le coup sur l'échiquier.": {},
+    "À toi de jouer": {},
     "À toi de jouer ton premier coup : %lld s avant annulation.": {},
     "À toi de jouer ton premier coup : %lld s avant de perdre par forfait.": {},
     "À toi de jouer.": {},

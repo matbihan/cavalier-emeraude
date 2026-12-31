@@ -22,7 +22,9 @@ for key, entry in catalog["strings"].items():
     if value is None:
         missing.append(key)
         continue
-    if sorted(spec.findall(key)) != sorted(spec.findall(value)):
+    # Le texte de référence est la clé elle-même, sauf pour les clés symboliques (push_*) qui portent un texte français.
+    source = entry.get("localizations", {}).get(catalog["sourceLanguage"], {}).get("stringUnit", {}).get("value", key)
+    if sorted(spec.findall(source)) != sorted(spec.findall(value)):
         mismatched.append(key)
         continue
     entry.setdefault("localizations", {})[lang] = {"stringUnit": {"state": "translated", "value": value}}

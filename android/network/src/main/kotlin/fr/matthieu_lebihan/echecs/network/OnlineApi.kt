@@ -51,6 +51,12 @@ class OnlineApi(
     suspend fun verifyEmail(code: String): UserEnvelope = request("POST", "/me/email/verify", body = JsonBody.of(CodeRequest(code)))
     suspend fun ratingHistory(category: String): RatingHistory = request("GET", "/me/ratings/history", mapOf("category" to category))
     suspend fun deleteAccount(password: String): OkResponse = request("POST", "/me/delete", body = JsonBody.of(PasswordRequest(password)))
+    /** Enregistre ou met à jour cet appareil pour les notifications distantes (idempotent). */
+    suspend fun registerDevice(token: String, families: List<String>): OkResponse =
+        request("PUT", "/me/devices", body = JsonBody.of(DeviceRequest(token, families)))
+    /** À appeler avant [logout] : l'appareil ne doit plus être prévenu pour ce compte. */
+    suspend fun unregisterDevice(token: String): OkResponse =
+        request("DELETE", "/me/devices", body = JsonBody.of(DeviceTokenBody(token)))
     suspend fun leaderboard(category: String): LeaderboardResponse = request("GET", "/leaderboard", mapOf("category" to category))
 
     // Appariement et invitations

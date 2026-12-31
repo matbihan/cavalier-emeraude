@@ -136,7 +136,7 @@ L'appariement réunit deux demandes de même cadence dont l'écart de classement
 
 Connexion avec Google : `Online/GoogleSignIn.swift` (OAuth 2.0 avec PKCE dans `ASWebAuthenticationSession`, sans SDK) et `server/src/Auth/GoogleIdTokenVerifier.php` (signature RS256, émetteur, destinataire, expiration, nonce ; clés de Google gardées 6 h sur disque). Les identités externes sont dans `user_identities` ; un compte ainsi créé n'a pas de mot de passe (`hasPassword` faux).
 
-Non réalisé : réinitialisation du mot de passe et vérification de l'adresse (il faut un envoi d'e-mails), Sign in with Apple, notifications push. Blocage et signalement : voir « Blocage et signalement » plus bas.
+Non réalisé : réinitialisation du mot de passe et vérification de l'adresse (il faut un envoi d'e-mails), Sign in with Apple. Notifications distantes : voir « Notifications ». Blocage et signalement : voir « Blocage et signalement » plus bas.
 
 ### Application (`ChessArena/Online/`)
 
@@ -207,7 +207,7 @@ Côté serveur, `SocialService` porte les amitiés, la présence, les messages e
 - Présence : un compte est « en ligne » s'il a interrogé le serveur dans les 60 dernières secondes.
 - Un défi vaut 5 minutes ; accepté, il crée une partie amicale (non classée) aux couleurs tirées au sort.
 
-Dans l'application, `SocialModel` relève `/inbox` toutes les 8 secondes tant qu'un compte est connecté et que l'application est au premier plan. Il en tire la pastille de l'onglet Jouer, les bannières (nouveau message, nouvelle demande) et l'alerte « Défi reçu ». La conversation ouverte se relève toutes les 4 secondes. **Rien n'est signalé quand l'application est fermée** : il n'y a pas de notification distante.
+Dans l'application, `SocialModel` relève `/inbox` toutes les 8 secondes tant qu'un compte est connecté et que l'application est au premier plan. Il en tire la pastille de l'onglet Jouer, les bannières (nouveau message, nouvelle demande) et l'alerte « Défi reçu ». La conversation ouverte se relève toutes les 4 secondes. Quand l'application est fermée, seules les notifications distantes peuvent prévenir le joueur : voir « Notifications ».
 
 ### Tournois
 
@@ -240,7 +240,7 @@ La logique est dans `ChessCore/Engagement`, sans interface ni réseau :
 
 `ReminderScheduler` planifie un **rappel local** quotidien (19 h par défaut, heure réglable) par sept notifications à usage unique, une par jour à venir ; celle du jour est omise si les missions sont déjà faites. La planification est refaite à chaque ouverture de l'application : sans ouverture pendant sept jours, les rappels s'arrêtent. L'autorisation d'iOS n'est demandée que lorsque l'utilisateur active le rappel.
 
-Les notifications distantes (message reçu application fermée) ne sont pas réalisées : elles demandent un compte Apple Developer, une clé APNs et un envoi depuis le serveur.
+**Notifications distantes** (message, demande d'ami, défi, « à toi de jouer », application fermée) : écrites le 31/12/2026, jamais envoyées à un vrai appareil faute de clé APNs et de projet Firebase. Côté serveur, les services métier déposent la notification dans `PushService::queue()` ; rien ne part avant la fin de la requête (`Kernel::deliverNotifications()`, appelé par `public/index.php` une fois la réponse rendue), donc une requête refusée n'envoie rien et un service lent ne fait pas attendre le joueur. `ApnsSender` (HTTP/2, jeton ES256) et `FcmSender` (API HTTP v1, compte de service) implémentent `PushSender` ; chacun reste fermé tant que ses réglages manquent, et `/health` l'annonce aux applications. Contrat complet : `docs/NOTIFICATIONS.md`.
 
 ### Blocage et signalement
 

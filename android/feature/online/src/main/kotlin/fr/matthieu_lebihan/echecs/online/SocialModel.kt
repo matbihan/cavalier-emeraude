@@ -10,7 +10,8 @@ import kotlinx.coroutines.delay
 
 /**
  * Ce qui attend le joueur en ligne : demandes d'ami, messages non lus, défis.
- * Tant que l'application est au premier plan, le serveur est interrogé régulièrement ; il n'y a pas de notification distante.
+ * Tant que l'application est au premier plan, le serveur est interrogé régulièrement ; en arrière-plan, seules
+ * les notifications distantes (`push`), si elles sont configurées et activées, préviennent le joueur.
  */
 class SocialModel(
     private val account: AccountModel,

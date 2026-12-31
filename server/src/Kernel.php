@@ -9,6 +9,8 @@ use ChessArena\Auth\OidcIdTokenVerifier;
 use ChessArena\Auth\IdTokenVerifier;
 use ChessArena\Mail\ArrayMailer;
 use ChessArena\Mail\Mailer;
+use ChessArena\Push\PushSender;
+use ChessArena\Push\PushService;
 use ChessArena\Service\AuthService;
 use ChessArena\Service\EmailCodeService;
 use ChessArena\Service\GameService;
@@ -41,8 +43,10 @@ final class Kernel
     private SocialService $social;
     private ModerationService $moderation;
     private TournamentService $tournaments;
+    private PushService $push;
 
-    public function __construct(Database $db, Clock $clock, private int $longPollSeconds = 20, private bool $debug = false, ?Mailer $mailer = null, ?IdTokenVerifier $google = null, ?IdTokenVerifier $apple = null, ?AppleTokenClient $appleTokens = null)
+    /** @param array<string, PushSender> $pushSenders services de notification par plate-forme ; vide : aucune notification distante */
+    public function __construct(Database $db, Clock $clock, private int $longPollSeconds = 20, private bool $debug = false, ?Mailer $mailer = null, ?IdTokenVerifier $google = null, ?IdTokenVerifier $apple = null, ?AppleTokenClient $appleTokens = null, array $pushSenders = [])
     {
         $this->ratings = new RatingService($db, $clock);
         $limiter = new RateLimiter($db, $clock);
@@ -53,11 +57,12 @@ final class Kernel
             $google ?? OidcIdTokenVerifier::google([], static fn (): array => [], $clock),
             $apple ?? OidcIdTokenVerifier::apple([], static fn (): array => [], $clock),
             $appleTokens ?? AppleTokenClient::closed($clock));
-        $this->games = new GameService($db, $clock, $this->ratings);
+        $this->push = new PushService($db, $clock, $pushSenders);
+        $this->games = new GameService($db, $clock, $this->ratings, $this->push);
         $this->moderation = new ModerationService($db, $clock, $limiter);
         $this->matchmaking = new MatchmakingService($db, $clock, $this->ratings, $this->games, $this->moderation);
         $this->invitations = new InvitationService($db, $clock, $this->games, $this->moderation);
-        $this->social = new SocialService($db, $clock, $this->games, $limiter, $this->moderation);
+        $this->social = new SocialService($db, $clock, $this->games, $limiter, $this->moderation, $this->push);
         $this->tournaments = new TournamentService($db, $clock, $this->games);
     }
 
@@ -71,8 +76,11 @@ final class Kernel
         try {
             return [200, $this->route($method, '/' . trim($path, '/'), $query, $body, $token, $ip)];
         } catch (ApiError $error) {
+            $this->push->discard();
+
             return [$error->status, ['error' => ['code' => $error->errorCode, 'message' => $error->getMessage()] + $error->details]];
         } catch (Throwable $error) {
+            $this->push->discard();
             error_log('[ChessArena] ' . $error);
 
             return [500, ['error' => [
@@ -80,6 +88,17 @@ final class Kernel
                 'message' => $this->debug ? $error->getMessage() : 'Erreur du serveur. Réessaie dans un instant.',
             ]]];
         }
+    }
+
+    public function hasPendingNotifications(): bool
+    {
+        return $this->push->hasPending();
+    }
+
+    /** Envoie les notifications nées de la dernière requête ; à appeler une fois la réponse rendue. */
+    public function deliverNotifications(): int
+    {
+        return $this->push->deliver();
     }
 
     /**
@@ -99,7 +118,7 @@ final class Kernel
         // Routes publiques.
         switch (true) {
             case $route === 'GET /health':
-                return ['status' => 'ok', 'apiVersion' => self::API_VERSION, 'longPollSeconds' => $this->longPollSeconds, 'email' => $this->emailCodes->isAvailable(), 'google' => $this->auth->googleAvailable(), 'apple' => $this->auth->appleAvailable()];
+                return ['status' => 'ok', 'apiVersion' => self::API_VERSION, 'longPollSeconds' => $this->longPollSeconds, 'email' => $this->emailCodes->isAvailable(), 'google' => $this->auth->googleAvailable(), 'apple' => $this->auth->appleAvailable(), 'push' => $this->push->availability()];
             case $route === 'POST /auth/register':
                 return $this->auth->register(self::str($body, 'email'), self::str($body, 'username'), self::str($body, 'password'), $ip);
             case $route === 'POST /auth/login':
@@ -158,6 +177,18 @@ final class Kernel
                 $this->social->purgeUser($userId);
                 $this->moderation->purgeUser($userId);
                 $this->tournaments->purgeUser($userId);
+                $this->push->purgeUser($userId);
+
+                return ['ok' => true];
+            case $route === 'PUT /me/devices':
+                $this->push->register(
+                    $userId, is_string($body['token'] ?? null) ? $body['token'] : '', is_string($body['platform'] ?? null) ? $body['platform'] : '',
+                    is_string($body['environment'] ?? null) ? $body['environment'] : '', $body['families'] ?? null,
+                );
+
+                return ['ok' => true];
+            case $route === 'DELETE /me/devices':
+                $this->push->unregister($userId, is_string($body['token'] ?? null) ? $body['token'] : '');
 
                 return ['ok' => true];
             case $route === 'GET /users':

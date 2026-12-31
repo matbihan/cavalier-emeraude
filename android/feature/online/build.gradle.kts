@@ -29,6 +29,9 @@ dependencies {
     implementation(libs.androidx.browser)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.activity.compose)
+    // Notifications distantes : Firebase Cloud Messaging (Apache 2.0 ; ses dépendances play-services-* sont sous
+    // licence du SDK Android, non libre). Initialisé à la main : pas de plugin google-services ni de google-services.json.
+    implementation(libs.firebase.messaging)
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

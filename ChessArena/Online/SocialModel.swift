@@ -168,7 +168,8 @@ struct AppBanner: Identifiable, Equatable {
 // MARK: - Boîte de réception
 
 /// Ce qui attend le joueur en ligne : demandes d'ami, messages non lus, défis.
-/// Tant que l'application est ouverte, le serveur est interrogé régulièrement ; il n'y a pas de notification distante.
+/// Tant que l'application est ouverte, le serveur est interrogé régulièrement ; application fermée,
+/// seules les notifications distantes préviennent le joueur (voir `PushModel`).
 @Observable
 final class SocialModel {
     static let pollInterval = Duration.seconds(8)

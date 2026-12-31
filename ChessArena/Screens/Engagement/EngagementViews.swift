@@ -119,12 +119,35 @@ struct AchievementsView: View {
 /// Réglages des notifications (section de l'écran Profil).
 struct NotificationSettingsSection: View {
     @Environment(EngagementStore.self) private var engagement
+    @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
     @State private var pending: Int?
 
     var body: some View {
         let reminders = engagement.reminders
+        let push = model.push
         Section {
+            if push.isAvailable {
+                Toggle("Notifications du jeu en ligne", isOn: Binding(
+                    get: { push.isEnabled },
+                    set: { enabled in Task { await push.setEnabled(enabled) } }
+                ))
+                if push.isEnabled {
+                    ForEach(PushFamily.allCases, id: \.self) { family in
+                        Toggle(isOn: Binding(
+                            get: { push.families.contains(family) },
+                            set: { enabled in Task { await push.setFamily(family, enabled: enabled) } }
+                        )) {
+                            Label(family.title, systemImage: family.symbol)
+                        }
+                    }
+                    if push.registrationFailed {
+                        Text("Apple n'a pas délivré d'identifiant de notification à cet appareil : rien ne peut lui être envoyé pour l'instant.")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.textSecondary)
+                    }
+                }
+            }
             Toggle("Rappel des missions du jour", isOn: Binding(
                 get: { reminders.isEnabled },
                 set: { enabled in Task {
@@ -146,7 +169,7 @@ struct NotificationSettingsSection: View {
                         .foregroundStyle(Theme.textSecondary)
                 }
             }
-            if reminders.isDenied {
+            if reminders.isDenied || (push.isAvailable && push.isDenied) {
                 Button("Autoriser les notifications dans Réglages") {
                     if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
                 }
@@ -154,9 +177,36 @@ struct NotificationSettingsSection: View {
         } header: {
             Text("Notifications")
         } footer: {
-            Text("Le rappel est une notification locale, planifiée sur l'appareil : il ne sonne pas le jour où tes missions sont déjà faites, et se replanifie à chaque ouverture de l'application. Les messages, demandes d'ami et défis ne sont signalés que lorsque l'application est ouverte : cette version n'envoie pas de notification distante.")
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Le rappel est une notification locale, planifiée sur l'appareil : il ne sonne pas le jour où tes missions sont déjà faites, et se replanifie à chaque ouverture de l'application.")
+                if push.isAvailable {
+                    Text("Les notifications du jeu en ligne sont envoyées par le serveur quand l'application est fermée ; « À toi de jouer » ne part que si tu as quitté la partie.")
+                } else {
+                    Text("Les messages, demandes d'ami et défis ne sont signalés que lorsque l'application est ouverte.")
+                }
+            }
         }
         .task { pending = await reminders.pendingCount() }
+    }
+}
+
+private extension PushFamily {
+    var title: LocalizedStringKey {
+        switch self {
+        case .message: "Messages"
+        case .friend: "Demandes d'ami"
+        case .challenge: "Défis"
+        case .yourTurn: "À toi de jouer"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .message: "bubble.left.fill"
+        case .friend: "person.badge.plus"
+        case .challenge: "flag.2.crossed.fill"
+        case .yourTurn: "clock.fill"
+        }
     }
 }
 

@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -189,7 +190,8 @@ fun Pill(text: String, modifier: Modifier = Modifier, container: Color = Theme.c
 
 /**
  * Texte qui rétrécit jusqu'à tenir dans la place disponible (écran étroit, texte agrandi), au lieu
- * d'être coupé ou de déborder. Il ne descend pas sous [minScale] fois sa taille ; au-delà, il finit par « … ».
+ * d'être coupé ou de déborder. Il ne descend pas sous [minScale] fois sa taille. S'il déborde encore,
+ * il gagne des lignes de [startLines] jusqu'à [maxLines], puis finit par « … ».
  */
 @Composable
 fun FittedText(
@@ -198,19 +200,26 @@ fun FittedText(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     maxLines: Int = 1,
+    startLines: Int = maxLines,
     minScale: Float = 0.6f,
     textAlign: TextAlign? = null,
 ) {
     var shrink by remember(text, style, maxLines) { mutableFloatStateOf(1f) }
+    var lines by remember(text, style, maxLines, startLines) { mutableIntStateOf(startLines.coerceIn(1, maxLines)) }
     Text(
         text,
         modifier = modifier,
         color = color,
         style = style.copy(fontSize = style.fontSize * shrink),
-        maxLines = maxLines,
-        softWrap = maxLines > 1,
+        maxLines = lines,
+        softWrap = lines > 1,
         overflow = TextOverflow.Ellipsis,
         textAlign = textAlign,
-        onTextLayout = { if (it.hasVisualOverflow && shrink > minScale) shrink = (shrink * 0.93f).coerceAtLeast(minScale) },
+        onTextLayout = {
+            if (it.hasVisualOverflow) {
+                if (shrink > minScale) shrink = (shrink * 0.93f).coerceAtLeast(minScale)
+                else if (lines < maxLines) lines += 1
+            }
+        },
     )
 }

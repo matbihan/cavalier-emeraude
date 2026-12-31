@@ -147,6 +147,6 @@ Ce que je peux faire dès ton accord est marqué (moi) ; le reste demande ton co
 ## Non couvert
 
 - iPad : retiré de la 1.0, la mise en page n'y a jamais été essayée.
-- Notifications distantes (APNs) : non développées ; les rappels sont locaux.
+- Notifications distantes (APNs) : écrites le 31/12/2026, absentes de la version 1.0.0 envoyée à Apple. Avant de les livrer : capacité « Push Notifications » sur l'identifiant de l'application, clé APNs sur le serveur, `aps-environment` à `production` dans l'archive signée (à contrôler au premier archivage), et mise à jour des réponses de confidentialité (identifiant de l'appareil).
 - Traductions de la fiche : français seulement.
 - Version Android : pas commencée.

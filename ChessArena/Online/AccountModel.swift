@@ -16,6 +16,10 @@ final class AccountModel {
     private(set) var googleEnabledByServer = false
     /// Même règle pour « Se connecter avec Apple ».
     private(set) var appleAvailable = false
+    /// Le serveur sait-il envoyer des notifications distantes aux iPhone ? Même règle.
+    private(set) var pushAvailable = false
+    /// Appelé avant la déconnexion, tant que la session est encore valable (retrait de l'appareil des notifications).
+    @ObservationIgnored var beforeSignOut: () async -> Void = {}
     @ObservationIgnored private let googleSignIn = GoogleSignIn()
 
     init(api: APIClient = APIClient()) {
@@ -62,6 +66,7 @@ final class AccountModel {
             emailAvailable = health.email ?? false
             googleEnabledByServer = health.google ?? false
             appleAvailable = health.apple ?? false
+            pushAvailable = health.push?.ios ?? false
         }
     }
 
@@ -135,6 +140,7 @@ final class AccountModel {
     }
 
     func signOut() async {
+        await beforeSignOut()
         let _: OKResponse? = try? await request("POST", "/auth/logout")
         clearSession()
     }

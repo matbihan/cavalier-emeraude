@@ -16,8 +16,10 @@ import fr.matthieu_lebihan.echecs.common.LocalAppNavigator
 import fr.matthieu_lebihan.echecs.common.design.Theme
 import fr.matthieu_lebihan.echecs.common.model.nameRes
 import fr.matthieu_lebihan.echecs.network.RemoteChallenge
+import fr.matthieu_lebihan.echecs.online.OnlineRoutes
 import fr.matthieu_lebihan.echecs.online.R
 import fr.matthieu_lebihan.echecs.online.describe
+import fr.matthieu_lebihan.echecs.online.push.PushDestination
 import fr.matthieu_lebihan.echecs.online.timeControl
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
@@ -26,6 +28,7 @@ import kotlinx.coroutines.launch
  * À placer une fois à la racine de l'application, sous le fournisseur de `LocalAppNavigator`. Tant que
  * l'application est au premier plan : relit le profil, relève la boîte de réception (demandes d'ami,
  * messages, défis) et présente l'alerte « Défi reçu » quand aucune partie en ligne n'est à l'écran.
+ * Tient aussi l'enregistrement de l'appareil pour les notifications distantes et ouvre l'écran d'une notification touchée.
  */
 @Composable
 fun OnlineHost() {
@@ -36,14 +39,39 @@ fun OnlineHost() {
     val context = LocalContext.current
 
     LifecycleResumeEffect(Unit) {
+        // Premier plan : la relève ci-dessous signale messages, demandes d'ami et défis, sans notification du système.
+        services.isForeground = true
         val job = services.scope.launch {
             account.refresh()
             social.run()
         }
-        onPauseOrDispose { job.cancel() }
+        onPauseOrDispose {
+            services.isForeground = false
+            job.cancel()
+        }
     }
     // Connexion ou déconnexion : les pastilles suivent sans attendre le prochain relevé.
     LaunchedEffect(account.isSignedIn) { social.refresh() }
+    // Lancement connecté, connexion, déconnexion : l'appareil est (ré)enregistré pour les notifications distantes
+    // selon les réglages. Rien n'est demandé au serveur ni au joueur tant que Firebase n'est pas configuré.
+    LaunchedEffect(account.isSignedIn) {
+        if (services.push.isConfigured) {
+            if (account.isSignedIn) account.refreshCapabilities()
+            services.push.sync()
+        }
+    }
+    // Notification distante touchée : ouvre l'écran concerné (application lancée à froid comprise).
+    val destination = services.pendingPushDestination
+    LaunchedEffect(destination) {
+        if (destination == null) return@LaunchedEffect
+        services.pendingPushDestination = null
+        if (!account.isSignedIn) return@LaunchedEffect
+        when (destination) {
+            is PushDestination.Conversation -> navigator.navigate(OnlineRoutes.conversation(destination.userId))
+            PushDestination.Friends -> navigator.navigate(OnlineRoutes.friends)
+            is PushDestination.Game -> navigator.openOnlineGame(destination.gameId)
+        }
+    }
 
     val challenge = social.incomingChallenge
     if (challenge != null && services.gameSession == null) {

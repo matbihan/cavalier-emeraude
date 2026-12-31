@@ -13,6 +13,7 @@ final class AppModel {
     let engagement: EngagementStore
     let social: SocialModel
     let coach: CoachStore
+    let push: PushModel
 
     /// Partie affichée en plein écran, le cas échéant.
     var activeSession: GameSession?
@@ -35,6 +36,9 @@ final class AppModel {
         let engagement = EngagementStore(store: store, training: training)
         self.engagement = engagement
         social = SocialModel(account: account)
+        let push = PushModel(account: account)
+        self.push = push
+        account.beforeSignOut = { await push.removeDevice() }
         let coach = CoachStore(store: store, training: training)
         self.coach = coach
 
@@ -145,6 +149,47 @@ final class AppModel {
         Task { await account.refresh() }
     }
 
+    // MARK: - Notifications distantes
+
+    /// Ce qui est à l'écran, pour taire une notification qui n'apprendrait rien au joueur.
+    var pushForegroundContext: PushForegroundContext {
+        PushForegroundContext(openConversationUserID: social.openConversationID, visibleOnlineGameID: onlineSession?.id)
+    }
+
+    /// Le joueur a touché une notification distante : ouvre l'écran concerné.
+    /// Une partie affichée en plein écran n'est fermée que pour ouvrir une autre partie en ligne.
+    func open(_ payload: PushPayload) async {
+        guard account.isSignedIn else { return }
+        switch payload.destination {
+        case .onlineGame(let gameID):
+            openOnlineGame(gameID)
+        case .friends:
+            showPlay([.friends])
+            // Un défi reçu se présente de lui-même dès que la boîte de réception est à jour.
+            await social.refresh()
+        case .conversation(let userID):
+            if case .conversation(let open)? = playPath.last, open.id == userID {
+                selectedTab = .play
+            } else if let friend = await friend(userID) {
+                showPlay([.friends, .conversation(friend)])
+            } else {
+                showPlay([.friends])
+            }
+        }
+    }
+
+    private func showPlay(_ path: [PlayRoute]) {
+        selectedTab = .play
+        if playPath != path { playPath = path }
+    }
+
+    /// L'ami `id`, d'après la boîte de réception ou, à défaut, la liste d'amis du serveur.
+    private func friend(_ id: String) async -> SocialUser? {
+        if let known = social.inbox?.unread.first(where: { $0.from.id == id })?.from { return known }
+        let response: FriendsResponse? = try? await account.request("GET", "/friends")
+        return response?.friends.first { $0.id == id }
+    }
+
     func handle(url: URL) {
         guard let code = ServerConfig.inviteCode(from: url) else { return }
         pendingInviteCode = code
@@ -158,9 +203,10 @@ enum AppTab: Hashable {
 
 @main
 struct ChessArenaApp: App {
-    @State private var model = AppModel()
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {
+        let model = delegate.model
         WindowGroup {
             RootView()
                 .environment(model)
@@ -238,6 +284,11 @@ struct RootView: View {
         .task(id: "\(model.account.isSignedIn)-\(scenePhase == .active)") {
             guard scenePhase == .active else { return }
             await model.social.run()
+        }
+        .task(id: "\(model.account.isSignedIn)-\(scenePhase == .active)") {
+            // Appareil réenregistré à chaque lancement connecté ; sans effet si le joueur n'a rien activé.
+            guard scenePhase == .active else { return }
+            await model.push.synchronize()
         }
         .onChange(of: scenePhase) {
             model.activeSession?.setActive(scenePhase == .active)

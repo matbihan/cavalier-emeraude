@@ -116,7 +116,7 @@ développement et peut joindre un serveur local en HTTP (`app/src/essai`). Elle 
 | `targetSdk` / `minSdk` | 36 / 26 |
 | ABI | arm64-v8a seulement (les appareils 32 bits ne verront pas l'application) |
 | Pages mémoire de 16 Ko | les trois bibliothèques natives sont alignées sur 16 Ko |
-| Autorisations | INTERNET, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, VIBRATE |
+| Autorisations | INTERNET, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, VIBRATE ; depuis l'ajout de Firebase Cloud Messaging (31/12/2026) : ACCESS_NETWORK_STATE, WAKE_LOCK, `com.google.android.c2dm.permission.RECEIVE` |
 | Taille | AAB 73 Mo, dont Stockfish et son réseau NNUE : 88 Mo avant compression |
 
 ## Variables
@@ -129,6 +129,7 @@ Aucun secret dans le code ni dans le dépôt. Les réglages se passent en `-Pnom
 | `chessarena.apiBaseUrl` | `https://chessarena.matthieu-lebihan.fr` | Adresse du serveur. Vide : le jeu en ligne affiche « serveur non configuré ». |
 | `chessarena.googleClientId` | réglé dans `gradle.properties` | Identifiant client OAuth Google pour Android (valeur publique). Vide : pas de bouton Google. |
 | `chessarena.sourceUrl` | vide | Adresse du dépôt public du code source, affichée dans l'écran des licences. |
+| `chessarena.firebaseProjectId`, `chessarena.firebaseAppId`, `chessarena.firebaseApiKey`, `chessarena.firebaseSenderId` | vides | Projet Firebase des notifications distantes (valeurs publiques). Si l'une est vide : Firebase n'est pas initialisé, aucun réglage de notification distante n'est affiché. |
 
 Essai contre un serveur local (l'émulateur joint la machine hôte par `10.0.2.2` ; le HTTP en clair n'est
 autorisé que dans la variante debug) :
@@ -140,6 +141,33 @@ cd android && ./gradlew :app:installDebug -Pchessarena.apiBaseUrl=http://10.0.2.
 
 En développement, le serveur écrit les e-mails (codes de vérification) dans `server/var/mail`.
 
+## Notifications distantes (push)
+
+Contrat commun avec le serveur et iOS : `../docs/NOTIFICATIONS.md`. État au 31/12/2026 : **écrit et testé
+par des tests unitaires, jamais reçu sur un appareil** : il n'existe ni projet Firebase ni réglage serveur.
+
+- Code : `feature/online/.../push/` (`PushMessage.kt` : logique pure ; `PushModel.kt` : réglages et
+  `PUT`/`DELETE /me/devices` ; `FirebasePush.kt` : Firebase, service de réception, notification) et
+  `ui/PushSettingsSection.kt` (carte « Notifications en ligne » de l'onglet Profil).
+- Firebase est initialisé **à la main** (`FirebaseOptions`) à partir des quatre propriétés
+  `chessarena.firebase*` : pas de `google-services.json`, pas de plugin `com.google.gms.google-services`.
+  Les valeurs se lisent dans le `google-services.json` que donne la console Firebase : `project_id`,
+  `mobilesdk_app_id`, `current_key`, `project_number`.
+- La carte de réglages n'apparaît que si les quatre propriétés sont renseignées, que le joueur est connecté
+  et que `/health` annonce `push.android`. L'autorisation POST_NOTIFICATIONS n'est demandée qu'à
+  l'activation de l'interrupteur « Notifications », jamais au lancement.
+- Le serveur n'envoie que des données ; l'application construit la notification (un canal par famille) et
+  un appui ouvre la conversation, la liste d'amis ou la partie. Au premier plan, messages, demandes d'ami
+  et défis ne font pas de notification du système (bannières et alerte de l'application) ; exception
+  Android : pendant une partie en ligne, où l'alerte « Défi reçu » est retenue, le défi garde sa notification.
+- L'appareil est retiré du serveur (`DELETE`) à la déconnexion, quand tout est coupé (interrupteur général
+  ou les quatre familles) et quand le système refuse les notifications ; `families` n'est jamais envoyé vide.
+- Licences : `firebase-messaging` est sous Apache 2.0, mais il embarque les bibliothèques
+  `play-services-*` (base, basement, tasks, cloud-messaging, stats), sous « Android Software Development
+  Kit License », non libre. **À trancher par le titulaire** au regard de la GPL-3.0 de l'application.
+- Google Play, « Sécurité des données » : FCM traite un identifiant d'installation Firebase et le jeton
+  d'enregistrement ; à déclarer quand les notifications seront activées.
+
 ## Tests
 
 ```bash
@@ -147,7 +175,7 @@ En développement, le serveur écrit les e-mails (codes de vérification) dans `
 ./gradlew :engine:connectedDebugAndroidTest     # Stockfish réel, sur émulateur ou appareil arm64
 ```
 
-Résultats du 28/12/2026 (0 échec) :
+Résultats du 31/12/2026 (296 tests, 0 échec) :
 
 | Module | Tests | Contenu |
 |---|---|---|
@@ -156,7 +184,7 @@ Résultats du 28/12/2026 (0 échec) :
 | `:engine` | 2 + 6 sur appareil | analyse des réponses UCI ; sur appareil : recherche, mat, MultiPV, niveau, arrêt |
 | `:common` | 17 | suivi des pièces de l'échiquier, pendule affichée, notation française, sons, réglages, historique |
 | `:feature:play` | 40 | déroulement d'une partie, ordinateur (répertoire, déviation), annulation, nulle, drapeau, reprise, explication des coups |
-| `:feature:online` | 57 | compte, session de partie en ligne, boîte de réception, connexion Google (PKCE), messages d'erreur, liens d'invitation |
+| `:feature:online` | 86 | compte, session de partie en ligne, boîte de réception, connexion Google (PKCE), messages d'erreur, liens d'invitation, notifications distantes (message reçu → texte et écran, sourdine, enregistrement de l'appareil) |
 | `:feature:learn` | 44 | progression, missions et succès, analyse, coach, statistiques, rappels, concordance des textes de leçons avec les ressources |
 
 Il n'y a pas de tests d'interface automatisés : les écrans ont été vérifiés à la main sur l'émulateur (voir

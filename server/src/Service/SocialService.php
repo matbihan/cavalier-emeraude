@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChessArena\Service;
 
+use ChessArena\Push\PushService;
 use ChessArena\Support\ApiError;
 use ChessArena\Support\Clock;
 use ChessArena\Support\Database;
@@ -19,7 +20,7 @@ final class SocialService
     public const MESSAGE_MAX_LENGTH = 500;
     public const CONVERSATION_LIMIT = 100;
 
-    public function __construct(private Database $db, private Clock $clock, private GameService $games, private RateLimiter $limiter, private ModerationService $moderation)
+    public function __construct(private Database $db, private Clock $clock, private GameService $games, private RateLimiter $limiter, private ModerationService $moderation, private ?PushService $push = null)
     {
     }
 
@@ -88,8 +89,10 @@ final class SocialService
                     "INSERT INTO friendships (requester_id, addressee_id, status, created_at) VALUES (?, ?, 'pending', ?)",
                     [$userId, $targetId, $this->clock->nowMs()],
                 );
+                $this->push?->queue($targetId, $userId, 'friend_request');
             } elseif ($link['status'] === 'pending' && $link['addressee_id'] === $userId) {
                 $this->confirm($userId, $targetId);
+                $this->push?->queue($targetId, $userId, 'friend_accept');
             }
 
             return ['relation' => $this->relation($userId, $targetId)];
@@ -105,6 +108,7 @@ final class SocialService
                 throw new ApiError(404, 'request_not_found', 'Demande introuvable.');
             }
             $this->confirm($userId, $otherId);
+            $this->push?->queue($otherId, $userId, 'friend_accept');
 
             return ['relation' => 'friend'];
         });
@@ -199,6 +203,7 @@ final class SocialService
             'INSERT INTO messages (id, sender_id, recipient_id, body, created_at) VALUES (?, ?, ?, ?, ?)',
             [Ids::random(), $userId, $friendId, $body, $this->clock->nowMs()],
         );
+        $this->push?->queue($friendId, $userId, 'message', text: $body);
 
         return $this->messages($userId, $friendId);
     }
@@ -217,6 +222,7 @@ final class SocialService
                 [$id, $userId, $friendId, $initialMs, $incrementMs, $now],
             );
         });
+        $this->push?->queue($friendId, $userId, 'challenge', ['challengeId' => $id], [self::timeControlLabel($initialMs, $incrementMs)]);
 
         return ['challenge' => $this->presentChallenge($this->findChallenge($id, $userId))];
     }
@@ -245,6 +251,7 @@ final class SocialService
                 (int) $challenge['initial_ms'], (int) $challenge['increment_ms'], false,
             );
             $this->db->run("UPDATE challenges SET status = 'accepted', game_id = ? WHERE id = ?", [$gameId, $id]);
+            $this->push?->queue($challenge['from_id'], $userId, 'challenge_accept', ['gameId' => $gameId]);
 
             return ['challenge' => $this->presentChallenge($this->findChallenge($id, $userId))];
         });
@@ -318,6 +325,14 @@ final class SocialService
             'avatar' => $user['avatar'] ?? 'person.fill',
             'online' => $user !== null && $user['seen_at'] !== null && $this->clock->nowMs() - (int) $user['seen_at'] < self::ONLINE_MS,
         ];
+    }
+
+    /** Cadence telle qu'on la dit : « 5+3 », « 10+0 », « 0,5+0 » pour trente secondes. */
+    public static function timeControlLabel(int $initialMs, int $incrementMs): string
+    {
+        $minutes = $initialMs / 60_000;
+
+        return str_replace('.', ',', (string) (floor($minutes) == $minutes ? (int) $minutes : round($minutes, 2))) . '+' . intdiv($incrementMs, 1000);
     }
 
     /** @return array<string, mixed>|null */

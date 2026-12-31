@@ -86,6 +86,9 @@ class OnlineServices private constructor(context: Context, val config: OnlineCon
     /** L'application est au premier plan (tenu par `OnlineHost`) : elle signale elle-même messages, demandes d'ami et défis. */
     @Volatile internal var isForeground: Boolean = false
 
+    /** L'application n'est plus visible du tout ; une fenêtre ou un volet par-dessus ne compte pas. */
+    private var isInBackground = false
+
     /** Écran demandé par un appui sur une notification, en attente d'être ouvert par `OnlineHost`. */
     var pendingPushDestination: PushDestination? by mutableStateOf(null)
         internal set
@@ -146,7 +149,22 @@ class OnlineServices private constructor(context: Context, val config: OnlineCon
         gameSession?.let { if (it.id == target) return it }
         gameSession?.close()
         return OnlineGameSession(target, account, sessionServices, scope) { next -> replaceGame(target, next) }
-            .also { gameSession = it }
+            .also {
+                gameSession = it
+                if (isInBackground) it.pause()
+            }
+    }
+
+    /** L'application n'est plus visible : la partie ouverte cesse d'interroger le serveur. */
+    internal fun enterBackground() {
+        isInBackground = true
+        gameSession?.pause()
+    }
+
+    /** L'application redevient visible : la partie ouverte relit aussitôt l'état du serveur. */
+    internal fun leaveBackground() {
+        isInBackground = false
+        gameSession?.resume()
     }
 
     /** Remplace la partie affichée par la suivante (revanche acceptée, ronde suivante d'un tournoi). */

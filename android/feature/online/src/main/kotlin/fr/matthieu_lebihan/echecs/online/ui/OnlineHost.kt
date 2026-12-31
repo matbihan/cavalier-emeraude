@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import fr.matthieu_lebihan.echecs.common.AppBanner
 import fr.matthieu_lebihan.echecs.common.BannerCenter
 import fr.matthieu_lebihan.echecs.common.LocalAppNavigator
@@ -38,6 +39,11 @@ fun OnlineHost() {
     val social = services.social
     val context = LocalContext.current
 
+    // Partie ouverte : suspendue quand l'application quitte l'écran, reprise à son retour.
+    LifecycleStartEffect(Unit) {
+        services.leaveBackground()
+        onStopOrDispose { services.enterBackground() }
+    }
     LifecycleResumeEffect(Unit) {
         // Premier plan : la relève ci-dessous signale messages, demandes d'ami et défis, sans notification du système.
         services.isForeground = true

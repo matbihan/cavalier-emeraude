@@ -118,6 +118,7 @@ class OnlineGameSession(
     private var lastMoveAt = services.clock()
     private var pollJob: Job? = null
     private var tickJob: Job? = null
+    private var isPaused = false
 
     init {
         pollJob = scope.launch { pollLoop() }
@@ -135,8 +136,24 @@ class OnlineGameSession(
         tickJob?.cancel()
     }
 
-    /** Relance immédiatement la synchronisation (retour de l'application au premier plan, bouton « Réessayer »). */
+    /**
+     * Suspend la synchronisation (application en arrière-plan) : le serveur doit voir le joueur absent pour lui
+     * notifier « à toi de jouer ». Un coup en cours d'envoi continue de l'être.
+     */
+    fun pause() {
+        isPaused = true
+        pollJob?.cancel()
+    }
+
+    /** Reprend la synchronisation après [pause]. */
+    fun resume() {
+        isPaused = false
+        resync()
+    }
+
+    /** Relance immédiatement la synchronisation (retour à l'écran, bouton « Réessayer ») ; sans effet pendant une [pause]. */
     fun resync() {
+        if (isPaused) return
         pollJob?.cancel()
         failure = null
         pollJob = scope.launch { pollLoop() }

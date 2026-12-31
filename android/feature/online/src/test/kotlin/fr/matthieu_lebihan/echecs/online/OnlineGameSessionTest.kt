@@ -375,6 +375,24 @@ class OnlineGameSessionTest {
     }
 
     @Test
+    fun `en arriere-plan la partie n'interroge plus le serveur puis reprend`() = runBlocking {
+        val session = open()
+        until("partie chargée") { session.remote != null }
+
+        session.pause()
+        delay(400) // Laisse finir l'interrogation longue déjà reçue par le serveur.
+        val calls = api.count("GET /games/g1")
+        session.resync() // Demandée par un coup refusé, par exemple : elle ne lève pas la pause.
+        delay(400)
+        assertEquals("Aucun appel pendant la pause", calls, api.count("GET /games/g1"))
+
+        session.resume()
+        until("reprise") { api.count("GET /games/g1") >= calls + 2 }
+        assertEquals(OnlineGameSession.Connection.connected, session.connection)
+        session.close()
+    }
+
+    @Test
     fun `une session expiree pendant la partie deconnecte`() = runBlocking {
         api.on("GET /games/g1") { apiError(401, "unauthenticated", "Session expirée.") }
         val session = open()

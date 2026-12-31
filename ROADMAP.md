@@ -76,7 +76,7 @@ Fait : « Se connecter avec Apple » (code et tests, non essayé contre Apple), 
 
 Reste, dans l'ordre : décisions du titulaire (nom, identifiant, dépôt public, contact) → mise à jour du serveur → clé Apple → essai réel de la connexion Apple → publication de l'écran de consentement Google → fiche App Store Connect, archive signée, TestFlight, soumission.
 
-## Version Android ✅ (développée le 28/12/2026, 1.0.1 publiée le 29/12/2026, 1.1.0 en examen)
+## Version Android ✅ (développée le 28/12/2026, 1.0.1 publiée le 29/12/2026, 1.1.0 publiée le 31/12/2026)
 
 Application native dans `android/` (Kotlin, Jetpack Compose, Material 3, huit modules Gradle), même serveur et mêmes contenus que l'application iOS. Détail, compilation et variables : `android/README.md`.
 
@@ -88,4 +88,4 @@ Fait et vérifié sur émulateur (Pixel 6, Android 15) :
 Reste :
 - Non essayé : connexion Google menée à son terme, diagnostic personnalisé du coach sur de vraies parties analysées, notification de rappel, vrais téléphones, TalkBack.
 - Connexion Apple absente sur Android (demande un identifiant de service Apple et une évolution du serveur).
-- Version 3 (1.1.0) envoyée à Google pour examen le 31/12/2026 : résultat à constater.
+- Version 3 (1.1.0) publiée sur Google Play le 31/12/2026.

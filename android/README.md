@@ -9,8 +9,8 @@ reste du projet (`../LICENSE`). L'écran Profil → « Licences et crédits » l
 
 ## État au 31/12/2026
 
-Publiée sur Google Play : version 2 (1.0.1), depuis le 29/12/2026. Version 3 (1.1.0) envoyée à
-Google pour examen le 31/12/2026, mise en ligne automatique après accord.
+Publiée sur Google Play : version 2 (1.0.1), depuis le 29/12/2026. Version 3 (1.1.0) envoyée et
+publiée le 31/12/2026.
 
 ## Outillage
 

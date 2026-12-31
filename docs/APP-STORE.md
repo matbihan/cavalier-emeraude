@@ -97,10 +97,11 @@ Suivi publicitaire : **non**. Données collectées, toutes **liées à l'utilisa
 | --- | --- |
 | Coordonnées › Adresse e-mail | compte en ligne |
 | Identifiants › Identifiant utilisateur | identifiant de compte, pseudo |
+| Identifiants › Identifiant de l'appareil | jeton de notification, seulement si le joueur active les notifications en ligne (à partir de la version 1.0.1 ; **à ajouter dans App Store Connect**) |
 | Contenu utilisateur › Contenu de jeu | parties en ligne, classements, tournois |
 | Contenu utilisateur › Autre contenu utilisateur | messages privés, signalements |
 
-Rien d'autre : pas de localisation, de contacts, de données de diagnostic ni d'identifiant d'appareil. Ces réponses reprennent `PrivacyInfo.xcprivacy` ; si l'un change, changer l'autre.
+Rien d'autre : pas de localisation, de contacts, ni de données de diagnostic. Ces réponses reprennent `PrivacyInfo.xcprivacy` ; si l'un change, changer l'autre.
 
 ## Classification par âge
 

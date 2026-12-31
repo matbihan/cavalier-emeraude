@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
 /**
  * Réglages des notifications distantes du compte en ligne : un interrupteur général, puis un par famille.
  * N'affiche rien tant que le joueur n'est pas connecté, que le serveur n'annonce pas les notifications
- * Android ou que Firebase n'est pas configuré. L'autorisation du système n'est demandée qu'à l'activation.
+ * Android ou que le téléphone n'a pas les services Google Play. L'autorisation du système n'est demandée qu'à l'activation.
  */
 @Composable
 internal fun PushSettingsSection() {

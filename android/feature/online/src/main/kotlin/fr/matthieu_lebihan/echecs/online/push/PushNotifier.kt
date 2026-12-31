@@ -1,95 +1,14 @@
 package fr.matthieu_lebihan.echecs.online.push
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
-import com.google.firebase.FirebaseApp
-import com.google.firebase.FirebaseOptions
-import com.google.firebase.messaging.FirebaseMessaging
-import com.google.firebase.messaging.FirebaseMessagingService
-import com.google.firebase.messaging.RemoteMessage
-import fr.matthieu_lebihan.echecs.online.OnlineServices
-import fr.matthieu_lebihan.echecs.online.PushConfig
 import fr.matthieu_lebihan.echecs.online.R
-import kotlin.coroutines.resume
-import kotlinx.coroutines.suspendCancellableCoroutine
-
-/**
- * Firebase Cloud Messaging, initialisé à la main à partir de la configuration de compilation : le projet
- * n'utilise ni `google-services.json` ni le plugin Gradle de Google, pour se compiler sans projet Firebase.
- */
-internal class FirebasePushPlatform private constructor(private val context: Context) : PushPlatform {
-    override fun notificationsAllowed(): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            return false
-        }
-        return NotificationManagerCompat.from(context).areNotificationsEnabled()
-    }
-
-    override suspend fun token(): String? = suspendCancellableCoroutine { continuation ->
-        val task = runCatching { FirebaseMessaging.getInstance().token }.getOrNull()
-        if (task == null) {
-            continuation.resume(null)
-        } else {
-            task.addOnCompleteListener { done ->
-                if (continuation.isActive) continuation.resume(if (done.isSuccessful) done.result else null)
-            }
-        }
-    }
-
-    override fun setAutoInit(enabled: Boolean) {
-        runCatching {
-            val messaging = FirebaseMessaging.getInstance()
-            if (messaging.isAutoInitEnabled != enabled) messaging.isAutoInitEnabled = enabled
-        }
-    }
-
-    companion object {
-        /** `null` si la configuration est incomplète (Firebase n'est alors pas initialisé) ou si l'initialisation échoue. */
-        fun start(context: Context, config: PushConfig): FirebasePushPlatform? {
-            if (!config.isComplete) return null
-            return runCatching {
-                if (FirebaseApp.getApps(context).isEmpty()) {
-                    FirebaseApp.initializeApp(
-                        context,
-                        FirebaseOptions.Builder()
-                            .setProjectId(config.projectId)
-                            .setApplicationId(config.appId)
-                            .setApiKey(config.apiKey)
-                            .setGcmSenderId(config.senderId)
-                            .build(),
-                    )
-                }
-                FirebasePushPlatform(context)
-            }.getOrNull()
-        }
-    }
-}
-
-/**
- * Reçoit les messages FCM. Le serveur n'envoie que des données (`message.data`) : la notification est
- * construite ici, ce qui permet de la taire quand l'écran concerné est déjà ouvert.
- */
-class PushMessagingService : FirebaseMessagingService() {
-    override fun onNewToken(token: String) {
-        OnlineServices.get(this).push.onNewToken(token)
-    }
-
-    override fun onMessageReceived(message: RemoteMessage) {
-        OnlineServices.get(this).receivePush(message.data)
-    }
-}
 
 /** Affiche les notifications distantes : un canal par famille, un appui ouvre l'écran concerné. */
 internal class PushNotifier(private val context: Context) {

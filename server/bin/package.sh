@@ -15,7 +15,7 @@ done
 OUT="$STAGE/chessarena-server"
 mkdir -p "$OUT/bin"
 cp -R src public "$OUT/"
-cp bin/migrate.php bin/check.php bin/reports.php bin/.htaccess "$OUT/bin/"
+cp bin/migrate.php bin/check.php bin/reports.php bin/web-push-key.php bin/.htaccess "$OUT/bin/"
 cp schema.sql .env.example .htaccess "$OUT/"
 date -u '+Archive construite le %Y-%m-%d à %H:%M UTC' > "$OUT/VERSION"
 

@@ -49,6 +49,7 @@ fun LicensesScreen() {
                 Text(stringResource(R.string.app_licenses_libraries_title), style = Theme.headline, color = Theme.colors.textPrimary)
                 Text(stringResource(R.string.app_licenses_libraries_text), style = Theme.footnote, color = Theme.colors.textPrimary)
                 LinkText(stringResource(R.string.app_licenses_apache)) { openLink(context, "https://www.apache.org/licenses/LICENSE-2.0") }
+                LinkText(stringResource(R.string.app_licenses_protobuf)) { openLink(context, "https://github.com/protocolbuffers/protobuf/blob/main/LICENSE") }
             }
         }
     }

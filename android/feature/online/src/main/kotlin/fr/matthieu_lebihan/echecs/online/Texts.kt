@@ -13,7 +13,9 @@ fun interface Texts {
 class ResourceTexts(context: Context) : Texts {
     private val resources = context.applicationContext.resources
 
-    override fun get(id: Int, vararg args: Any): String = resources.getString(id, *args)
+    // Sans argument, le texte est rendu tel quel : `getString(id, *args)` le formaterait et échouerait sur un « %1$s ».
+    override fun get(id: Int, vararg args: Any): String =
+        if (args.isEmpty()) resources.getString(id) else resources.getString(id, *args)
 }
 
 /**

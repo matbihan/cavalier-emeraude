@@ -11,23 +11,26 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** Ce que les notifications distantes demandent au système et à Firebase ; remplacé par un faux dans les tests. */
+/** Abonnement Web Push de l'appareil : adresse où le serveur envoie, et clés qui chiffrent pour ce seul appareil. */
+data class PushSubscription(val endpoint: String, val publicKey: String, val authSecret: String)
+
+/** Ce que les notifications distantes demandent au système et à UnifiedPush ; remplacé par un faux dans les tests. */
 interface PushPlatform {
     /** Les notifications de l'application sont autorisées par le système. */
     fun notificationsAllowed(): Boolean
 
-    /** Jeton d'enregistrement FCM de l'appareil, ou `null` s'il n'a pas pu être obtenu. */
-    suspend fun token(): String?
+    /** Abonne l'appareil aux envois signés par la clé publique du serveur ; `null` si l'abonnement n'a pas abouti. */
+    suspend fun subscribe(serverKey: String): PushSubscription?
 
-    /** Laisse (ou non) FCM renouveler le jeton de lui-même. */
-    fun setAutoInit(enabled: Boolean)
+    /** Met fin à l'abonnement ; sans effet s'il n'y en a pas. */
+    fun unsubscribe()
 }
 
 /**
  * Notifications distantes du compte en ligne : réglages du joueur (gardés sur l'appareil) et enregistrement
  * de l'appareil auprès du serveur (`PUT` / `DELETE /me/devices`).
  *
- * `platform` est `null` quand Firebase n'est pas configuré : rien n'est proposé, demandé ni envoyé.
+ * `platform` est `null` sur un téléphone sans services Google Play : rien n'est proposé, demandé ni envoyé.
  */
 class PushModel(
     private val account: AccountModel,
@@ -35,7 +38,7 @@ class PushModel(
     private val platform: PushPlatform?,
     private val scope: CoroutineScope,
 ) {
-    /** L'application a de quoi recevoir des notifications distantes (Firebase configuré). */
+    /** L'application a de quoi recevoir des notifications distantes (services Google Play présents). */
     val isConfigured: Boolean get() = platform != null
 
     /** Le réglage n'est proposé qu'à un joueur connecté, quand l'application et le serveur savent tous deux faire. */
@@ -53,10 +56,10 @@ class PushModel(
     var isDenied: Boolean by mutableStateOf(false)
         private set
 
-    /** Dernier jeton enregistré auprès du serveur pour le compte ouvert. */
-    private var registeredToken: String?
-        get() = store.read(KEY_TOKEN)
-        set(value) = store.write(KEY_TOKEN, value)
+    /** Adresse du dernier abonnement enregistré auprès du serveur pour le compte ouvert. */
+    private var registeredEndpoint: String?
+        get() = store.read(KEY_ENDPOINT)
+        set(value) = store.write(KEY_ENDPOINT, value)
 
     private val mutex = Mutex()
 
@@ -79,44 +82,47 @@ class PushModel(
     /**
      * Met le serveur d'accord avec les réglages : enregistre l'appareil avec ses familles, ou le retire quand
      * tout est coupé (ou que le système refuse les notifications). À appeler au lancement connecté, après
-     * une connexion, à chaque nouveau jeton et à chaque changement de réglage. Silencieux hors connexion.
+     * une connexion, à chaque nouvel abonnement et à chaque changement de réglage. Silencieux hors connexion.
      */
-    suspend fun sync(freshToken: String? = null) {
+    suspend fun sync(fresh: PushSubscription? = null) {
         val platform = platform ?: return
         mutex.withLock {
             if (!account.isSignedIn) {
                 // Session fermée (ou refusée par le serveur) : plus rien à retirer avec ce compte.
-                registeredToken = null
-                platform.setAutoInit(false)
+                registeredEndpoint = null
+                platform.unsubscribe()
                 return
             }
             val allowed = platform.notificationsAllowed()
             isDenied = isEnabled && !allowed
             val wanted = isEnabled && allowed && families.isNotEmpty()
-            platform.setAutoInit(wanted)
             if (!wanted) {
                 unregister()
+                platform.unsubscribe()
                 return
             }
-            if (!account.pushAvailable) return
-            val token = freshToken ?: platform.token() ?: return
+            val serverKey = account.pushServerKey ?: return
+            val subscription = fresh ?: platform.subscribe(serverKey) ?: return
             val enabledFamilies = PushFamily.entries.filter { it in families }.map { it.rawValue }
-            if (attempt { account.api.registerDevice(token, enabledFamilies) } != null) registeredToken = token
+            if (attempt { account.api.registerDevice(subscription.endpoint, subscription.publicKey, subscription.authSecret, enabledFamilies) } != null) {
+                registeredEndpoint = subscription.endpoint
+            }
         }
     }
 
     /** Avant la déconnexion, session encore ouverte : le serveur oublie cet appareil. */
     suspend fun unregisterBeforeSignOut() {
-        if (platform == null) return
+        val platform = platform ?: return
         mutex.withLock {
             unregister()
-            registeredToken = null
+            registeredEndpoint = null
+            platform.unsubscribe()
         }
     }
 
-    /** FCM a donné un nouveau jeton à l'appareil. */
-    fun onNewToken(token: String) {
-        scope.launch { sync(token) }
+    /** L'adresse de l'abonnement a changé d'elle-même. */
+    fun onNewSubscription(subscription: PushSubscription) {
+        scope.launch { sync(subscription) }
     }
 
     /** Faut-il afficher ce message ? Non si tout est coupé, si sa famille l'est, ou si l'application le signale déjà elle-même. */
@@ -124,8 +130,8 @@ class PushModel(
         platform != null && account.isSignedIn && isEnabled && message.kind.family in families && !message.isSilencedBy(screen)
 
     private suspend fun unregister() {
-        val token = registeredToken ?: return
-        if (attempt { account.api.unregisterDevice(token) } != null) registeredToken = null
+        val endpoint = registeredEndpoint ?: return
+        if (attempt { account.api.unregisterDevice(endpoint) } != null) registeredEndpoint = null
     }
 
     private fun readFamilies(): Set<PushFamily> {
@@ -137,6 +143,6 @@ class PushModel(
     private companion object {
         const val KEY_ENABLED = "online.push.enabled"
         const val KEY_FAMILIES = "online.push.families"
-        const val KEY_TOKEN = "online.push.registeredToken"
+        const val KEY_ENDPOINT = "online.push.registeredEndpoint"
     }
 }

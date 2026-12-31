@@ -183,7 +183,7 @@ final class Kernel
             case $route === 'PUT /me/devices':
                 $this->push->register(
                     $userId, is_string($body['token'] ?? null) ? $body['token'] : '', is_string($body['platform'] ?? null) ? $body['platform'] : '',
-                    is_string($body['environment'] ?? null) ? $body['environment'] : '', $body['families'] ?? null,
+                    is_string($body['environment'] ?? null) ? $body['environment'] : '', $body['families'] ?? null, $body['keys'] ?? null,
                 );
 
                 return ['ok' => true];

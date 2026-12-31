@@ -14,6 +14,9 @@ interface PushSender
 
     public function isAvailable(): bool;
 
+    /** Clé publique que l'application doit présenter pour s'abonner (Web Push) ; `null` si le service n'en demande pas. */
+    public function applicationKey(): ?string;
+
     /** @return self::SENT|self::GONE|self::FAILED */
-    public function send(string $token, string $environment, PushNotification $notification): string;
+    public function send(PushDevice $device, PushNotification $notification): string;
 }

@@ -14,7 +14,7 @@ use ChessArena\Mail\NullMailer;
 use ChessArena\Mail\PhpMailer;
 use ChessArena\Push\ApnsSender;
 use ChessArena\Push\CredentialCache;
-use ChessArena\Push\FcmSender;
+use ChessArena\Push\WebPushSender;
 use ChessArena\Support\Config;
 use ChessArena\Support\Database;
 use ChessArena\Support\SystemClock;
@@ -86,7 +86,7 @@ try {
             $clock,
             $pushCache,
         ),
-        'android' => FcmSender::fromFile($config->get('FCM_SERVICE_ACCOUNT_FILE'), $clock, $pushCache),
+        'android' => WebPushSender::fromFile($config->get('WEB_PUSH_PRIVATE_KEY_FILE'), $config->get('LEGAL_SOURCE_URL'), $clock),
     ];
     $kernel = new Kernel($db, $clock, $config->int('LONG_POLL_SECONDS', 20), $config->isDebug(), $mailer, $google, $apple, $appleTokens, $pushSenders);
 } catch (Throwable $error) {

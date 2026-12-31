@@ -7,11 +7,16 @@ namespace ChessArena\Tests;
 use ChessArena\Kernel;
 use ChessArena\Push\ApnsSender;
 use ChessArena\Push\CredentialCache;
-use ChessArena\Push\FcmSender;
+use ChessArena\Push\PushDevice;
 use ChessArena\Push\PushNotification;
 use ChessArena\Push\PushSender;
+use ChessArena\Push\PushService;
+use ChessArena\Push\WebPushEncryption;
+use ChessArena\Push\WebPushSender;
 use ChessArena\Service\SocialService;
 use ChessArena\Support\Database;
+use ChessArena\Support\Jwt;
+use OpenSSLAsymmetricKey;
 use PHPUnit\Framework\TestCase;
 
 /** Service de notification factice : retient ce qui lui est confié. */
@@ -20,6 +25,7 @@ final class RecordingSender implements PushSender
     /** @var list<array{token: string, environment: string, notification: PushNotification}> */
     public array $sent = [];
     public bool $available = true;
+    public ?string $key = null;
     /** @var array<string, string> résultat imposé par jeton */
     public array $results = [];
 
@@ -28,9 +34,15 @@ final class RecordingSender implements PushSender
         return $this->available;
     }
 
-    public function send(string $token, string $environment, PushNotification $notification): string
+    public function applicationKey(): ?string
     {
-        $this->sent[] = ['token' => $token, 'environment' => $environment, 'notification' => $notification];
+        return $this->available ? $this->key : null;
+    }
+
+    public function send(PushDevice $device, PushNotification $notification): string
+    {
+        $token = str_replace(PushTest::ENDPOINT, '', $device->token);
+        $this->sent[] = ['token' => $token, 'environment' => $device->environment, 'notification' => $notification];
 
         return $this->results[$token] ?? self::SENT;
     }
@@ -40,6 +52,10 @@ final class RecordingSender implements PushSender
 final class PushTest extends TestCase
 {
     private const ALL = ['message', 'friend', 'challenge', 'your_turn'];
+    /** Début d'une adresse d'abonnement Android ; les essais n'en nomment que la fin. */
+    public const ENDPOINT = 'https://fcm.googleapis.com/fcm/send/';
+    /** Clés d'appareil de l'exemple de la RFC 8291. */
+    private const KEYS = ['p256dh' => 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', 'auth' => 'BTBZMqHH6r4Tts7J_aSIgg'];
     private const IOS_TOKEN = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
 
     private Kernel $kernel;
@@ -87,7 +103,8 @@ final class PushTest extends TestCase
 
     private function device(string $session, string $token, string $platform = 'android', array $families = self::ALL, string $environment = 'production'): void
     {
-        self::assertSame(['ok' => true], $this->call('PUT', '/me/devices', ['token' => $token, 'platform' => $platform, 'environment' => $environment, 'families' => $families], $session));
+        self::assertSame(['ok' => true], $this->call('PUT', '/me/devices', ['platform' => $platform, 'environment' => $environment, 'families' => $families]
+            + ($platform === 'android' ? ['token' => self::ENDPOINT . $token, 'keys' => self::KEYS] : ['token' => $token]), $session));
     }
 
     /** @return array{0: string, 1: string} alice et bruno, amis ; ce qui a été envoyé jusque-là est oublié */
@@ -110,12 +127,13 @@ final class PushTest extends TestCase
 
     public function testHealthAnnouncesWhichPlatformsCanSend(): void
     {
-        self::assertSame(['ios' => true, 'android' => true], $this->call('GET', '/health')['push']);
+        $this->android->key = 'cle-publique';
+        self::assertSame(['ios' => true, 'android' => true, 'webPushKey' => 'cle-publique'], $this->call('GET', '/health')['push']);
         $this->ios->available = false;
-        self::assertSame(['ios' => false, 'android' => true], $this->call('GET', '/health')['push']);
+        self::assertSame(['ios' => false, 'android' => true, 'webPushKey' => 'cle-publique'], $this->call('GET', '/health')['push']);
 
         $closed = new Kernel($this->db, $this->clock, 0, true);
-        self::assertSame(['ios' => false, 'android' => false], $closed->handle('GET', '/api/v1/health')[1]['push']);
+        self::assertSame(['ios' => false, 'android' => false, 'webPushKey' => null], $closed->handle('GET', '/api/v1/health')[1]['push']);
     }
 
     public function testDeviceRegistrationIsValidated(): void
@@ -126,6 +144,16 @@ final class PushTest extends TestCase
             ['token' => '', 'platform' => 'android', 'families' => []],
             ['token' => str_repeat('x', 4097), 'platform' => 'android', 'families' => []],
             ['token' => 't', 'platform' => 'windows', 'families' => []],
+            ['token' => self::ENDPOINT . 't', 'platform' => 'android', 'families' => []],
+            ['token' => self::ENDPOINT . 't', 'platform' => 'android', 'families' => [], 'keys' => 'texte'],
+            ['token' => self::ENDPOINT . 't', 'platform' => 'android', 'families' => [], 'keys' => ['auth' => 'court'] + self::KEYS],
+            ['token' => self::ENDPOINT . 't', 'platform' => 'android', 'families' => [], 'keys' => ['p256dh' => str_repeat('A', 87)] + self::KEYS],
+            // L'adresse est appelée par le serveur : seul le service de Google est accepté.
+            ['token' => 'https://exemple.test/fcm/send/t', 'platform' => 'android', 'families' => [], 'keys' => self::KEYS],
+            ['token' => 'http://fcm.googleapis.com/fcm/send/t', 'platform' => 'android', 'families' => [], 'keys' => self::KEYS],
+            ['token' => 'https://fcm.googleapis.com@exemple.test/fcm/send/t', 'platform' => 'android', 'families' => [], 'keys' => self::KEYS],
+            ['token' => self::ENDPOINT . '../../v1/projects', 'platform' => 'android', 'families' => [], 'keys' => self::KEYS],
+            ['token' => self::ENDPOINT . "t\nx", 'platform' => 'android', 'families' => [], 'keys' => self::KEYS],
             ['token' => 't', 'platform' => 'android'],
             ['token' => 't', 'platform' => 'android', 'families' => ['publicité']],
             ['token' => 't', 'platform' => 'android', 'families' => [3]],
@@ -301,29 +329,43 @@ final class PushTest extends TestCase
     {
         [$a, $b] = $this->friends();
         $c = $this->signUp('chloe');
-        $this->device($b, 'téléphone');
-        $this->device($c, 'téléphone'); // chloé se connecte sur le téléphone de bruno
+        $this->device($b, 'telephone');
+        $this->device($c, 'telephone'); // chloé se connecte sur le téléphone de bruno
         $this->call('POST', '/friends/' . $this->ids['bruno'] . '/messages', ['body' => 'Salut'], $a);
         self::assertSame([], $this->android->sent, 'bruno ne possède plus ce téléphone');
         self::assertSame([['user_id' => $this->ids['chloe']]], $this->db->all('SELECT user_id FROM push_devices'));
 
-        $this->call('DELETE', '/me/devices', ['token' => 'téléphone'], $b); // pas le sien : sans effet
+        $this->call('DELETE', '/me/devices', ['token' => self::ENDPOINT . 'telephone'], $b); // pas le sien : sans effet
         self::assertCount(1, $this->db->all('SELECT * FROM push_devices'));
-        $this->call('DELETE', '/me/devices', ['token' => 'téléphone'], $c);
-        $this->call('DELETE', '/me/devices', ['token' => 'téléphone'], $c); // inconnu : sans erreur
+        $this->call('DELETE', '/me/devices', ['token' => self::ENDPOINT . 'telephone'], $c);
+        $this->call('DELETE', '/me/devices', ['token' => self::ENDPOINT . 'telephone'], $c); // inconnu : sans erreur
         self::assertSame([], $this->db->all('SELECT * FROM push_devices'));
     }
 
     public function testExpiredTokenIsForgottenAndFailureIsKept(): void
     {
         [$a, $b] = $this->friends();
-        $this->device($b, 'périmé');
-        $this->clock->advance(1);
+        $this->device($b, 'perime');
         $this->device($b, 'en-panne');
-        $this->android->results = ['périmé' => PushSender::GONE, 'en-panne' => PushSender::FAILED];
+        $this->clock->advance(PushService::SETTLING_MS);
+        $this->android->results = ['perime' => PushSender::GONE, 'en-panne' => PushSender::FAILED];
         $this->call('POST', '/friends/' . $this->ids['bruno'] . '/messages', ['body' => 'Salut'], $a);
         self::assertCount(2, $this->android->sent);
-        self::assertSame([['token' => 'en-panne']], $this->db->all('SELECT token FROM push_devices'));
+        self::assertSame([['token' => self::ENDPOINT . 'en-panne']], $this->db->all('SELECT token FROM push_devices'));
+    }
+
+    public function testFreshSubscriptionSurvivesAnEarlyRefusal(): void
+    {
+        [$a, $b] = $this->friends();
+        $this->device($b, 'tout-neuf');
+        $this->android->results = ['tout-neuf' => PushSender::GONE];
+        $path = '/friends/' . $this->ids['bruno'] . '/messages';
+        $this->clock->advance(PushService::SETTLING_MS - 1);
+        $this->call('POST', $path, ['body' => 'Salut'], $a);
+        self::assertCount(1, $this->db->all('SELECT * FROM push_devices'), "Google refuse un abonnement neuf pendant quelques secondes");
+        $this->clock->advance(1);
+        $this->call('POST', $path, ['body' => 'Toujours là ?'], $a);
+        self::assertSame([], $this->db->all('SELECT * FROM push_devices'));
     }
 
     public function testOldestDevicesAreDroppedBeyondTheLimit(): void
@@ -335,7 +377,7 @@ final class PushTest extends TestCase
         }
         $tokens = array_column($this->db->all('SELECT token FROM push_devices ORDER BY updated_at'), 'token');
         self::assertCount(10, $tokens);
-        self::assertSame('appareil-3', $tokens[0]);
+        self::assertSame(self::ENDPOINT . 'appareil-3', $tokens[0]);
     }
 
     public function testDeletingTheAccountForgetsItsDevices(): void
@@ -374,7 +416,7 @@ final class PushTest extends TestCase
         self::assertTrue($sender->isAvailable());
         $keyed = new PushNotification('challenge', ['kind' => 'challenge', 'userId' => 'u1', 'challengeId' => 'c1'], titleKey: 'push_challenge_title', bodyKey: 'push_challenge_body', bodyArgs: ['alice', '5+3']);
 
-        self::assertSame(PushSender::SENT, $sender->send(strtoupper(self::IOS_TOKEN), 'sandbox', $keyed));
+        self::assertSame(PushSender::SENT, $sender->send(new PushDevice(strtoupper(self::IOS_TOKEN), 'sandbox'), $keyed));
         [$url, $headers, $payload] = $requests[0];
         self::assertSame('https://api.sandbox.push.apple.com/3/device/' . self::IOS_TOKEN, $url);
         self::assertContains('apns-topic: fr.exemple.app', $headers);
@@ -396,21 +438,21 @@ final class PushTest extends TestCase
         $der = $integer(substr($raw, 0, 32)) . $integer(substr($raw, 32));
         self::assertSame(1, openssl_verify("$head.$claims", "\x30" . chr(strlen($der)) . $der, openssl_pkey_get_details($key)['key'], OPENSSL_ALGO_SHA256));
 
-        self::assertSame(PushSender::SENT, $sender->send(self::IOS_TOKEN, 'production', new PushNotification('message', ['kind' => 'message', 'userId' => 'u1'], title: 'alice', body: 'Salut')));
+        self::assertSame(PushSender::SENT, $sender->send(new PushDevice(self::IOS_TOKEN), new PushNotification('message', ['kind' => 'message', 'userId' => 'u1'], title: 'alice', body: 'Salut')));
         self::assertStringStartsWith('https://api.push.apple.com/3/device/', $requests[1][0]);
         self::assertSame(['title' => 'alice', 'body' => 'Salut'], $requests[1][2]['aps']['alert']);
 
         $answer = [410, '{"reason":"Unregistered"}'];
-        self::assertSame(PushSender::GONE, $sender->send(self::IOS_TOKEN, 'production', $keyed));
+        self::assertSame(PushSender::GONE, $sender->send(new PushDevice(self::IOS_TOKEN), $keyed));
         $answer = [400, '{"reason":"BadDeviceToken"}'];
-        self::assertSame(PushSender::GONE, $sender->send(self::IOS_TOKEN, 'production', $keyed));
+        self::assertSame(PushSender::GONE, $sender->send(new PushDevice(self::IOS_TOKEN), $keyed));
         $answer = [503, ''];
-        self::assertSame(PushSender::FAILED, $sender->send(self::IOS_TOKEN, 'production', $keyed));
+        self::assertSame(PushSender::FAILED, $sender->send(new PushDevice(self::IOS_TOKEN), $keyed));
         $answer = [403, '{"reason":"InvalidProviderToken"}'];
-        self::assertSame(PushSender::FAILED, $sender->send(self::IOS_TOKEN, 'production', $keyed));
+        self::assertSame(PushSender::FAILED, $sender->send(new PushDevice(self::IOS_TOKEN), $keyed));
 
         $count = count($requests);
-        self::assertSame(PushSender::FAILED, $sender->send('../../autre/chemin', 'production', $keyed), "un jeton qui n'est pas hexadécimal ne part pas");
+        self::assertSame(PushSender::FAILED, $sender->send(new PushDevice('../../autre/chemin'), $keyed), "un jeton qui n'est pas hexadécimal ne part pas");
         self::assertCount($count, $requests);
     }
 
@@ -422,73 +464,92 @@ final class PushTest extends TestCase
         self::assertFalse((new ApnsSender('', 'EQUIPE', 'CLE', 'pem', $this->clock, $cache, $http))->isAvailable());
         self::assertFalse((new ApnsSender('fr.exemple.app', 'EQUIPE', 'CLE', '', $this->clock, $cache, $http))->isAvailable());
         $broken = new ApnsSender('fr.exemple.app', 'EQUIPE', 'CLE', 'pas une clé', $this->clock, $cache, $http);
-        self::assertSame(PushSender::FAILED, $broken->send(self::IOS_TOKEN, 'production', new PushNotification('message', [], title: 'a', body: 'b')));
+        self::assertSame(PushSender::FAILED, $broken->send(new PushDevice(self::IOS_TOKEN), new PushNotification('message', [], title: 'a', body: 'b')));
     }
 
-    public function testFcmRequestAndAccessTokenReuse(): void
+    /** Exemple de l'annexe A de la RFC 8291. */
+    public function testWebPushEncryptionMatchesTheStandard(): void
     {
-        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-        openssl_pkey_export($key, $pem);
-        $directory = sys_get_temp_dir() . '/chessarena-push-test-' . bin2hex(random_bytes(6));
+        $private = WebPushEncryption::decode('yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw');
+        $public = WebPushEncryption::decode('BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8');
+        $der = hex2bin('30770201010420') . $private . hex2bin('a00a06082a8648ce3d030107a144034200') . $public;
+        $key = openssl_pkey_get_private("-----BEGIN EC PRIVATE KEY-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END EC PRIVATE KEY-----\n");
+        $body = WebPushEncryption::encrypt(
+            'When I grow up, I want to be a watermelon', WebPushEncryption::decode(self::KEYS['p256dh']), WebPushEncryption::decode(self::KEYS['auth']),
+            $key, WebPushEncryption::decode('DGv6ra1nlYgDCS1FRnbzlw'),
+        );
+        self::assertSame(
+            'DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN',
+            Jwt::b64($body),
+        );
+        self::assertSame('', WebPushEncryption::encrypt('x', 'pas une clé', WebPushEncryption::decode(self::KEYS['auth'])));
+    }
+
+    public function testWebPushRequest(): void
+    {
+        $server = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+        openssl_pkey_export($server, $pem);
+        $phone = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+        $auth = random_bytes(16);
+        $device = new PushDevice(self::ENDPOINT . 'abc:DEF-1_2', 'production', Jwt::b64(WebPushEncryption::rawPublicKey($phone)), Jwt::b64($auth));
         $requests = [];
-        $answer = [200, '{"name":"projects/demo-echecs/messages/1"}'];
-        $http = function (string $url, array $headers, string $body) use (&$requests, &$answer): array {
+        $status = 201;
+        $sender = new WebPushSender($pem, 'https://exemple.test', $this->clock, function (string $url, array $headers, string $body) use (&$requests, &$status): array {
             $requests[] = [$url, $headers, $body];
 
-            return str_contains($url, 'oauth2') ? [200, '{"access_token":"jeton-acces","expires_in":3599}'] : $answer;
-        };
-        $account = ['project_id' => 'demo-echecs', 'client_email' => 'envoi@demo-echecs.iam.gserviceaccount.com', 'private_key' => $pem, 'token_uri' => 'https://oauth2.googleapis.com/token'];
-        $sender = new FcmSender($account, $this->clock, new CredentialCache($directory, $this->clock), $http);
-        self::assertTrue($sender->isAvailable());
-        $keyed = new PushNotification('your_turn', ['kind' => 'your_turn', 'userId' => 'u1', 'gameId' => 'g1'], titleKey: 'push_your_turn_title', bodyKey: 'push_your_turn_body', bodyArgs: ['Élodie']);
+            return [$status, ''];
+        });
+        $turn = new PushNotification('your_turn', ['kind' => 'your_turn', 'userId' => 'u1', 'gameId' => 'g1'], titleKey: 'push_your_turn_title', bodyKey: 'push_your_turn_body', bodyArgs: ['Élodie']);
 
-        try {
-            self::assertSame(PushSender::SENT, $sender->send('jeton-fcm', 'production', $keyed));
-            self::assertCount(2, $requests);
-            parse_str($requests[0][2], $form);
-            self::assertSame('urn:ietf:params:oauth:grant-type:jwt-bearer', $form['grant_type']);
-            [$head, $claims, $signature] = explode('.', $form['assertion']);
-            self::assertSame('RS256', json_decode(self::unb64($head), true)['alg']);
-            $decoded = json_decode(self::unb64($claims), true);
-            self::assertSame([$account['client_email'], 'https://www.googleapis.com/auth/firebase.messaging', 'https://oauth2.googleapis.com/token'], [$decoded['iss'], $decoded['scope'], $decoded['aud']]);
-            self::assertSame(1, openssl_verify("$head.$claims", self::unb64($signature), openssl_pkey_get_details($key)['key'], OPENSSL_ALGO_SHA256));
+        self::assertSame(PushSender::SENT, $sender->send($device, $turn));
+        [$url, $headers, $body] = $requests[0];
+        self::assertSame($device->token, $url);
+        self::assertContains('content-encoding: aes128gcm', $headers);
+        self::assertContains('urgency: high', $headers);
+        self::assertSame(1, preg_match('/^authorization: vapid t=([^.]+)\.([^.]+)\.([^,]+), k=(.+)$/', $headers[0], $match));
+        self::assertSame($sender->applicationKey(), $match[4]);
+        self::assertSame(87, strlen($match[4]));
+        self::assertSame(['aud' => 'https://fcm.googleapis.com', 'exp' => intdiv($this->clock->now, 1000) + 43_200, 'sub' => 'https://exemple.test'], json_decode(self::unb64($match[2]), true));
 
-            self::assertSame('https://fcm.googleapis.com/v1/projects/demo-echecs/messages:send', $requests[1][0]);
-            self::assertContains('authorization: Bearer jeton-acces', $requests[1][1]);
-            self::assertSame(['message' => [
-                'token' => 'jeton-fcm',
-                'data' => ['kind' => 'your_turn', 'userId' => 'u1', 'gameId' => 'g1', 'titleKey' => 'push_your_turn_title', 'bodyKey' => 'push_your_turn_body', 'bodyArgs' => '["Élodie"]'],
-                'android' => ['priority' => 'high'],
-            ]], json_decode($requests[1][2], true));
+        // Le téléphone retrouve les données avec sa clé privée ; elles sont illisibles pour le service.
+        self::assertStringNotContainsString('your_turn', $body);
+        self::assertSame(
+            ['kind' => 'your_turn', 'userId' => 'u1', 'gameId' => 'g1', 'titleKey' => 'push_your_turn_title', 'bodyKey' => 'push_your_turn_body', 'bodyArgs' => '["Élodie"]'],
+            json_decode(self::decrypt($body, $phone, $auth), true),
+        );
+        $sender->send($device, new PushNotification('message', ['kind' => 'message', 'userId' => 'u1'], title: 'alice', body: 'Salut'));
+        self::assertSame(['kind' => 'message', 'userId' => 'u1', 'title' => 'alice', 'body' => 'Salut'], json_decode(self::decrypt($requests[1][2], $phone, $auth), true));
 
-            // Le jeton d'accès sert aux envois suivants, même depuis une autre requête PHP ; il est redemandé une fois périmé.
-            $other = new FcmSender($account, $this->clock, new CredentialCache($directory, $this->clock), $http);
-            $other->send('jeton-fcm', 'production', new PushNotification('message', ['kind' => 'message', 'userId' => 'u1'], title: 'alice', body: 'Salut'));
-            self::assertCount(3, $requests);
-            self::assertSame(['kind' => 'message', 'userId' => 'u1', 'title' => 'alice', 'body' => 'Salut'], json_decode($requests[2][2], true)['message']['data']);
-            self::assertSame('0600', substr(sprintf('%o', fileperms(glob($directory . '/fcm-*.json')[0])), -4));
-            $this->clock->advance(3_001_000);
-            $other->send('jeton-fcm', 'production', $keyed);
-            self::assertCount(5, $requests);
-
-            $answer = [404, '{"error":{"status":"NOT_FOUND","details":[{"errorCode":"UNREGISTERED"}]}}'];
-            self::assertSame(PushSender::GONE, $sender->send('jeton-fcm', 'production', $keyed));
-            $answer = [500, '{"error":{"status":"INTERNAL"}}'];
-            self::assertSame(PushSender::FAILED, $sender->send('jeton-fcm', 'production', $keyed));
-        } finally {
-            array_map('unlink', glob($directory . '/*') ?: []);
-            @rmdir($directory);
+        foreach ([410 => PushSender::GONE, 404 => PushSender::GONE, 403 => PushSender::FAILED, 429 => PushSender::FAILED, 500 => PushSender::FAILED, 0 => PushSender::FAILED] as $status => $expected) {
+            self::assertSame($expected, $sender->send($device, $turn));
         }
+        $count = count($requests);
+        self::assertSame(PushSender::FAILED, $sender->send(new PushDevice('https://exemple.test/', 'production', $device->publicKey, $device->authSecret), $turn));
+        self::assertCount($count, $requests);
     }
 
-    public function testFcmStaysClosedWithoutAServiceAccount(): void
+    public function testWebPushStaysClosedWithoutAKey(): void
     {
-        self::assertFalse(FcmSender::closed($this->clock)->isAvailable());
-        self::assertFalse(FcmSender::fromFile('', $this->clock, new CredentialCache(null, $this->clock))->isAvailable());
-        self::assertFalse(FcmSender::fromFile('/chemin/absent.json', $this->clock, new CredentialCache(null, $this->clock))->isAvailable());
-        $incomplete = new FcmSender(['project_id' => 'demo-echecs', 'client_email' => 'a@b.c'], $this->clock, new CredentialCache(null, $this->clock));
-        self::assertFalse($incomplete->isAvailable());
-        self::assertSame(PushSender::FAILED, $incomplete->send('jeton', 'production', new PushNotification('message', [], title: 'a', body: 'b')));
+        self::assertFalse(WebPushSender::fromFile('', '', $this->clock)->isAvailable());
+        self::assertFalse(WebPushSender::fromFile('/chemin/absent.pem', '', $this->clock)->isAvailable());
+        $broken = new WebPushSender('pas une clé', '', $this->clock);
+        self::assertFalse($broken->isAvailable());
+        self::assertNull($broken->applicationKey());
+        openssl_pkey_export(openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]), $rsa);
+        self::assertFalse((new WebPushSender($rsa, '', $this->clock))->isAvailable(), 'une clé RSA ne convient pas');
+        self::assertSame(PushSender::FAILED, $broken->send(new PushDevice(self::ENDPOINT . 't', 'production', ...array_values(self::KEYS)), new PushNotification('message', [], title: 'a', body: 'b')));
+    }
+
+    private static function decrypt(string $body, OpenSSLAsymmetricKey $phone, string $auth): string
+    {
+        $sender = substr($body, 21, 65);
+        $input = hash_hkdf('sha256', openssl_pkey_derive(WebPushEncryption::publicKey($sender), $phone), 32, "WebPush: info\x00" . WebPushEncryption::rawPublicKey($phone) . $sender, $auth);
+        $salt = substr($body, 0, 16);
+
+        return substr((string) openssl_decrypt(
+            substr($body, 86, -16), 'aes-128-gcm', hash_hkdf('sha256', $input, 16, "Content-Encoding: aes128gcm\x00", $salt), OPENSSL_RAW_DATA,
+            hash_hkdf('sha256', $input, 12, "Content-Encoding: nonce\x00", $salt), substr($body, -16),
+        ), 0, -1);
     }
 
     private static function unb64(string $text): string

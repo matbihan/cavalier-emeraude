@@ -45,7 +45,10 @@ class AccountModel(
     private var googleEnabledByServer: Boolean by mutableStateOf(false)
 
     /** Le serveur sait-il envoyer des notifications distantes à Android (`/health`) ? Faux tant qu'il n'a pas répondu. */
-    var pushAvailable: Boolean by mutableStateOf(false)
+    val pushAvailable: Boolean get() = pushServerKey != null
+
+    /** Clé publique du serveur, à présenter pour s'abonner à ses notifications ; `null` s'il ne sait pas en envoyer. */
+    var pushServerKey: String? by mutableStateOf(null)
         private set
 
     /** Appelé avant `POST /auth/logout`, session encore ouverte (retrait de l'appareil des notifications distantes). */
@@ -79,7 +82,7 @@ class AccountModel(
         attempt { api.health() }?.let { health ->
             emailAvailable = health.email ?: false
             googleEnabledByServer = health.google ?: false
-            pushAvailable = health.push?.android ?: false
+            pushServerKey = health.push?.takeIf { it.android }?.webPushKey?.takeIf { it.isNotEmpty() }
         }
     }
 

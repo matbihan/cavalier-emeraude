@@ -39,8 +39,14 @@ final class ApnsSender implements PushSender
             && ($this->http !== null || HttpClient::supportsHttp2());
     }
 
-    public function send(string $token, string $environment, PushNotification $notification): string
+    public function applicationKey(): ?string
     {
+        return null;
+    }
+
+    public function send(PushDevice $device, PushNotification $notification): string
+    {
+        $token = $device->token;
         // Un jeton APNs est une suite hexadécimale : tout autre contenu ne doit pas finir dans une URL.
         if (!$this->isAvailable() || preg_match('/^[0-9a-f]{32,200}$/i', $token) !== 1) {
             return self::FAILED;
@@ -51,7 +57,7 @@ final class ApnsSender implements PushSender
         if ($bearer === '') {
             return self::FAILED;
         }
-        $url = (self::HOSTS[$environment] ?? self::HOSTS['production']) . '/3/device/' . strtolower($token);
+        $url = (self::HOSTS[$device->environment] ?? self::HOSTS['production']) . '/3/device/' . strtolower($token);
         $headers = [
             'authorization: bearer ' . $bearer, 'apns-topic: ' . $this->bundleId, 'apns-push-type: alert',
             'apns-priority: 10', 'apns-expiration: ' . (intdiv($this->clock->nowMs(), 1000) + 3600), 'content-type: application/json',

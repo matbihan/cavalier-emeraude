@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ChessArena\Support;
 
-/** Signature de jetons JWT pour les services d'Apple (ES256) et de Google (RS256). */
+/** Signature de jetons JWT pour Apple et Web Push (ES256) ; RS256 est aussi accepté. */
 final class Jwt
 {
     /**

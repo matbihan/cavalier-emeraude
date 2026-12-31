@@ -44,17 +44,28 @@ data class HealthResponse(
 )
 
 @Serializable
-data class PushSupport(val ios: Boolean = false, val android: Boolean = false)
+data class PushSupport(
+    val ios: Boolean = false,
+    val android: Boolean = false,
+    /** Clé publique du serveur (VAPID, base64url), nécessaire pour s'abonner sur Android. */
+    val webPushKey: String? = null,
+)
 
 /** `PUT /me/devices` : appareil à prévenir. `families` liste les familles de notifications activées. */
 @Serializable
 data class DeviceRequest(
+    /** Adresse de l'abonnement Web Push. */
     val token: String,
+    val keys: DeviceKeys,
     val families: List<String>,
     val platform: String = "android",
     /** Seulement utile à iOS ; le serveur l'ignore pour Android. */
     val environment: String = "production",
 )
+
+/** Clés de l'abonnement, en base64url : elles servent au serveur à chiffrer pour cet appareil. */
+@Serializable
+data class DeviceKeys(val p256dh: String, val auth: String)
 
 /** `DELETE /me/devices`. */
 @Serializable

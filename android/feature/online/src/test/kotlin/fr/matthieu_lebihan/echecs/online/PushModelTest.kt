@@ -9,6 +9,7 @@ import fr.matthieu_lebihan.echecs.online.push.PushKind
 import fr.matthieu_lebihan.echecs.online.push.PushMessage
 import fr.matthieu_lebihan.echecs.online.push.PushModel
 import fr.matthieu_lebihan.echecs.online.push.PushPlatform
+import fr.matthieu_lebihan.echecs.online.push.PushSubscription
 import fr.matthieu_lebihan.echecs.online.push.VisibleScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,19 +24,22 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Faux système : autorisation réglable, jeton fixe, journal de l'auto-initialisation de FCM. */
-private class FakePushPlatform(var allowed: Boolean = true, var token: String? = "jeton-fcm-1") : PushPlatform {
-    var tokenRequests = 0
-    var autoInit: Boolean? = null
+private fun subscription(name: String) = PushSubscription("https://push.test/$name", "cle-$name", "secret-$name")
+
+/** Faux système : autorisation et abonnement réglables. */
+private class FakePushPlatform(var allowed: Boolean = true, var subscription: PushSubscription? = subscription("un")) : PushPlatform {
+    val serverKeys = mutableListOf<String>()
+    var isSubscribed: Boolean? = null
 
     override fun notificationsAllowed(): Boolean = allowed
-    override suspend fun token(): String? {
-        tokenRequests += 1
-        return token
+    override suspend fun subscribe(serverKey: String): PushSubscription? {
+        serverKeys += serverKey
+        isSubscribed = subscription != null
+        return subscription
     }
 
-    override fun setAutoInit(enabled: Boolean) {
-        autoInit = enabled
+    override fun unsubscribe() {
+        isSubscribed = false
     }
 }
 
@@ -50,7 +54,7 @@ class PushModelTest {
     fun start() {
         server.dispatcher = api
         server.start()
-        api.on("GET /health") { json(HealthResponse("ok", push = PushSupport(ios = false, android = true))) }
+        api.on("GET /health") { json(HealthResponse("ok", push = PushSupport(ios = false, android = true, webPushKey = "cle-serveur"))) }
         api.on(put) { json(OkResponse(true)) }
         api.on(delete) { json(OkResponse(true)) }
         api.on("POST /auth/logout") { json(OkResponse(true)) }
@@ -70,7 +74,7 @@ class PushModelTest {
         PushModel(account, store, platform, scope)
 
     @Test
-    fun `sans Firebase configure rien n'est propose ni envoye`() = runBlocking {
+    fun `sans services Google Play rien n'est propose ni envoye`() = runBlocking {
         val account = account()
         val push = model(account, platform = null)
         assertFalse(push.isConfigured)
@@ -88,19 +92,14 @@ class PushModelTest {
     }
 
     @Test
-    fun `une configuration Firebase incomplete ne compte pas`() {
-        assertFalse(PushConfig().isComplete)
-        assertFalse(PushConfig(projectId = "p", appId = "1:2:android:3", apiKey = "", senderId = "2").isComplete)
-        assertFalse(PushConfig(projectId = "p", appId = "1:2:android:3", apiKey = " ", senderId = "2").isComplete)
-        assertTrue(PushConfig(projectId = "p", appId = "1:2:android:3", apiKey = "k", senderId = "2").isComplete)
-    }
-
-    @Test
     fun `le reglage n'est propose qu'a un joueur connecte dont le serveur sait envoyer`() = runBlocking {
         assertTrue(model(account(), FakePushPlatform()).isOffered)
         assertFalse(model(account(signedIn = false), FakePushPlatform()).isOffered)
 
         api.on("GET /health") { json(HealthResponse("ok", push = PushSupport(ios = true, android = false))) }
+        assertFalse(model(account(), FakePushPlatform()).isOffered)
+        // Sans clé publique, l'abonnement est impossible.
+        api.on("GET /health") { json(HealthResponse("ok", push = PushSupport(android = true))) }
         assertFalse(model(account(), FakePushPlatform()).isOffered)
         // Serveur plus ancien : le champ n'existe pas.
         api.on("GET /health") { json(HealthResponse("ok")) }
@@ -115,10 +114,10 @@ class PushModelTest {
         push.sync()
 
         assertFalse(push.isEnabled)
-        assertEquals(0, platform.tokenRequests)
+        assertEquals(0, platform.serverKeys.size)
         assertEquals(0, api.count(put))
         assertEquals(0, api.count(delete))
-        assertEquals(false, platform.autoInit)
+        assertEquals(false, platform.isSubscribed)
     }
 
     @Test
@@ -130,11 +129,12 @@ class PushModelTest {
 
         assertTrue(push.isEnabled)
         assertEquals(
-            """{"token":"jeton-fcm-1","families":["message","friend","challenge","your_turn"],"platform":"android","environment":"production"}""",
+            """{"token":"https://push.test/un","keys":{"p256dh":"cle-un","auth":"secret-un"},"families":["message","friend","challenge","your_turn"],"platform":"android","environment":"production"}""",
             api.bodies[put],
         )
         assertEquals("Bearer jeton-session", api.authorizations[put])
-        assertEquals(true, platform.autoInit)
+        assertEquals(listOf("cle-serveur"), platform.serverKeys)
+        assertEquals(true, platform.isSubscribed)
     }
 
     @Test
@@ -147,7 +147,7 @@ class PushModelTest {
 
         assertEquals(3, api.count(put))
         assertEquals(
-            """{"token":"jeton-fcm-1","families":["message","challenge"],"platform":"android","environment":"production"}""",
+            """{"token":"https://push.test/un","keys":{"p256dh":"cle-un","auth":"secret-un"},"families":["message","challenge"],"platform":"android","environment":"production"}""",
             api.bodies[put],
         )
         push.changeFamily(PushFamily.friend, true)
@@ -170,16 +170,16 @@ class PushModelTest {
     }
 
     @Test
-    fun `un nouveau jeton est envoye au serveur`() = runBlocking {
+    fun `un nouvel abonnement est envoye au serveur`() = runBlocking {
         val platform = FakePushPlatform()
         val push = model(account(), platform)
         push.changeEnabled(true)
 
-        push.onNewToken("jeton-fcm-2")
+        push.onNewSubscription(subscription("deux"))
 
-        until("nouveau jeton envoyé") { api.count(put) == 2 }
-        assertTrue(api.bodies[put]!!.startsWith("""{"token":"jeton-fcm-2","""))
-        assertEquals(1, platform.tokenRequests)
+        until("nouvel abonnement envoyé") { api.count(put) == 2 }
+        assertTrue(api.bodies[put]!!.startsWith("""{"token":"https://push.test/deux","""))
+        assertEquals(1, platform.serverKeys.size)
     }
 
     @Test
@@ -191,8 +191,8 @@ class PushModelTest {
         push.changeEnabled(false)
 
         assertEquals(1, api.count(delete))
-        assertEquals("""{"token":"jeton-fcm-1"}""", api.bodies[delete])
-        assertEquals(false, platform.autoInit)
+        assertEquals("""{"token":"https://push.test/un"}""", api.bodies[delete])
+        assertEquals(false, platform.isSubscribed)
         // Déjà retiré : pas de seconde requête.
         push.sync()
         assertEquals(1, api.count(delete))
@@ -221,7 +221,7 @@ class PushModelTest {
         assertFalse(push.isEnabled)
         assertTrue(push.isDenied)
         assertEquals(0, api.count(put))
-        assertEquals(0, platform.tokenRequests)
+        assertEquals(0, platform.serverKeys.size)
 
         platform.allowed = true
         push.changeEnabled(true)
@@ -269,8 +269,8 @@ class PushModelTest {
     }
 
     @Test
-    fun `sans jeton FCM ou sans serveur capable rien n'est enregistre`() = runBlocking {
-        val push = model(account(), FakePushPlatform(token = null))
+    fun `sans abonnement ou sans serveur capable rien n'est enregistre`() = runBlocking {
+        val push = model(account(), FakePushPlatform(subscription = null))
         push.changeEnabled(true)
         assertTrue(push.isEnabled)
         assertEquals(0, api.count(put))
@@ -288,11 +288,11 @@ class PushModelTest {
         val store = MemoryKeyValueStore()
         val push = model(account(), FakePushPlatform(), store)
         push.changeEnabled(true)
-        assertNull(store.read("online.push.registeredToken"))
+        assertNull(store.read("online.push.registeredEndpoint"))
 
         api.on(put) { json(OkResponse(true)) }
         model(account(), FakePushPlatform(), store).sync()
-        assertEquals("jeton-fcm-1", store.read("online.push.registeredToken"))
+        assertEquals("https://push.test/un", store.read("online.push.registeredEndpoint"))
     }
 
     @Test

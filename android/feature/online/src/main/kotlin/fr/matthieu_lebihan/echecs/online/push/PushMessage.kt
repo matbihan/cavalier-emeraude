@@ -6,7 +6,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 
-// Notifications distantes : logique pure (contrat dans docs/NOTIFICATIONS.md), sans Android ni Firebase.
+// Notifications distantes : logique pure (contrat dans docs/NOTIFICATIONS.md), sans Android ni réseau.
 
 /** Familles de notifications que le joueur peut couper une à une ; `rawValue` est le nom attendu par le serveur. */
 enum class PushFamily(val rawValue: String) {
@@ -66,7 +66,7 @@ data class PushText(val title: String, val body: String)
  */
 data class VisibleScreen(val isForeground: Boolean = false, val gameId: String? = null, val onlineGameOpen: Boolean = false)
 
-/** Données d'un message FCM (`message.data`, toutes des chaînes). */
+/** Données d'un message reçu, une fois déchiffré (toutes des chaînes). */
 data class PushMessage(
     val kind: PushKind,
     val userId: String? = null,

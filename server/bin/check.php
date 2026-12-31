@@ -7,9 +7,8 @@ declare(strict_types=1);
 // Ne modifie rien. Code de sortie 0 si tout est bon, 1 sinon.
 require dirname(__DIR__) . '/src/autoload.php';
 
-use ChessArena\Push\CredentialCache;
-use ChessArena\Push\FcmSender;
 use ChessArena\Push\HttpClient;
+use ChessArena\Push\WebPushSender;
 use ChessArena\Support\Config;
 use ChessArena\Support\Database;
 use ChessArena\Support\SystemClock;
@@ -120,18 +119,18 @@ if ($config->get('APNS_TEAM_ID') === '' && $config->get('APNS_KEY_ID') === '' &&
 } else {
     $report((fileperms($apnsFile) & 0o077) === 0 ? 'ok' : 'warn', 'Notifications iOS', (fileperms($apnsFile) & 0o077) === 0 ? 'clé APNs lisible, curl avec HTTP/2' : 'clé APNs lisible par d\'autres comptes : chmod 600');
 }
-$fcmFile = $config->get('FCM_SERVICE_ACCOUNT_FILE');
-if ($fcmFile === '') {
-    $report('warn', 'Notifications Android', "FCM_SERVICE_ACCOUNT_FILE vide : aucune notification distante sur Android, l'application ne les propose pas");
-} elseif (!FcmSender::fromFile($fcmFile, new SystemClock(), new CredentialCache(null, new SystemClock()))->isAvailable()) {
-    $report('fail', 'Notifications Android', 'FCM_SERVICE_ACCOUNT_FILE : fichier illisible ou sans project_id, client_email, private_key');
+$webPushFile = $config->get('WEB_PUSH_PRIVATE_KEY_FILE');
+if ($webPushFile === '') {
+    $report('warn', 'Notifications Android', "WEB_PUSH_PRIVATE_KEY_FILE vide : aucune notification distante sur Android, l'application ne les propose pas");
 } elseif (!function_exists('curl_init')) {
     $report('fail', 'Notifications Android', 'extension curl absente');
+} elseif (!WebPushSender::fromFile($webPushFile, '', new SystemClock())->isAvailable()) {
+    $report('fail', 'Notifications Android', 'WEB_PUSH_PRIVATE_KEY_FILE : fichier illisible ou clé P-256 invalide (la créer avec « php bin/web-push-key.php »)');
 } else {
-    $report((fileperms($fcmFile) & 0o077) === 0 ? 'ok' : 'warn', 'Notifications Android', (fileperms($fcmFile) & 0o077) === 0 ? 'compte de service lisible' : 'compte de service lisible par d\'autres comptes : chmod 600');
+    $report((fileperms($webPushFile) & 0o077) === 0 ? 'ok' : 'warn', 'Notifications Android', (fileperms($webPushFile) & 0o077) === 0 ? 'clé Web Push lisible' : 'clé Web Push lisible par d\'autres comptes : chmod 600');
 }
-if (($apnsFile !== '' || $fcmFile !== '') && !is_writable(is_dir($root . '/var') ? $root . '/var' : $root)) {
-    $report('warn', 'Dossier var/', "non inscriptible : les jetons d'accès Apple et Google ne seront pas gardés d'une requête à l'autre (envois plus lents, refus possibles d'Apple)");
+if ($apnsFile !== '' && !is_writable(is_dir($root . '/var') ? $root . '/var' : $root)) {
+    $report('warn', 'Dossier var/', "non inscriptible : le jeton d'accès d'Apple ne sera pas gardé d'une requête à l'autre (envois plus lents, refus possibles d'Apple)");
 }
 
 // Pages publiques (politique de confidentialité, assistance).

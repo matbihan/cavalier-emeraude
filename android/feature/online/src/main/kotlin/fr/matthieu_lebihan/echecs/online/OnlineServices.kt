@@ -12,12 +12,12 @@ import fr.matthieu_lebihan.echecs.common.data.PreferencesKeyValueStore
 import fr.matthieu_lebihan.echecs.common.data.SoundEffect
 import fr.matthieu_lebihan.echecs.core.TimeControl
 import fr.matthieu_lebihan.echecs.network.ApiClient
-import fr.matthieu_lebihan.echecs.online.push.FirebasePushPlatform
 import fr.matthieu_lebihan.echecs.online.push.PushDestination
 import fr.matthieu_lebihan.echecs.online.push.PushMessage
 import fr.matthieu_lebihan.echecs.online.push.PushModel
 import fr.matthieu_lebihan.echecs.online.push.PushNotifier
 import fr.matthieu_lebihan.echecs.online.push.PushTexts
+import fr.matthieu_lebihan.echecs.online.push.UnifiedPushPlatform
 import fr.matthieu_lebihan.echecs.online.push.VisibleScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
@@ -68,8 +68,9 @@ class OnlineServices private constructor(context: Context, val config: OnlineCon
 
     private val preferences = PreferencesKeyValueStore(context, "online")
 
-    /** Notifications distantes : réglages et enregistrement de l'appareil. Inactives sans projet Firebase configuré. */
-    val push = PushModel(account, preferences, FirebasePushPlatform.start(context, config.push), scope)
+    /** Notifications distantes : réglages et enregistrement de l'appareil. Inactives sans services Google Play. */
+    internal val pushPlatform = UnifiedPushPlatform.start(context)
+    val push = PushModel(account, preferences, pushPlatform, scope)
     private val notifier = PushNotifier(context)
 
     /** Partie en ligne à l'écran, application au premier plan : ses « à toi de jouer » ne font pas de notification. */
@@ -167,7 +168,7 @@ class OnlineServices private constructor(context: Context, val config: OnlineCon
         return true
     }
 
-    /** Message FCM reçu (données seules) : affiche la notification, sauf réglage coupé ou signal déjà donné par l'application au premier plan. */
+    /** Message distant reçu (données seules) : affiche la notification, sauf réglage coupé ou signal déjà donné par l'application au premier plan. */
     internal fun receivePush(data: Map<String, String>) {
         val message = PushMessage.parse(data) ?: return
         if (!push.accepts(message, VisibleScreen(isForeground, visibleGameId, onlineGameOpen = gameSession != null))) return

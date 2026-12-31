@@ -150,6 +150,8 @@ Serveur (`server/.env`, modèle dans `server/.env.example`) :
 | `GOOGLE_CLIENT_IDS` | ID client OAuth Google acceptés, séparés par des virgules. Vide : connexion avec Google fermée | vide (renseigné chez o2switch) |
 | `APPLE_CLIENT_IDS` | Identifiants de bundle acceptés pour « Se connecter avec Apple », séparés par des virgules. Vide : connexion fermée | vide |
 | `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY_FILE` | Équipe, identifiant et chemin du fichier `.p8` de la clé « Sign in with Apple » (hors de `public/`, droits 600). Servent à révoquer l'accès à la suppression d'un compte | vides |
+| `APNS_TEAM_ID`, `APNS_KEY_ID`, `APNS_PRIVATE_KEY_FILE`, `APNS_BUNDLE_ID` | Clé APNs des notifications sur iPhone (`docs/NOTIFICATIONS.md`). Vides : notifications iOS fermées | vides |
+| `WEB_PUSH_PRIVATE_KEY_FILE` | Clé Web Push des notifications Android, créée par `php bin/web-push-key.php`. Vide : notifications Android fermées | vide |
 | `LEGAL_PUBLISHER`, `LEGAL_CONTACT_EMAIL` | Éditeur et adresse de contact affichés sur les pages publiques. Vides : pages en 503 | vides |
 | `LEGAL_SOURCE_URL` | Adresse `https` du dépôt public du code source, affichée sur la page d'assistance | vide |
 

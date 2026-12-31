@@ -9,28 +9,13 @@ import java.net.URI
  * @param userAgent en-tête `User-Agent` de toutes les requêtes (le pare-feu de l'hébergeur le réclame).
  * @param googleClientId identifiant client OAuth Google (`….apps.googleusercontent.com`) ; vide : pas de bouton Google.
  * @param appleEnabled réservé à « Se connecter avec Apple » ; aucun bouton n'existe tant que le flux web n'est pas configuré.
- * @param push projet Firebase des notifications distantes ; incomplet : aucune notification distante, aucun réglage affiché.
  */
 data class OnlineConfig(
     val apiBaseUrl: String,
     val userAgent: String,
     val googleClientId: String = "",
     val appleEnabled: Boolean = false,
-    val push: PushConfig = PushConfig(),
 )
-
-/**
- * Projet Firebase (Cloud Messaging) de l'application : les quatre valeurs publiques que porterait un
- * `google-services.json`. Si l'une manque, Firebase n'est pas initialisé.
- */
-data class PushConfig(
-    val projectId: String = "",
-    val appId: String = "",
-    val apiKey: String = "",
-    val senderId: String = "",
-) {
-    val isComplete: Boolean get() = listOf(projectId, appId, apiKey, senderId).all { it.isNotBlank() }
-}
 
 /** Liens d'invitation à une partie amicale, identiques à ceux de l'application iOS : `chessarena://invite/CODE`. */
 object InviteLinks {

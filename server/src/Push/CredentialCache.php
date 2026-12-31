@@ -7,7 +7,7 @@ namespace ChessArena\Push;
 use ChessArena\Support\Clock;
 
 /**
- * Garde les jetons d'accès de courte durée (Apple, Google) d'une requête à l'autre : les redemander à
+ * Garde les jetons d'accès de courte durée (Apple) d'une requête à l'autre : les redemander à
  * chaque envoi coûterait un aller-retour et Apple refuse les jetons renouvelés trop souvent.
  * Fichiers en lecture réservée, hors du dossier public ; sans dossier, rien n'est gardé.
  */

@@ -238,6 +238,8 @@ CREATE TABLE IF NOT EXISTS push_devices (
     user_id VARCHAR(16) NOT NULL,
     platform VARCHAR(8) NOT NULL,
     environment VARCHAR(10) NOT NULL,
+    public_key VARCHAR(100) NOT NULL,
+    auth_secret VARCHAR(40) NOT NULL,
     families VARCHAR(64) NOT NULL,
     updated_at BIGINT NOT NULL
 );

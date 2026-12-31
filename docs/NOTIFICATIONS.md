@@ -1,8 +1,20 @@
 # Notifications distantes (push)
 
-État au 31/12/2026 : **écrit et testé en local, jamais envoyé à un vrai appareil.** Il manque la clé APNs
-(iOS) et le projet Firebase (Android) ; tant qu'ils ne sont pas renseignés, le serveur annonce
-`push.ios = false` / `push.android = false` et les applications ne demandent aucune autorisation.
+État au 31/12/2026 :
+
+- **Android : reçues sur émulateur** (Pixel 6, Android 15, variante réduite `essai`, serveur local), application en
+  arrière-plan puis processus arrêté : message, défi, « à toi de jouer », en 0,7 à 1 s ; le toucher d'un défi et d'un
+  « à toi de jouer » ouvre le bon écran. Jamais essayé sur un vrai téléphone ni depuis o2switch.
+- **iOS : jamais envoyées à un vrai appareil**, il manque la clé APNs.
+
+Tant qu'une clé n'est pas renseignée, le serveur annonce `push.ios = false` ou `push.android = false` et
+l'application ne demande aucune autorisation.
+
+Sur Android, Firebase a été écarté le 31/12/2026 (décision de l'éditeur) : `firebase-messaging` embarque des
+bibliothèques `play-services-*` non libres, dans une application sous GPL-3.0. L'application utilise **UnifiedPush**
+(Apache 2.0) et son distributeur embarqué, qui s'adresse directement aux services Google Play du téléphone ; le
+serveur envoie du **Web Push** standard (RFC 8030, 8291 et 8292) à `fcm.googleapis.com`. Ni projet Firebase, ni
+compte de service. Sur un téléphone sans services Google Play, les réglages ne sont pas affichés.
 
 ## Ce qui est signalé
 
@@ -20,14 +32,16 @@ Réglages : quatre familles que le joueur peut couper, par appareil : `message`,
 
 ## API (préfixe `/api/v1`, jeton de session requis)
 
-`GET /health` (public) gagne `"push": {"ios": bool, "android": bool}`.
+`GET /health` (public) gagne `"push": {"ios": bool, "android": bool, "webPushKey": string|null}`. `webPushKey`
+est la clé publique du serveur (VAPID, base64url), que l'application Android présente pour s'abonner.
 
 `PUT /me/devices` — enregistre ou met à jour l'appareil courant (idempotent, à rappeler à chaque
 lancement connecté, à chaque nouveau jeton et à chaque changement de réglage) :
 
 ```json
 {
-  "token": "<jeton APNs en hexadécimal, ou jeton d'enregistrement FCM>",
+  "token": "<jeton APNs en hexadécimal, ou adresse de l'abonnement Web Push>",
+  "keys": {"p256dh": "<clé publique de l'appareil>", "auth": "<secret de l'appareil>"},
   "platform": "ios" | "android",
   "environment": "production" | "sandbox",
   "families": ["message", "friend", "challenge", "your_turn"]
@@ -35,14 +49,18 @@ lancement connecté, à chaque nouveau jeton et à chaque changement de réglage
 ```
 
 - `environment` : iOS seulement (`sandbox` pour une construction de développement) ; ignoré sur Android.
+- `keys` : Android seulement, obligatoire ; valeurs en base64url. L'adresse doit commencer par
+  `https://fcm.googleapis.com/fcm/send/` ou `/wp/` : le serveur l'appelle, il n'accepte donc aucune autre destination.
 - `families` : familles **activées** ; liste vide = appareil enregistré mais muet.
-- Réponse `{"ok": true}`. Erreurs 422 : `invalid_device` (jeton vide, > 4096 caractères, plate-forme ou famille inconnue).
+- Réponse `{"ok": true}`. Erreurs 422 : `invalid_device` (jeton vide, > 4096 caractères, plate-forme ou famille inconnue, abonnement Android refusé).
 - Un jeton déjà enregistré pour un autre compte change de propriétaire (même téléphone, autre compte).
 - Au plus 10 appareils par compte : le plus ancien est retiré.
 
 `DELETE /me/devices` avec `{"token": "…"}` — à appeler **avant** `POST /auth/logout`. Réponse `{"ok": true}` même si le jeton est inconnu.
 
-La suppression du compte efface ses appareils. Un jeton refusé par Apple ou Google comme périmé est effacé.
+La suppression du compte efface ses appareils. Un jeton refusé par Apple ou Google comme périmé est effacé,
+sauf s'il a été enregistré depuis moins de 10 minutes : Google répond « expiré » (410) pendant les premières secondes
+d'un abonnement neuf (constaté le 31/12/2026).
 
 ## Contenu envoyé
 
@@ -78,10 +96,10 @@ Données jointes (toutes des chaînes), pour ouvrir le bon écran au toucher :
 - **APNs** : `aps.alert` avec `title-loc-key`/`loc-key`/`loc-args` (ou `title`/`body` pour `message`),
   `aps.sound = "default"`, `aps.thread-id = kind`, et les données à la racine de la charge utile.
   En-têtes `apns-topic` = identifiant de bundle, `apns-push-type: alert`.
-- **FCM (HTTP v1)** : `message.notification` absent ; tout passe par `message.data` (`kind`, `userId`, …,
-  plus `titleKey`, `bodyKey`, `bodyArgs` — tableau JSON encodé en chaîne — ou `title`/`body` pour
-  `message`) avec `android.priority = "high"`. L'application construit elle-même la notification :
-  c'est ce qui permet de la taire quand l'écran concerné est déjà ouvert.
+- **Web Push** : un objet JSON dont toutes les valeurs sont des chaînes (`kind`, `userId`, …, plus `titleKey`,
+  `bodyKey`, `bodyArgs` — tableau JSON encodé en chaîne — ou `title`/`body` pour `message`), chiffré pour l'appareil
+  (`aes128gcm`), avec `Urgency: high` et `TTL: 3600`. L'application construit elle-même la notification : c'est ce
+  qui permet de la taire quand l'écran concerné est déjà ouvert.
 
 ## Quand l'application est au premier plan
 
@@ -98,10 +116,12 @@ APNS_TEAM_ID=
 APNS_KEY_ID=
 APNS_PRIVATE_KEY_FILE=
 APNS_BUNDLE_ID=            # vide : premier identifiant de APPLE_CLIENT_IDS
-# Android : fichier JSON du compte de service Firebase (rôle « Firebase Cloud Messaging API »), chmod 600.
-FCM_SERVICE_ACCOUNT_FILE=
+# Android : clé privée Web Push, créée sur le serveur par « php bin/web-push-key.php /chemin/web-push.pem ».
+WEB_PUSH_PRIVATE_KEY_FILE=
 ```
 
 L'envoi part **après** la réponse HTTP quand PHP le permet (`fastcgi_finish_request` ou
 `litespeed_finish_request`), sinon juste avant ; chaque envoi est limité à 4 s et un échec n'est jamais
 renvoyé au joueur qui a déclenché la notification.
+
+La clé Web Push ne doit pas changer : chaque téléphone devrait alors se réabonner (prévu au lancement suivant de l'application, non essayé).

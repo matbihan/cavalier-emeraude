@@ -53,7 +53,7 @@ fun OnlineHost() {
     // Connexion ou déconnexion : les pastilles suivent sans attendre le prochain relevé.
     LaunchedEffect(account.isSignedIn) { social.refresh() }
     // Lancement connecté, connexion, déconnexion : l'appareil est (ré)enregistré pour les notifications distantes
-    // selon les réglages. Rien n'est demandé au serveur ni au joueur tant que Firebase n'est pas configuré.
+    // selon les réglages. Rien n'est demandé au serveur ni au joueur sur un téléphone sans services Google Play.
     LaunchedEffect(account.isSignedIn) {
         if (services.push.isConfigured) {
             if (account.isSignedIn) account.refreshCapabilities()

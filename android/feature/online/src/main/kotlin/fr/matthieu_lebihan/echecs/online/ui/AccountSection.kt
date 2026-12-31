@@ -115,7 +115,7 @@ fun AccountSection() {
         }
     }
 
-    // Notifications distantes : rien n'est affiché sans compte ouvert, serveur capable et Firebase configuré.
+    // Notifications distantes : rien n'est affiché sans compte ouvert, serveur capable et services Google Play.
     PushSettingsSection()
 
     account.user?.let { user ->

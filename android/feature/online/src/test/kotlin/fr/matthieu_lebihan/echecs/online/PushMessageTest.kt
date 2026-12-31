@@ -1,5 +1,6 @@
 package fr.matthieu_lebihan.echecs.online
 
+import fr.matthieu_lebihan.echecs.online.push.PushData
 import fr.matthieu_lebihan.echecs.online.push.PushDestination
 import fr.matthieu_lebihan.echecs.online.push.PushFamily
 import fr.matthieu_lebihan.echecs.online.push.PushKind
@@ -14,7 +15,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Données reçues de FCM → titre, corps, écran à ouvrir, silence au premier plan (contrat : docs/NOTIFICATIONS.md). */
+/** Données reçues → titre, corps, écran à ouvrir, silence au premier plan (contrat : docs/NOTIFICATIONS.md). */
 class PushMessageTest {
     private val resolve = PushTexts.resolver(frenchTexts())
 
@@ -149,5 +150,14 @@ class PushMessageTest {
             PushMessage(PushKind.yourTurn, userId = "u2", gameId = "g1").tag,
             PushMessage(PushKind.yourTurn, userId = "u2", gameId = "g2").tag,
         )
+    }
+
+    @Test
+    fun `le contenu dechiffre est un objet JSON de chaines`() {
+        assertEquals(
+            mapOf("kind" to "your_turn", "bodyArgs" to """["Élodie"]"""),
+            PushData.decode("""{"kind":"your_turn","bodyArgs":"[\"Élodie\"]"}"""),
+        )
+        for (text in listOf("", "bonjour", "[1]", """{"kind":{"a":1}}""")) assertEquals(emptyMap<String, String>(), PushData.decode(text))
     }
 }

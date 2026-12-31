@@ -94,7 +94,8 @@
     <string name="app_licenses_original_title">Pièces, sons et identité visuelle</string>
     <string name="app_licenses_original_text">Les jeux de pièces « Arena » et « Duo », les effets sonores (synthétisés par l\'application) et l\'identité visuelle sont des créations originales de Cavalier Émeraude. Le jeu « Glyphes » utilise les symboles d\'échecs Unicode de la police système.</string>
     <string name="app_licenses_libraries_title">Bibliothèques Android</string>
-    <string name="app_licenses_libraries_text">L\'application utilise Kotlin et kotlinx (JetBrains), AndroidX, Jetpack Compose, Material 3 et les icônes Material (Google), ainsi qu\'OkHttp et Okio (Square), tous distribués sous licence Apache 2.0, compatible avec la GPL version 3. Les notifications du jeu en ligne passent par Firebase Cloud Messaging (Google, licence Apache 2.0), qui s\'appuie sur les bibliothèques des services Google Play, distribuées par Google sous la licence du SDK Android.</string>
+    <string name="app_licenses_libraries_text">L\'application utilise Kotlin et kotlinx (JetBrains), AndroidX, Jetpack Compose, Material 3 et les icônes Material (Google), ainsi qu\'OkHttp et Okio (Square), tous distribués sous licence Apache 2.0, compatible avec la GPL version 3. Les notifications du jeu en ligne utilisent UnifiedPush, Tink et Gson (licence Apache 2.0) ainsi que Protocol Buffers (licence BSD à trois clauses) ; elles arrivent par les services Google Play du téléphone, sans bibliothèque de Google Play dans l\'application.</string>
+    <string name="app_licenses_protobuf">Licence de Protocol Buffers</string>
     <string name="app_licenses_apache">Texte de la licence Apache 2.0</string>
     <string name="app_link_failed">Impossible d\'ouvrir ce lien : aucun navigateur disponible.</string>
 </resources>

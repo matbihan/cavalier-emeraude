@@ -45,7 +45,7 @@ final class LegalPages
     private static function privacy(string $publisher, string $contact): string
     {
         return <<<HTML
-        <p class="date">Dernière mise à jour : 28 décembre 2026</p>
+        <p class="date">Dernière mise à jour : 31 décembre 2026</p>
         <p>Cavalier Émeraude est une application d'échecs éditée par $publisher. Cette page explique quelles données l'application traite, pourquoi, et comment les faire effacer.</p>
 
         <h2>Sans compte : rien ne quitte ton appareil</h2>
@@ -75,7 +75,8 @@ final class LegalPages
         </ul>
 
         <h2>Notifications</h2>
-        <p>Les rappels (série, missions du jour) sont des notifications locales, programmées sur ton appareil si tu les actives. Aucun identifiant de notification n'est envoyé au serveur.</p>
+        <p>Les rappels (série, missions du jour) sont des notifications locales, programmées sur ton appareil si tu les actives.</p>
+        <p>Si tu as un compte et que tu actives les notifications en ligne (message, demande d'ami, défi, « à toi de jouer »), le serveur enregistre un identifiant de notification propre à ton appareil et les types de notification choisis. Il sert uniquement à t'envoyer ces notifications, qui passent par le service d'Apple (iPhone) ou de Google (Android) ; elles contiennent le pseudo de l'autre joueur et, pour un message, le début de son texte. Sur Android, ce contenu est chiffré pour ton appareil. L'identifiant est effacé quand tu coupes les notifications, quand tu te déconnectes ou quand tu supprimes ton compte.</p>
 
         <h2>Où sont les données et qui y accède</h2>
         <p>Le serveur est hébergé en France par o2switch. Seul l'éditeur y accède, pour faire fonctionner le service et traiter les signalements. Les échanges entre l'application et le serveur sont chiffrés (HTTPS).</p>

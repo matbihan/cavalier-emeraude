@@ -31,6 +31,12 @@ final class PushService
     /** « À toi de jouer » n'est envoyé qu'à un joueur resté sans requête pendant ce délai. */
     public const AWAY_MS = 60_000;
 
+    /**
+     * Google répond « abonnement expiré » pendant les premières secondes d'un abonnement neuf (constaté le
+     * 31/12/2026) : un appareil enregistré depuis moins longtemps n'est pas oublié sur ce seul refus.
+     */
+    public const SETTLING_MS = 600_000;
+
     /** @var list<array{recipient: string, sender: string, kind: string, data: array<string, string>, args: list<string>, text: ?string}> */
     private array $pending = [];
 
@@ -39,17 +45,21 @@ final class PushService
     {
     }
 
-    /** @return array{ios: bool, android: bool} */
+    /** @return array{ios: bool, android: bool, webPushKey: ?string} plates-formes ouvertes, et clé publique à présenter pour s'abonner sur Android */
     public function availability(): array
     {
         return [
             'ios' => isset($this->senders['ios']) && $this->senders['ios']->isAvailable(),
             'android' => isset($this->senders['android']) && $this->senders['android']->isAvailable(),
+            'webPushKey' => isset($this->senders['android']) ? $this->senders['android']->applicationKey() : null,
         ];
     }
 
-    /** @param mixed $families liste des familles activées */
-    public function register(string $userId, string $token, string $platform, string $environment, mixed $families): void
+    /**
+     * @param mixed $families liste des familles activées
+     * @param mixed $keys clés Web Push de l'appareil Android : « p256dh » et « auth »
+     */
+    public function register(string $userId, string $token, string $platform, string $environment, mixed $families, mixed $keys = null): void
     {
         $token = trim($token);
         if ($token === '' || strlen($token) > self::MAX_TOKEN_LENGTH || !in_array($platform, ['ios', 'android'], true) || !is_array($families)) {
@@ -60,15 +70,23 @@ final class PushService
                 throw new ApiError(422, 'invalid_device', 'Type de notification inconnu.');
             }
         }
+        $publicKey = $authSecret = '';
+        if ($platform === 'android') {
+            $publicKey = is_array($keys) && is_string($keys['p256dh'] ?? null) ? $keys['p256dh'] : '';
+            $authSecret = is_array($keys) && is_string($keys['auth'] ?? null) ? $keys['auth'] : '';
+            if (!WebPushSender::acceptsSubscription($token, $publicKey, $authSecret)) {
+                throw new ApiError(422, 'invalid_device', 'Appareil invalide.');
+            }
+        }
         $enabled = implode(',', array_values(array_intersect(array_keys(self::FAMILIES), $families)));
         $environment = $platform === 'ios' && $environment === 'sandbox' ? 'sandbox' : 'production';
         $hash = hash('sha256', $token);
-        $this->db->transaction(function () use ($userId, $token, $platform, $environment, $enabled, $hash): void {
+        $this->db->transaction(function () use ($userId, $token, $platform, $environment, $publicKey, $authSecret, $enabled, $hash): void {
             // Le même téléphone peut changer de compte : le jeton suit le dernier compte connecté.
             $this->db->run('DELETE FROM push_devices WHERE token_hash = ?', [$hash]);
             $this->db->run(
-                'INSERT INTO push_devices (token_hash, token, user_id, platform, environment, families, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-                [$hash, $token, $userId, $platform, $environment, $enabled, $this->clock->nowMs()],
+                'INSERT INTO push_devices (token_hash, token, user_id, platform, environment, public_key, auth_secret, families, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [$hash, $token, $userId, $platform, $environment, $publicKey, $authSecret, $enabled, $this->clock->nowMs()],
             );
             $stale = array_slice($this->db->all('SELECT token_hash FROM push_devices WHERE user_id = ? ORDER BY updated_at DESC, token_hash', [$userId]), self::MAX_DEVICES_PER_USER);
             foreach ($stale as $row) {
@@ -134,7 +152,7 @@ final class PushService
     {
         $family = (string) self::familyOf($item['kind']);
         $devices = array_values(array_filter(
-            $this->db->all('SELECT token_hash, token, platform, environment, families FROM push_devices WHERE user_id = ?', [$item['recipient']]),
+            $this->db->all('SELECT token_hash, token, platform, environment, public_key, auth_secret, families, updated_at FROM push_devices WHERE user_id = ?', [$item['recipient']]),
             fn (array $device): bool => in_array($family, explode(',', (string) $device['families']), true)
                 && isset($this->senders[$device['platform']]) && $this->senders[$device['platform']]->isAvailable(),
         ));
@@ -154,8 +172,11 @@ final class PushService
         $notification = self::compose($item, (string) $sender['username']);
         $sent = 0;
         foreach ($devices as $device) {
-            $result = $this->senders[$device['platform']]->send((string) $device['token'], (string) $device['environment'], $notification);
-            if ($result === PushSender::GONE) {
+            $result = $this->senders[$device['platform']]->send(
+                new PushDevice((string) $device['token'], (string) $device['environment'], (string) $device['public_key'], (string) $device['auth_secret']),
+                $notification,
+            );
+            if ($result === PushSender::GONE && $this->clock->nowMs() - (int) $device['updated_at'] >= self::SETTLING_MS) {
                 $this->db->run('DELETE FROM push_devices WHERE token_hash = ?', [$device['token_hash']]);
             }
             $sent += $result === PushSender::SENT ? 1 : 0;

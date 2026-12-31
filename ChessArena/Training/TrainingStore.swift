@@ -19,6 +19,7 @@ final class TrainingStore {
 
     func record(_ puzzle: Puzzle, result: TrainingProgress.PuzzleResult) {
         progress.record(puzzle, result: result)
+        progress.levelAt = SyncGame.milliseconds(.now)
         save()
         switch result {
         case .firstTry: onEvent(.puzzleSolved(firstTry: true))
@@ -34,6 +35,21 @@ final class TrainingStore {
 
     func reset() {
         progress = TrainingProgress()
+        save()
+    }
+
+    /// Ajoute la progression venue du compte, sans la compter pour les missions du jour. Vrai si elle apporte quelque chose.
+    func merge(_ remote: SyncTraining) -> Bool {
+        var merged = progress
+        merged.merge(remote)
+        guard merged != progress else { return false }
+        progress = merged
+        save()
+        return true
+    }
+
+    func forgetLevelDate() {
+        progress.levelAt = nil
         save()
     }
 

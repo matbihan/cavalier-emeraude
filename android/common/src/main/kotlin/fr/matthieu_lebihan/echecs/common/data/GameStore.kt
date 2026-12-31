@@ -86,6 +86,9 @@ class GameStore(directory: File) {
     /** Appelés après la suppression d'une partie (son identifiant) ou de toutes (`null`). */
     val onDelete = ArrayList<(String?) -> Unit>()
 
+    /** Appelés après une suppression par le joueur, avec les parties concernées. */
+    val onRemoved = ArrayList<(List<SavedGame>) -> Unit>()
+
     private val gamesFile = JsonFile(File(directory, "games.json"), ListSerializer(SavedGame.serializer()))
     private val currentFile = JsonFile(File(directory, "current.json"), GameSnapshot.serializer())
 
@@ -119,15 +122,38 @@ class GameStore(directory: File) {
     }
 
     fun delete(id: String) {
-        games = games.filter { it.id != id }
+        val removed = games.filter { it.id == id }
+        games = games - removed.toSet()
         gamesFile.save(games)
         onDelete.forEach { it(id) }
+        onRemoved.forEach { it(removed) }
     }
 
     fun deleteAll() {
+        val removed = games
+        clear()
+        onDelete.forEach { it(null) }
+        onRemoved.forEach { it(removed) }
+    }
+
+    // Synchronisation
+
+    /** Vide l'historique sans le signaler comme une suppression du joueur (changement de compte). */
+    fun clear() {
         games = emptyList()
         gamesFile.save(games)
-        onDelete.forEach { it(null) }
+    }
+
+    /**
+     * Reporte ce qui a changé sur les autres appareils : ni annonce de fin de partie, ni suppression à transmettre.
+     * Renvoie les parties retirées.
+     */
+    fun merge(added: List<SavedGame>, removed: Set<String>): List<SavedGame> {
+        if (added.isEmpty() && removed.isEmpty()) return emptyList()
+        val (gone, kept) = games.partition { it.syncKey in removed }
+        games = (kept + added).sortedByDescending { it.endedAt ?: it.startedAt }
+        gamesFile.save(games)
+        return gone
     }
 
     fun game(id: String): SavedGame? = games.firstOrNull { it.id == id }

@@ -18,8 +18,12 @@ final class AccountModel {
     private(set) var appleAvailable = false
     /// Le serveur sait-il envoyer des notifications distantes aux iPhone ? Même règle.
     private(set) var pushAvailable = false
+    /// Le serveur sait-il garder la progression du joueur ? Même règle.
+    private(set) var progressAvailable = false
     /// Appelé avant la déconnexion, tant que la session est encore valable (retrait de l'appareil des notifications).
     @ObservationIgnored var beforeSignOut: () async -> Void = {}
+    /// Appelé après la suppression définitive du compte.
+    @ObservationIgnored var afterDeletion: () -> Void = {}
     @ObservationIgnored private let googleSignIn = GoogleSignIn()
 
     init(api: APIClient = APIClient()) {
@@ -67,6 +71,7 @@ final class AccountModel {
             googleEnabledByServer = health.google ?? false
             appleAvailable = health.apple ?? false
             pushAvailable = health.push?.ios ?? false
+            progressAvailable = health.progress ?? false
         }
     }
 
@@ -153,6 +158,7 @@ final class AccountModel {
     func deleteAccount(password: String) async throws {
         let _: OKResponse = try await request("POST", "/me/delete", body: PasswordRequest(password: password))
         clearSession()
+        afterDeletion()
     }
 
     func noteActiveGame(_ id: String?) {

@@ -234,7 +234,11 @@ La logique est dans `ChessCore/Engagement`, sans interface ni réseau :
 - `DailyMissions.missions(forDay:)` donne trois missions (jouer, tactique, étude) choisies de façon déterministe selon le numéro du jour : deux appareils affichent les mêmes missions le même jour, sans serveur.
 - `EngagementState` (enregistré dans `engagement.json`) garde les compteurs du jour, la série de jours complets et la liste des succès obtenus. Un succès obtenu le reste, même si l'historique est effacé ensuite.
 
-`EngagementStore` reconstruit le relevé à partir de l'historique local et de la progression d'entraînement, et reçoit quatre événements : partie terminée, problème résolu, leçon terminée, analyse terminée. Les succès sont donc **propres à l'appareil** ; le serveur n'en sait rien.
+`EngagementStore` reconstruit le relevé à partir de l'historique local et de la progression d'entraînement, et reçoit quatre événements : partie terminée, problème résolu, leçon terminée, analyse terminée. Les succès sont calculés sur l'appareil ; avec un compte, la progression réunie de tous ses appareils y contribue.
+
+### Synchronisation de la progression
+
+Avec un compte, problèmes, leçons, missions, succès et historique suivent le joueur d'un appareil à l'autre. `ProgressService` fusionne sous verrou ce qu'envoie chaque appareil (`POST /me/progress`, tables `progress` et `progress_games`) ; `SyncLedger` (`ChessCore/Sync`, `:core`) retient ce qui a déjà été échangé, et `ProgressSync` conduit l'échange dans chaque application. Toutes les fusions sont idempotentes : unions, compteurs par appareil, date la plus récente, suppression définitive. Règles, contrat et limites : `docs/SYNCHRONISATION.md`.
 
 ### Notifications
 

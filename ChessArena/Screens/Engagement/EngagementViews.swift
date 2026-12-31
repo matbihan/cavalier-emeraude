@@ -61,7 +61,7 @@ struct AchievementsView: View {
                         Text("\(engagement.unlockedCount) succès sur \(Achievement.all.count)")
                             .font(.arenaTitle)
                             .foregroundStyle(Theme.textPrimary)
-                        Text("Calculés à partir de tes parties, de tes problèmes et de tes leçons sur cet appareil.")
+                        Text("Calculés à partir de tes parties, de tes problèmes et de tes leçons.")
                             .font(.footnote)
                             .foregroundStyle(Theme.textSecondary)
                     }

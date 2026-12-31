@@ -22,6 +22,8 @@ data class TrainingProgress(
     @EncodeDefault val level: Int = 1,
     /** Série en cours : positive pour des réussites du premier coup, négative pour des échecs. */
     @EncodeDefault val streak: Int = 0,
+    /** Date du dernier changement de niveau ou de série, en millisecondes ; `null` si elle n'est pas connue. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val levelAt: Long? = null,
 ) {
     enum class PuzzleResult {
         /** Résolu sans erreur ni aide. */

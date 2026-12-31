@@ -44,6 +44,23 @@ final class EngagementStore {
         refresh()
     }
 
+    // MARK: - Synchronisation
+
+    func merge(_ remote: SyncResponse.Engagement, requestDay: Int) {
+        state.merge(remote, requestDay: requestDay)
+        refresh()
+    }
+
+    func absorbOthers() {
+        state.absorbOthers()
+        refresh()
+    }
+
+    func reset() {
+        state = EngagementState(day: Self.dayNumber())
+        refresh()
+    }
+
     /// Recalcule les faits, passe au jour courant, détecte les nouveaux succès et replanifie le rappel.
     func refresh() {
         state.roll(to: Self.dayNumber())
@@ -86,7 +103,7 @@ final class EngagementStore {
         record.puzzlesFirstTry = progress.solvedFirstTry.count
         record.lessonCount = LessonCatalog.all.count
         record.lessonsCompleted = LessonCatalog.all.count { progress.completedLessons.contains($0.id) }
-        record.analyses = state.analyses
+        record.analyses = state.totalAnalyses
         record.perfectDays = state.perfectDays.count
         record.tournaments = state.tournaments.count
         return record

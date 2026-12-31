@@ -54,6 +54,13 @@ class AccountModel(
     /** Appelé avant `POST /auth/logout`, session encore ouverte (retrait de l'appareil des notifications distantes). */
     var beforeSignOut: (suspend () -> Unit)? = null
 
+    /** Le serveur sait-il garder la progression du joueur ? Faux tant qu'il n'a pas répondu. */
+    var progressAvailable: Boolean by mutableStateOf(false)
+        private set
+
+    /** Appelé après la suppression définitive du compte. */
+    var afterDeletion: () -> Unit = {}
+
     private val googleClientId: String? = GoogleSignInConfig.validClientId(googleClientId)
 
     /** Appels authentifiés. Une session refusée par le serveur (401) déconnecte localement. */
@@ -82,6 +89,7 @@ class AccountModel(
         attempt { api.health() }?.let { health ->
             emailAvailable = health.email ?: false
             googleEnabledByServer = health.google ?: false
+            progressAvailable = health.progress ?: false
             pushServerKey = health.push?.takeIf { it.android }?.webPushKey?.takeIf { it.isNotEmpty() }
         }
     }
@@ -155,6 +163,7 @@ class AccountModel(
     suspend fun deleteAccount(password: String) {
         api.deleteAccount(password)
         clearSession()
+        afterDeletion()
     }
 
     fun noteActiveGame(id: String?) {

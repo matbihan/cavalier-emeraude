@@ -44,7 +44,7 @@ Limites connues :
 - **Notifications distantes écrites le 31/12/2026, pas encore en service.** Message, demande d'ami, défi et « à toi de jouer » (`docs/NOTIFICATIONS.md`). Android : reçues sur émulateur avec un serveur local, par UnifiedPush, sans Firebase. iOS : rien ne peut partir tant que la clé APNs n'existe pas. Le serveur d'o2switch n'est pas mis à jour. En attendant, ces événements ne sont signalés que si l'application est ouverte (relève toutes les 8 s).
 - Blocage et signalement : ajoutés après coup (voir plus bas). **La modération reste manuelle** : les signalements sont enregistrés et se lisent avec `php bin/reports.php` ; il n'y a ni filtre automatique des messages, ni sanction, ni écran d'administration.
 - Tournois : pas de retrait en cours de tournoi (un joueur absent perd ses parties par forfait) ; la ronde suivante n'est créée que lorsqu'un participant consulte le tournoi ; parties non classées ; pas de tournoi programmé à heure fixe ; le forfait au premier coup n'est constaté que lorsqu'un joueur consulte la partie ou sa boîte de réception. À la fin d'une partie, le panneau de résultat signale la ronde suivante dès qu'elle a commencé.
-- Les succès sont propres à l'appareil, non synchronisés avec le compte ; effacer l'historique ne retire pas un succès déjà obtenu.
+- **Progression synchronisée avec le compte, écrite le 31/12/2026, pas encore en service** (`docs/SYNCHRONISATION.md`) : essayée entre un simulateur iPhone et un émulateur Android sur un serveur local. Le serveur d'o2switch et les applications publiées ne l'ont pas encore. Effacer l'historique ne retire pas un succès déjà obtenu.
 - Serveur installé sur o2switch le 28/12/2026 (voir `docs/DEPLOIEMENT-O2SWITCH.md`) ; reste à ouvrir les e-mails (adresse d'expédition à créer).
 - Connexion avec Google : ouverte (ID client iOS du projet Google Cloud `chessarena-519117`, mode Test, un utilisateur de test) ; connexion réelle confirmée sur l'iPhone par le titulaire du compte le 28/12/2026 ; publier l'écran de consentement avant l'App Store.
 - Pistes demandées le 28/12/2026, non commencées : publication sur l'App Store (compte Apple Developer payant, « Se connecter avec Apple », décision sur la licence GPL de Stockfish) et version Android (réécriture complète, même serveur).
@@ -66,7 +66,7 @@ Limites connues :
 - Tout repose sur des décomptes et sur le premier choix de Stockfish à profondeur 12 : pas de texte généré, pas d'explication du « pourquoi » d'un coup au-delà de la variante du moteur.
 - En rejouant une erreur, seul le premier choix du moteur est accepté, alors que d'autres coups peuvent être presque aussi bons.
 - Les temps de réflexion manquent pour les parties jouées avant cette phase ; en ligne ils incluent le délai du réseau.
-- Diagnostic et séance sont propres à l'appareil, non synchronisés avec le compte.
+- Diagnostic et séance sont propres à l'appareil : ils ne suivent pas le compte, contrairement aux problèmes, aux leçons et à l'historique.
 - Vérifié au simulateur sur quatre parties d'essai fabriquées (joueur faible contre adversaire glouton, temps artificiels) en plus des parties jouées pendant les essais : les faiblesses liées au temps n'ont donc pas été observées sur de vraies parties chronométrées.
 
 ## Publication sur l'App Store 🟡 (préparée le 28/12/2026)

@@ -120,7 +120,7 @@
     <string name="learn_stats_by_opponent">Par adversaire</string>
     <string name="learn_stats_wdl">%1$d V · %2$d N · %3$d D</string>
     <string name="learn_stats_other_opening">Autre ouverture</string>
-    <string name="learn_stats_footer">Statistiques calculées sur cet appareil à partir de l\'historique local. Les parties à deux sur le même appareil ne sont pas comptées.</string>
+    <string name="learn_stats_footer">Statistiques calculées sur cet appareil à partir de l\'historique. Les parties à deux sur le même appareil ne sont pas comptées.</string>
 
     <!-- Missions du jour -->
     <string name="learn_missions_title">Missions du jour</string>
@@ -143,7 +143,7 @@
     <!-- Succès -->
     <string name="learn_achievements_title">Succès</string>
     <string name="learn_achievements_count">%1$d succès sur %2$d</string>
-    <string name="learn_achievements_help">Calculés à partir de tes parties, de tes problèmes et de tes leçons sur cet appareil.</string>
+    <string name="learn_achievements_help">Calculés à partir de tes parties, de tes problèmes et de tes leçons.</string>
     <string name="learn_category_play">Jeu</string>
     <string name="learn_category_online">En ligne</string>
     <string name="learn_category_training">Entraînement</string>

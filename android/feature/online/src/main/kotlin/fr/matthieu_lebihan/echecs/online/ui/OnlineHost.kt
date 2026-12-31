@@ -52,6 +52,11 @@ fun OnlineHost() {
     }
     // Connexion ou déconnexion : les pastilles suivent sans attendre le prochain relevé.
     LaunchedEffect(account.isSignedIn) { social.refresh() }
+    // Connexion et retour au premier plan : la progression rejoint celle des autres appareils du compte.
+    LifecycleResumeEffect(account.isSignedIn) {
+        services.scope.launch { services.progress?.synchronize() }
+        onPauseOrDispose { }
+    }
     // Lancement connecté, connexion, déconnexion : l'appareil est (ré)enregistré pour les notifications distantes
     // selon les réglages. Rien n'est demandé au serveur ni au joueur sur un téléphone sans services Google Play.
     LaunchedEffect(account.isSignedIn) {

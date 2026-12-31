@@ -12,9 +12,9 @@
 
     <!-- Accueil -->
     <plurals name="app_home_games_played">
-        <item quantity="one">%1$d partie jouée sur cet appareil</item>
-        <item quantity="many">%1$d parties jouées sur cet appareil</item>
-        <item quantity="other">%1$d parties jouées sur cet appareil</item>
+        <item quantity="one">%1$d partie jouée</item>
+        <item quantity="many">%1$d parties jouées</item>
+        <item quantity="other">%1$d parties jouées</item>
     </plurals>
     <string name="app_home_win_streak">Série de victoires</string>
     <string name="app_home_play_now">Jouer maintenant</string>
@@ -75,8 +75,9 @@
     <string name="app_profile_volume">Volume</string>
     <string name="app_profile_haptics">Retours haptiques</string>
     <string name="app_profile_data">Données</string>
-    <string name="app_profile_erase">Effacer l\'historique local</string>
+    <string name="app_profile_erase">Effacer l\'historique</string>
     <string name="app_profile_erase_confirm">Effacer définitivement toutes les parties enregistrées ?</string>
+    <string name="app_profile_erase_account">Elles seront aussi effacées de ton compte et de tes autres appareils.</string>
     <string name="app_profile_erase_action">Effacer l\'historique</string>
     <string name="app_profile_about">À propos</string>
     <string name="app_profile_privacy">Politique de confidentialité</string>

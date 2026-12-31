@@ -29,8 +29,8 @@ final class GameStore {
     private(set) var current: GameSnapshot?
     /// Appelé une fois par partie nouvellement archivée.
     @ObservationIgnored var onArchive: (SavedGame) -> Void = { _ in }
-    /// Appelé après la suppression d'une ou de toutes les parties.
-    @ObservationIgnored var onDelete: () -> Void = {}
+    /// Appelé après la suppression, par le joueur, d'une ou de toutes les parties.
+    @ObservationIgnored var onDelete: ([SavedGame]) -> Void = { _ in }
 
     private let directory: URL
     private let logger = Logger(subsystem: "fr.matthieu-lebihan.echecs", category: "GameStore")
@@ -101,17 +101,35 @@ final class GameStore {
     }
 
     func delete(_ id: SavedGame.ID) {
+        let removed = games.filter { $0.id == id }
         games.removeAll { $0.id == id }
         write(games, to: gamesURL)
         AnalysisCache.remove(id)
-        onDelete()
+        onDelete(removed)
     }
 
     func deleteAll() {
+        let removed = games
+        clear()
+        onDelete(removed)
+    }
+
+    // MARK: - Synchronisation
+
+    /// Vide l'historique sans le signaler comme une suppression du joueur (changement de compte).
+    func clear() {
         games = []
         write(games, to: gamesURL)
         AnalysisCache.removeAll()
-        onDelete()
+    }
+
+    /// Reporte ce qui a changé sur les autres appareils : ni annonce de fin de partie, ni suppression à transmettre.
+    func merge(added: [SavedGame], removed: Set<String>) {
+        guard !added.isEmpty || !removed.isEmpty else { return }
+        for game in games where removed.contains(game.syncKey) { AnalysisCache.remove(game.id) }
+        games = (games.filter { !removed.contains($0.syncKey) } + added)
+            .sorted { ($0.endedAt ?? $0.startedAt) > ($1.endedAt ?? $1.startedAt) }
+        write(games, to: gamesURL)
     }
 
     // MARK: - Statistiques

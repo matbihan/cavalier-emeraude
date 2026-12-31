@@ -21,6 +21,8 @@ public struct TrainingProgress: Codable, Equatable, Sendable {
     public var level = 1
     /// Série en cours : positive pour des réussites du premier coup, négative pour des échecs.
     public var streak = 0
+    /// Date du dernier changement de niveau ou de série, en millisecondes ; `nil` si elle n'est pas connue.
+    public var levelAt: Int?
 
     public init() {}
 

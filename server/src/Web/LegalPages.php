@@ -49,7 +49,7 @@ final class LegalPages
         <p>Cavalier Émeraude est une application d'échecs éditée par $publisher. Cette page explique quelles données l'application traite, pourquoi, et comment les faire effacer.</p>
 
         <h2>Sans compte : rien ne quitte ton appareil</h2>
-        <p>Les parties contre l'ordinateur ou à deux sur le même appareil, leur analyse, les problèmes, les leçons, le coach, les statistiques, les missions et les réglages sont enregistrés uniquement sur ton appareil. Ils ne sont pas envoyés au serveur. Tu peux les effacer depuis le profil (« Effacer l'historique local ») ou en supprimant l'application.</p>
+        <p>Les parties contre l'ordinateur ou à deux sur le même appareil, leur analyse, les problèmes, les leçons, le coach, les statistiques, les missions et les réglages sont enregistrés uniquement sur ton appareil. Ils ne sont pas envoyés au serveur. Tu peux les effacer depuis le profil (« Effacer l'historique ») ou en supprimant l'application.</p>
 
         <h2>Avec un compte en ligne</h2>
         <p>Le jeu en ligne demande un compte. Le serveur enregistre alors :</p>
@@ -58,6 +58,7 @@ final class LegalPages
           <li><strong>ton pseudo, ton avatar et tes classements</strong>, visibles des autres joueurs ;</li>
           <li><strong>ton mot de passe</strong>, sous forme d'empreinte irréversible, si tu en as choisi un ;</li>
           <li><strong>tes parties en ligne</strong> (coups, cadence, résultat) et tes inscriptions aux tournois ;</li>
+          <li><strong>ta progression</strong> : problèmes, leçons, missions, succès et parties terminées, y compris contre l'ordinateur ou à deux sur le même appareil, avec les noms saisis et les temps de réflexion. Elle sert à la retrouver sur tes autres appareils ; un identifiant tiré au hasard distingue chaque appareil. Les autres joueurs ne la voient pas ;</li>
           <li><strong>ta liste d'amis, tes défis et tes messages privés</strong> ;</li>
           <li><strong>les joueurs que tu bloques et les signalements que tu envoies</strong>, avec les messages joints comme preuve ;</li>
           <li><strong>ta dernière activité</strong>, pour indiquer à tes amis si tu es en ligne.</li>
@@ -82,7 +83,7 @@ final class LegalPages
         <p>Le serveur est hébergé en France par o2switch. Seul l'éditeur y accède, pour faire fonctionner le service et traiter les signalements. Les échanges entre l'application et le serveur sont chiffrés (HTTPS).</p>
 
         <h2>Durée de conservation et suppression</h2>
-        <p>Les données du compte sont conservées tant que le compte existe. Tu peux le supprimer à tout moment dans l'application : Profil → Compte en ligne → « Supprimer mon compte ». L'adresse e-mail, le pseudo, l'avatar, les classements, les amis, les messages, les blocages et les sessions sont alors effacés immédiatement. Les parties déjà jouées restent visibles de tes adversaires sous le nom « Compte supprimé ».</p>
+        <p>Les données du compte sont conservées tant que le compte existe. Tu peux le supprimer à tout moment dans l'application : Profil → Compte en ligne → « Supprimer mon compte ». L'adresse e-mail, le pseudo, l'avatar, les classements, la progression, les amis, les messages, les blocages et les sessions sont alors effacés immédiatement. La progression enregistrée sur tes appareils y reste jusqu'à ce que tu l'effaces. Les parties en ligne déjà jouées restent visibles de tes adversaires sous le nom « Compte supprimé ».</p>
 
         <h2>Tes droits</h2>
         <p>Conformément au RGPD, tu peux demander l'accès à tes données, leur rectification, leur effacement ou leur export, et t'opposer à leur traitement, en écrivant à $contact. Tu peux aussi adresser une réclamation à la CNIL (cnil.fr).</p>
@@ -104,13 +105,13 @@ final class LegalPages
 
         <h2>Questions fréquentes</h2>
         <h3>Faut-il un compte pour jouer ?</h3>
-        <p>Non. Les parties contre l'ordinateur, à deux sur le même appareil, l'analyse, les problèmes, les leçons et le coach fonctionnent sans compte et sans connexion. Le compte ne sert qu'au jeu en ligne.</p>
+        <p>Non. Les parties contre l'ordinateur, à deux sur le même appareil, l'analyse, les problèmes, les leçons et le coach fonctionnent sans compte et sans connexion. Le compte sert au jeu en ligne et à retrouver ta progression sur tes autres appareils.</p>
         <h3>Comment supprimer mon compte ?</h3>
         <p>Dans l'application : Profil → Compte en ligne → « Supprimer mon compte ». La suppression est immédiate et définitive. Si tu n'as plus accès à l'application, écris à $contact depuis l'adresse du compte.</p>
         <h3>Comment signaler ou bloquer un joueur ?</h3>
         <p>Appui long sur un ami, menu d'une conversation, ou « Signaler l'adversaire » à la fin d'une partie en ligne. Un joueur bloqué ne peut plus t'écrire, te défier ni être apparié avec toi.</p>
-        <h3>Mes parties hors ligne sont-elles sauvegardées en ligne ?</h3>
-        <p>Non, elles restent sur l'appareil. Elles disparaissent si tu supprimes l'application.</p>
+        <h3>Ma progression est-elle sauvegardée en ligne ?</h3>
+        <p>Avec un compte, oui, si ta version de l'application affiche « Progression synchronisée » dans Profil → Compte en ligne : problèmes, leçons, missions, succès et parties terminées suivent le compte. Sans compte, tout reste sur l'appareil et disparaît si tu supprimes l'application.</p>
 
         <h2>Licence</h2>
         <p>Cavalier Émeraude utilise le moteur d'échecs Stockfish, © The Stockfish developers, et est distribuée comme lui sous licence GNU GPL version 3.</p>

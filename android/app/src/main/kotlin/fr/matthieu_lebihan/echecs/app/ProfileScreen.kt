@@ -81,6 +81,7 @@ import fr.matthieu_lebihan.echecs.core.Achievement
 import fr.matthieu_lebihan.echecs.learn.LearnRoutes
 import fr.matthieu_lebihan.echecs.learn.LearnServices
 import fr.matthieu_lebihan.echecs.learn.NotificationSettingsSection
+import fr.matthieu_lebihan.echecs.online.OnlineServices
 import fr.matthieu_lebihan.echecs.online.ui.AccountSection
 import fr.matthieu_lebihan.echecs.online.ui.OnlineRatingCard
 import fr.matthieu_lebihan.echecs.play.PlayRoutes
@@ -187,7 +188,16 @@ fun ProfileScreen() {
         AlertDialog(
             onDismissRequest = { confirmErase = false },
             containerColor = Theme.colors.surface,
-            text = { Text(stringResource(R.string.app_profile_erase_confirm), color = Theme.colors.textPrimary) },
+            text = {
+                val linked = OnlineServices.get(context).progress?.isLinked == true
+                Text(
+                    listOfNotNull(
+                        stringResource(R.string.app_profile_erase_confirm),
+                        if (linked) stringResource(R.string.app_profile_erase_account) else null,
+                    ).joinToString("\n\n"),
+                    color = Theme.colors.textPrimary,
+                )
+            },
             confirmButton = {
                 TextButton(
                     onClick = {

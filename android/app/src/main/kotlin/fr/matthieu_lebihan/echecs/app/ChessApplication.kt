@@ -18,9 +18,10 @@ class ChessApplication : Application() {
                 userAgent = "CavalierEmeraude/${BuildConfig.VERSION_NAME} (Android ${Build.VERSION.RELEASE})",
                 googleClientId = BuildConfig.GOOGLE_CLIENT_ID,
             ),
+            progress = { LearnServices.get(this).progress },
         )
         // Crée les magasins d'apprentissage dès le lancement : ils s'abonnent à l'historique des parties.
         val learn = LearnServices.get(this)
-        AppEvents.onTournamentFinished.add { id -> learn.engagement.noteTournament(id) }
+        AppEvents.onTournamentFinished.add { id -> learn.noteTournament(id) }
     }
 }

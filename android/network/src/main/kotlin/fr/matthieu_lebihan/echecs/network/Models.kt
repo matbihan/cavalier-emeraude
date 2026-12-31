@@ -41,6 +41,8 @@ data class HealthResponse(
     val apple: Boolean? = null,
     /** Le serveur sait-il envoyer des notifications distantes, par plate-forme ? Absent sur un serveur plus ancien. */
     val push: PushSupport? = null,
+    /** Le serveur sait-il garder la progression du joueur ? Absent sur un serveur plus ancien. */
+    val progress: Boolean? = null,
 )
 
 @Serializable

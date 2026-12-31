@@ -425,7 +425,10 @@ struct TournamentView: View {
 
     private func apply(_ new: RemoteTournament) {
         tournament = new
-        if new.status == "finished", new.joined { model.engagement.noteTournament(new.id) }
+        if new.status == "finished", new.joined {
+            model.engagement.noteTournament(new.id)
+            model.sync.schedule()
+        }
         // Nouvelle ronde : ma partie s'ouvre d'elle-même, une seule fois.
         // Tant qu'une autre partie est à l'écran, on attend : la suivante s'ouvrira à sa fermeture.
         if let gameID = new.myGameId, model.onlineSession == nil, model.activeSession == nil,

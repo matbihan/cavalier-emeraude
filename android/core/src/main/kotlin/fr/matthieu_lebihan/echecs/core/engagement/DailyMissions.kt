@@ -86,12 +86,19 @@ data class EngagementState(
     @EncodeDefault val tournaments: Set<String> = emptySet(),
     /** Succès déjà annoncés au joueur, avec le jour de leur obtention. */
     @EncodeDefault val unlocked: Map<String, Int> = emptyMap(),
+    /** Compteurs du jour et analyses des autres appareils du joueur ; `null` sans synchronisation. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val otherCounters: Map<String, Int>? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val otherAnalyses: Int? = null,
 ) {
     val missions: List<Mission> get() = DailyMissions.missions(forDay = day)
 
-    fun progress(of: Mission): Int = minOf(of.target, counters[of.kind.rawValue] ?: 0)
+    fun progress(of: Mission): Int =
+        minOf(of.target, (counters[of.kind.rawValue] ?: 0) + (otherCounters?.get(of.kind.rawValue) ?: 0))
 
     fun isDone(mission: Mission): Boolean = progress(of = mission) >= mission.target
+
+    /** Analyses menées sur tous les appareils du joueur. */
+    val totalAnalyses: Int get() = analyses + (otherAnalyses ?: 0)
 
     val allDone: Boolean get() = missions.all { isDone(it) }
 
@@ -108,7 +115,7 @@ data class EngagementState(
         }
 
     /** Passe au jour indiqué : les compteurs du jour repartent de zéro. */
-    fun roll(to: Int): EngagementState = if (to == day) this else copy(day = to, counters = emptyMap())
+    fun roll(to: Int): EngagementState = if (to == day) this else copy(day = to, counters = emptyMap(), otherCounters = null)
 
     fun record(event: EngagementEvent, day: Int): EngagementState {
         val rolled = roll(to = day)

@@ -47,8 +47,19 @@
     <string name="online_verify_resent">Nouveau code envoyé.</string>
     <string name="online_action_verify">Vérifier</string>
     <string name="online_action_resend_code">Envoyer un nouveau code</string>
+    <string name="online_sync_running">Synchronisation de ta progression…</string>
+    <string name="online_sync_done">Progression synchronisée</string>
+    <string name="online_sync_failed">Progression en attente de synchronisation</string>
+    <string name="online_sync_footer">Tes problèmes, leçons, missions, succès et parties terminées suivent ton compte sur tous tes appareils. La partie en cours et les analyses restent sur celui-ci.</string>
+    <string name="online_sync_other_title">La progression de cet appareil vient d\'un autre compte</string>
+    <string name="online_sync_other_text">Elle n\'est pas synchronisée avec le compte ouvert. Choisis ce qu\'elle doit devenir.</string>
+    <string name="online_sync_add">L\'ajouter à ce compte</string>
+    <string name="online_sync_replace">La remplacer par celle de ce compte…</string>
+    <string name="online_sync_replace_title">Remplacer la progression de cet appareil ?</string>
+    <string name="online_sync_replace_text">L\'historique, les problèmes, les leçons, les missions et les succès de cet appareil seront effacés. Ce qui a déjà été synchronisé avec l\'autre compte y reste.</string>
+    <string name="online_sync_replace_action">Remplacer</string>
     <string name="online_delete_title">Supprimer le compte</string>
-    <string name="online_delete_warning">Ton compte, ton adresse e-mail et tes classements seront supprimés définitivement. Tes parties resteront visibles de tes adversaires sous le nom « Compte supprimé ». Cette action est irréversible.</string>
+    <string name="online_delete_warning">Ton compte, ton adresse e-mail et tes classements seront supprimés définitivement. Tes parties en ligne resteront visibles de tes adversaires sous le nom « Compte supprimé ». La progression enregistrée sur cet appareil y reste. Cette action est irréversible.</string>
     <string name="online_action_delete_forever">Supprimer définitivement mon compte</string>
     <string name="online_signed_out_notice">Connecte-toi à ton compte en ligne pour accéder à cette page.</string>
 

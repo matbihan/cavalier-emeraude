@@ -17,6 +17,7 @@ use ChessArena\Service\GameService;
 use ChessArena\Service\InvitationService;
 use ChessArena\Service\MatchmakingService;
 use ChessArena\Service\ModerationService;
+use ChessArena\Service\ProgressService;
 use ChessArena\Service\RateLimiter;
 use ChessArena\Service\RatingService;
 use ChessArena\Service\SocialService;
@@ -44,12 +45,15 @@ final class Kernel
     private ModerationService $moderation;
     private TournamentService $tournaments;
     private PushService $push;
+    private ProgressService $progress;
+    private RateLimiter $limiter;
 
     /** @param array<string, PushSender> $pushSenders services de notification par plate-forme ; vide : aucune notification distante */
     public function __construct(Database $db, Clock $clock, private int $longPollSeconds = 20, private bool $debug = false, ?Mailer $mailer = null, ?IdTokenVerifier $google = null, ?IdTokenVerifier $apple = null, ?AppleTokenClient $appleTokens = null, array $pushSenders = [])
     {
         $this->ratings = new RatingService($db, $clock);
-        $limiter = new RateLimiter($db, $clock);
+        $this->limiter = $limiter = new RateLimiter($db, $clock);
+        $this->progress = new ProgressService($db, $clock);
         // Sans transport fourni (tests), les messages restent en mémoire.
         $this->emailCodes = new EmailCodeService($db, $clock, $mailer ?? new ArrayMailer(), $limiter);
         $this->auth = new AuthService($db, $clock, $this->ratings, $limiter, $this->emailCodes,
@@ -118,7 +122,7 @@ final class Kernel
         // Routes publiques.
         switch (true) {
             case $route === 'GET /health':
-                return ['status' => 'ok', 'apiVersion' => self::API_VERSION, 'longPollSeconds' => $this->longPollSeconds, 'email' => $this->emailCodes->isAvailable(), 'google' => $this->auth->googleAvailable(), 'apple' => $this->auth->appleAvailable(), 'push' => $this->push->availability()];
+                return ['status' => 'ok', 'apiVersion' => self::API_VERSION, 'longPollSeconds' => $this->longPollSeconds, 'email' => $this->emailCodes->isAvailable(), 'google' => $this->auth->googleAvailable(), 'apple' => $this->auth->appleAvailable(), 'push' => $this->push->availability(), 'progress' => true];
             case $route === 'POST /auth/register':
                 return $this->auth->register(self::str($body, 'email'), self::str($body, 'username'), self::str($body, 'password'), $ip);
             case $route === 'POST /auth/login':
@@ -178,8 +182,13 @@ final class Kernel
                 $this->moderation->purgeUser($userId);
                 $this->tournaments->purgeUser($userId);
                 $this->push->purgeUser($userId);
+                $this->progress->purgeUser($userId);
 
                 return ['ok' => true];
+            case $route === 'POST /me/progress':
+                $this->limiter->hit('progress:' . $userId, 600, 3_600_000);
+
+                return $this->progress->sync($userId, $body);
             case $route === 'PUT /me/devices':
                 $this->push->register(
                     $userId, is_string($body['token'] ?? null) ? $body['token'] : '', is_string($body['platform'] ?? null) ? $body['platform'] : '',

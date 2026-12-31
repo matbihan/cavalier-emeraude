@@ -148,7 +148,7 @@ struct ProfileView: View {
             }
 
             Section("Données") {
-                Button("Effacer l'historique local", role: .destructive) { confirmErase = true }
+                Button("Effacer l'historique", role: .destructive) { confirmErase = true }
                     .disabled(store.games.isEmpty)
             }
 
@@ -186,6 +186,10 @@ struct ProfileView: View {
         .confirmationDialog("Effacer définitivement toutes les parties enregistrées ?", isPresented: $confirmErase, titleVisibility: .visible) {
             Button("Effacer l'historique", role: .destructive) { store.deleteAll() }
             Button("Annuler", role: .cancel) {}
+        } message: {
+            if model.sync.isLinked {
+                Text("Elles seront aussi effacées de ton compte et de tes autres appareils.")
+            }
         }
     }
 

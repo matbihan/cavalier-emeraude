@@ -38,7 +38,7 @@ struct StatsView: View {
                         groupCard("Par cadence", stats.byCadence)
                         groupCard("Par ouverture", stats.byOpening)
                         groupCard("Par adversaire", stats.byOpponent)
-                        Text("Statistiques calculées sur cet appareil à partir de l'historique local ; seule la courbe du classement en ligne vient du serveur. Les parties à deux sur le même appareil ne sont pas comptées.")
+                        Text("Statistiques calculées sur cet appareil à partir de l'historique ; seule la courbe du classement en ligne vient du serveur. Les parties à deux sur le même appareil ne sont pas comptées.")
                             .font(.caption)
                             .foregroundStyle(Theme.textSecondary)
                     }

@@ -46,6 +46,9 @@ public struct EngagementState: Codable, Sendable, Equatable {
     public private(set) var tournaments: Set<String> = []
     /// Succès déjà annoncés au joueur, avec le jour de leur obtention.
     public private(set) var unlocked: [String: Int] = [:]
+    /// Compteurs du jour et analyses des autres appareils du joueur ; `nil` sans synchronisation.
+    public private(set) var otherCounters: [String: Int]?
+    public private(set) var otherAnalyses: Int?
 
     public init(day: Int) {
         self.day = day
@@ -54,12 +57,15 @@ public struct EngagementState: Codable, Sendable, Equatable {
     public var missions: [Mission] { DailyMissions.missions(forDay: day) }
 
     public func progress(of mission: Mission) -> Int {
-        min(mission.target, counters[mission.kind.rawValue] ?? 0)
+        min(mission.target, (counters[mission.kind.rawValue] ?? 0) + (otherCounters?[mission.kind.rawValue] ?? 0))
     }
 
     public func isDone(_ mission: Mission) -> Bool {
         progress(of: mission) >= mission.target
     }
+
+    /// Analyses menées sur tous les appareils du joueur.
+    public var totalAnalyses: Int { analyses + (otherAnalyses ?? 0) }
 
     public var allDone: Bool { missions.allSatisfy(isDone) }
 
@@ -79,6 +85,7 @@ public struct EngagementState: Codable, Sendable, Equatable {
         guard newDay != day else { return }
         day = newDay
         counters = [:]
+        otherCounters = nil
     }
 
     public mutating func record(_ event: EngagementEvent, day today: Int) {
@@ -109,5 +116,32 @@ public struct EngagementState: Codable, Sendable, Equatable {
         let fresh = Achievement.all.filter { unlocked[$0.id] == nil && $0.isUnlocked(record) }
         for achievement in fresh { unlocked[achievement.id] = day }
         return fresh
+    }
+
+    // MARK: - Synchronisation (docs/SYNCHRONISATION.md)
+
+    /// Ce que cet appareil envoie : ses propres compteurs, sans ceux des autres.
+    public var syncValue: SyncRequest.Engagement {
+        SyncRequest.Engagement(perfectDays: perfectDays.sorted(), tournaments: tournaments.sorted(), unlocked: unlocked, analyses: analyses, counters: counters)
+    }
+
+    /// Ajoute la progression du compte. Un succès garde la date la plus ancienne ; ceux venus d'un autre appareil
+    /// ne seront pas annoncés une seconde fois.
+    /// - Parameter requestDay: jour de la question posée au serveur, auquel se rapportent les compteurs rendus.
+    public mutating func merge(_ remote: SyncResponse.Engagement, requestDay: Int) {
+        perfectDays.formUnion(remote.perfectDays)
+        tournaments.formUnion(remote.tournaments)
+        unlocked.merge(remote.unlocked) { min($0, $1) }
+        otherAnalyses = remote.otherAnalyses
+        if requestDay == day { otherCounters = remote.otherCounters }
+        if allDone { perfectDays.insert(day) }
+    }
+
+    /// Fait siens les compteurs des autres appareils, quand la progression quitte son compte.
+    public mutating func absorbOthers() {
+        analyses = totalAnalyses
+        counters.merge(otherCounters ?? [:]) { $0 + $1 }
+        otherAnalyses = nil
+        otherCounters = nil
     }
 }

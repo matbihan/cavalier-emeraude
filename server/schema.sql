@@ -245,3 +245,24 @@ CREATE TABLE IF NOT EXISTS push_devices (
 );
 
 CREATE INDEX IF NOT EXISTS push_devices_user ON push_devices (user_id);
+
+-- Progression commune aux appareils d'un joueur (docs/SYNCHRONISATION.md). « revision » croît à chaque changement
+-- de l'historique : chaque appareil retient la dernière qu'il a reçue.
+CREATE TABLE IF NOT EXISTS progress (
+    user_id VARCHAR(16) NOT NULL PRIMARY KEY,
+    revision BIGINT NOT NULL,
+    data MEDIUMTEXT NOT NULL,
+    updated_at BIGINT NOT NULL
+);
+
+-- Parties de l'historique. Une partie supprimée garde sa ligne, vidée, pour l'être aussi sur les autres appareils.
+CREATE TABLE IF NOT EXISTS progress_games (
+    user_id VARCHAR(16) NOT NULL,
+    game_key VARCHAR(48) NOT NULL,
+    revision BIGINT NOT NULL,
+    deleted INTEGER NOT NULL,
+    data MEDIUMTEXT NULL,
+    PRIMARY KEY (user_id, game_key)
+);
+
+CREATE INDEX IF NOT EXISTS progress_games_revision ON progress_games (user_id, revision);

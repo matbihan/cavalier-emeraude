@@ -1,6 +1,6 @@
 # Tâches ChessArena
 
-Mis à jour le 28/12/2026. Légende : ✅ fait et vérifié · 🟡 fait, vérification partielle · ⬜ à faire.
+Mis à jour le 31/12/2026. Légende : ✅ fait et vérifié · 🟡 fait, vérification partielle · ⬜ à faire.
 
 ## Phase 1 — MVP jouable
 
@@ -333,7 +333,7 @@ Publication
 
 ### Notifications distantes (31/12/2026)
 
-Contrat : `docs/NOTIFICATIONS.md`. Rien n'est commité, rien n'est installé sur o2switch, rien n'est envoyé aux boutiques.
+Contrat : `docs/NOTIFICATIONS.md`. Rien n'est installé sur o2switch, rien n'est envoyé aux boutiques.
 
 - ✅ Serveur : table `push_devices`, `PUT` et `DELETE /me/devices`, `push` dans `/health`, envoi après la réponse, déclencheurs (message, demande d'ami et acceptation, défi et acceptation, « à toi de jouer » si l'adversaire est absent depuis 60 s), familles coupées par appareil, jeton périmé oublié, appareils effacés avec le compte, `bin/check.php` et `.env.example` complétés
 - ✅ Serveur vérifié : 100 tests PHPUnit (19 nouveaux dans `PushTest.php`, dont les formats APNs et FCM et les signatures ES256/RS256 contrôlées avec la clé publique) ; essai HTTP réel sur base jetable (enregistrement, refus, retrait) ; le transport réel joint Apple en HTTP/2 et Google, qui refusent une fausse clé (403 `InvalidProviderToken`, 401)
@@ -348,3 +348,16 @@ Contrat : `docs/NOTIFICATIONS.md`. Rien n'est commité, rien n'est installé sur
 - ⬜ Avec l'éditeur : capacité Push et clé APNs (.p8) ; clé Web Push à créer sur o2switch ; réglages sur o2switch puis `migrate` et `check` ; `aps-environment` de l'archive à contrôler ; déclarations de confidentialité des deux boutiques (identifiant de l'appareil) ; iOS 1.0.1 et Android version 3
 - 🟡 Limite connue : après une session expirée (401), l'appareil reste enregistré côté serveur jusqu'à la prochaine connexion ou jusqu'à ce que son jeton soit périmé
 
+### Synchronisation de la progression (31/12/2026)
+
+Règles et contrat : `docs/SYNCHRONISATION.md`. Rien n'est installé sur o2switch, rien n'est envoyé aux boutiques.
+
+- ✅ Serveur : tables `progress` et `progress_games`, `POST /me/progress`, `progress` dans `/health`, effacement avec le compte ; 113 tests, 1619 assertions (11 tests nouveaux) sur SQLite puis sur MariaDB 11.4 ; archive `dist/chessarena-server.zip` reconstruite, non déployée
+- ✅ iOS : fusion et registre dans `ChessCore/Sync` (114 tests du paquet, 11 nouveaux), `ProgressSync`, état dans Profil → Compte en ligne, construction Debug pour simulateur réussie
+- ✅ Android : même logique dans `:core`, `ProgressVault`, `StoredProgress`, `ProgressSync` ; 315 tests, 0 échec (19 nouveaux)
+- ✅ Essai réel du 31/12/2026 entre un simulateur iPhone 16e (iOS 26.1) et un émulateur Pixel 6 (Android 15, variante `essai` réduite par R8), même compte, serveur local : une partie jouée sur Android arrive sur l'iPhone ; problèmes, leçon et niveau de l'iPhone arrivent sur Android ; missions additionnées ; partie supprimée sur l'iPhone retirée d'Android ; partie jouée réseau coupé, « en attente », puis envoyée au retour du réseau
+- ✅ Changement de compte : rien n'est envoyé au second compte sans choix (iPhone et Android) ; ajout essayé sur les deux, remplacement et suppression du compte sur Android ; plus aucune ligne sur le serveur pour le compte supprimé
+- ✅ Défauts trouvés par les tests et corrigés avant l'essai : sur Android, la réponse du serveur ne se lisait pas et la comparaison des dates de niveau échouait
+- 🟡 Problèmes et leçon de l'iPhone placés dans son fichier de progression pour l'essai, non résolus à l'écran. Sur iOS, remplacement par la progression du compte et suppression du compte : écrits, non essayés. Vrais téléphones, partie en ligne terminée sur deux appareils et long historique : couverts par les tests du serveur ou des applications, non vus en réel
+- 🟡 Limite : un appareil ouvert ne reçoit les changements d'un autre qu'à son prochain échange (retour au premier plan ou changement local)
+- ⬜ Avec l'éditeur : mise à jour du serveur sur o2switch (`migrate` ajoute deux tables), nouvelles versions iOS et Android, déclarations des boutiques à relire (historique et progression désormais liés au compte)

@@ -15,7 +15,9 @@ import fr.matthieu_lebihan.echecs.core.PuzzleLibrary
 import fr.matthieu_lebihan.echecs.core.Square
 import fr.matthieu_lebihan.echecs.core.TrainingLine
 import fr.matthieu_lebihan.echecs.core.TrainingLineError
+import fr.matthieu_lebihan.echecs.core.SyncTraining
 import fr.matthieu_lebihan.echecs.core.TrainingProgress
+import fr.matthieu_lebihan.echecs.core.merge
 import fr.matthieu_lebihan.echecs.core.TrainingRun
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -33,7 +35,7 @@ class TrainingStore(directory: File, val puzzles: List<Puzzle> = PuzzleLibrary.b
     var onEvent: (EngagementEvent) -> Unit = {}
 
     fun record(puzzle: Puzzle, result: TrainingProgress.PuzzleResult) {
-        progress = progress.record(puzzle, result)
+        progress = progress.record(puzzle, result).copy(levelAt = System.currentTimeMillis())
         file.save(progress)
         when (result) {
             TrainingProgress.PuzzleResult.firstTry -> onEvent(EngagementEvent.PuzzleSolved(firstTry = true))
@@ -48,6 +50,20 @@ class TrainingStore(directory: File, val puzzles: List<Puzzle> = PuzzleLibrary.b
             file.save(progress)
         }
         onEvent(EngagementEvent.LessonCompleted)
+    }
+
+    /** Ajoute la progression venue du compte, sans la compter pour les missions du jour. Vrai si elle apporte quelque chose. */
+    fun merge(remote: SyncTraining): Boolean {
+        val merged = progress.merge(remote)
+        if (merged == progress) return false
+        progress = merged
+        file.save(progress)
+        return true
+    }
+
+    fun forgetLevelDate() {
+        progress = progress.copy(levelAt = null)
+        file.save(progress)
     }
 
     fun reset() {

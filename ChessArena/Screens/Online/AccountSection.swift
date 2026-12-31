@@ -5,6 +5,7 @@ import SwiftUI
 struct AccountSection: View {
     @Environment(AccountModel.self) private var account
     @Environment(AppSettings.self) private var settings
+    @Environment(AppModel.self) private var model
 
     @State private var showAccount = false
     @State private var showDelete = false
@@ -51,6 +52,7 @@ struct AccountSection: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
+                if model.sync.isAvailable { SyncStatusRow(sync: model.sync) }
                 Button("Se déconnecter") {
                     Task { await account.signOut() }
                 }
@@ -81,7 +83,12 @@ struct AccountSection: View {
             Text("Compte en ligne")
         } footer: {
             if account.user != nil {
-                Text("Classements Glicko-2 des parties classées. Le « ? » indique un classement provisoire. L'avatar choisi ci-dessus est aussi celui que voient tes adversaires.")
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Classements Glicko-2 des parties classées. Le « ? » indique un classement provisoire. L'avatar choisi ci-dessus est aussi celui que voient tes adversaires.")
+                    if model.sync.isAvailable, model.sync.status != .otherAccount {
+                        Text("Tes problèmes, leçons, missions, succès et parties terminées suivent ton compte sur tous tes appareils. La partie en cours et les analyses restent sur celui-ci.")
+                    }
+                }
             }
         }
         .task { await account.refreshCapabilities() }
@@ -106,7 +113,7 @@ private struct DeleteAccountSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: Theme.spacing) {
-                Text("Ton compte, ton adresse e-mail et tes classements seront supprimés définitivement. Tes parties resteront visibles de tes adversaires sous le nom « Compte supprimé ». Cette action est irréversible.")
+                Text("Ton compte, ton adresse e-mail et tes classements seront supprimés définitivement. Tes parties en ligne resteront visibles de tes adversaires sous le nom « Compte supprimé ». La progression enregistrée sur cet appareil y reste. Cette action est irréversible.")
                     .font(.subheadline)
                     .foregroundStyle(Theme.textPrimary)
                 if needsPassword {

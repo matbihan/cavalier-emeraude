@@ -52,6 +52,7 @@ import fr.matthieu_lebihan.echecs.common.model.nameRes
 import fr.matthieu_lebihan.echecs.common.model.symbol
 import fr.matthieu_lebihan.echecs.core.TimeControl
 import fr.matthieu_lebihan.echecs.network.RemoteUser
+import fr.matthieu_lebihan.echecs.online.ProgressSync
 import fr.matthieu_lebihan.echecs.online.R
 import fr.matthieu_lebihan.echecs.online.attempt
 import fr.matthieu_lebihan.echecs.online.describe
@@ -90,6 +91,7 @@ fun AccountSection() {
                 user != null -> SignedIn(
                     user = user,
                     emailAvailable = account.emailAvailable,
+                    sync = services.progress?.takeIf { it.isAvailable },
                     onRename = { showRename = true },
                     onVerify = { showVerify = true },
                     onSignOut = { services.scope.launch { account.signOut() } },
@@ -129,6 +131,7 @@ fun AccountSection() {
 private fun SignedIn(
     user: RemoteUser,
     emailAvailable: Boolean,
+    sync: ProgressSync?,
     onRename: () -> Unit,
     onVerify: () -> Unit,
     onSignOut: () -> Unit,
@@ -183,12 +186,14 @@ private fun SignedIn(
             )
         }
     }
+    sync?.let { SyncStatusRow(it) }
     SecondaryButton(stringResource(R.string.online_action_sign_out), onSignOut, Modifier.testTag("online_logout"))
     SecondaryButton(
         stringResource(R.string.online_action_delete_account), onDelete,
         Modifier.testTag("online_delete_account"), contentColor = Theme.colors.danger,
     )
     Footnote(stringResource(R.string.online_account_footer))
+    if (sync != null && sync.status != ProgressSync.Status.otherAccount) Footnote(stringResource(R.string.online_sync_footer))
 }
 
 /** Vérification de l'adresse du compte par un code reçu par e-mail. */

@@ -33,7 +33,7 @@ struct HomeView: View {
             AvatarView(symbol: settings.avatarSymbol, color: Color(hex: settings.avatarColorHex), size: 60)
             VStack(alignment: .leading, spacing: 4) {
                 Text(settings.displayName).font(.arenaTitle).foregroundStyle(Theme.textPrimary)
-                Text("\(stats.total) partie(s) jouée(s) sur cet appareil")
+                Text("\(stats.total) partie(s) jouée(s)")
                     .font(.footnote)
                     .foregroundStyle(Theme.textSecondary)
             }

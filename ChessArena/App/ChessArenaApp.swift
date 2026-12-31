@@ -14,6 +14,7 @@ final class AppModel {
     let social: SocialModel
     let coach: CoachStore
     let push: PushModel
+    let sync: ProgressSync
 
     /// Partie affichée en plein écran, le cas échéant.
     var activeSession: GameSession?
@@ -38,7 +39,14 @@ final class AppModel {
         social = SocialModel(account: account)
         let push = PushModel(account: account)
         self.push = push
-        account.beforeSignOut = { await push.removeDevice() }
+        let sync = ProgressSync(account: account, store: store, training: training, engagement: engagement)
+        self.sync = sync
+        account.beforeSignOut = {
+            // Dernier envoi tant que la session est ouverte, pour que rien ne manque au compte.
+            await sync.synchronize()
+            await push.removeDevice()
+        }
+        account.afterDeletion = { sync.detach() }
         let coach = CoachStore(store: store, training: training)
         self.coach = coach
 
@@ -46,10 +54,19 @@ final class AppModel {
             if let result = record.humanResult { engagement.handle(.gameFinished(won: result == .win)) }
             coach.refresh()
             self?.announceUnlocks()
+            sync.schedule()
         }
-        store.onDelete = { coach.refresh() }
+        store.onDelete = { removed in
+            coach.refresh()
+            sync.noteDeleted(removed)
+        }
         training.onEvent = { [weak self] event in
             engagement.handle(event)
+            self?.announceUnlocks()
+            sync.schedule()
+        }
+        sync.onChange = { [weak self] in
+            coach.refresh()
             self?.announceUnlocks()
         }
         coach.onAnalysis = { [weak self] in self?.noteAnalysisCompleted() }
@@ -62,6 +79,7 @@ final class AppModel {
         engagement.handle(.analysisCompleted)
         coach.refresh()
         announceUnlocks()
+        sync.schedule()
     }
 
     /// Annonce les succès nouvellement obtenus (regroupés s'il y en a plusieurs).
@@ -289,6 +307,10 @@ struct RootView: View {
             // Appareil réenregistré à chaque lancement connecté ; sans effet si le joueur n'a rien activé.
             guard scenePhase == .active else { return }
             await model.push.synchronize()
+        }
+        .task(id: "\(model.account.isSignedIn)-\(scenePhase == .active)") {
+            guard scenePhase == .active else { return }
+            await model.sync.synchronize()
         }
         .onChange(of: scenePhase) {
             model.activeSession?.setActive(scenePhase == .active)

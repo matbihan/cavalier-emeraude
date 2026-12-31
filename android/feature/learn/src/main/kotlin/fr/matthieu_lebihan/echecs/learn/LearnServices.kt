@@ -45,6 +45,9 @@ class LearnServices private constructor(context: Context) {
     val engagement = EngagementStore(gameStore, training, common.dataDirectory)
     val coach = CoachStore(gameStore, training, analysisCache, common.dataDirectory, SharedEngine, scope, engineName)
 
+    /** Progression de l'appareil, pour la synchronisation avec le compte en ligne. */
+    val progress = StoredProgress(gameStore, training, engagement, analysisCache)
+
     /** Analyse de la partie affichée par la relecture. */
     val analyzer = GameAnalyzer(SharedEngine, analysisCache, scope, engineName)
 
@@ -59,6 +62,7 @@ class LearnServices private constructor(context: Context) {
             record.humanResult?.let { engagement.handle(EngagementEvent.GameFinished(won = it == HumanResult.win)) }
             coach.refresh()
             announceUnlocks()
+            progress.onLocalChange()
         }
         gameStore.onDelete.add { id ->
             if (id == null) analysisCache.removeAll() else analysisCache.remove(id)
@@ -67,6 +71,13 @@ class LearnServices private constructor(context: Context) {
         }
         training.onEvent = { event ->
             engagement.handle(event)
+            announceUnlocks()
+            progress.onLocalChange()
+        }
+        progress.onMerged = {
+            // Partie retirée depuis un autre appareil : son analyse n'a plus d'objet.
+            if (analyzer.gameId?.let(gameStore::game) == null) analyzer.cancel()
+            coach.refresh()
             announceUnlocks()
         }
         coach.onAnalysis = { noteAnalysisCompleted() }
@@ -79,11 +90,20 @@ class LearnServices private constructor(context: Context) {
         engagement.refresh()
     }
 
+    /** Un tournoi auquel le joueur a participé est terminé. */
+    fun noteTournament(id: String) {
+        if (id in engagement.state.tournaments) return
+        engagement.noteTournament(id)
+        announceUnlocks()
+        progress.onLocalChange()
+    }
+
     /** Une analyse de partie vient d'aboutir. */
     private fun noteAnalysisCompleted() {
         engagement.handle(EngagementEvent.AnalysisCompleted)
         coach.refresh()
         announceUnlocks()
+        progress.onLocalChange()
     }
 
     /** Annonce les succès nouvellement obtenus (regroupés s'il y en a plusieurs). */

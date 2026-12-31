@@ -15,7 +15,10 @@ import fr.matthieu_lebihan.echecs.core.GameOutcome
 import fr.matthieu_lebihan.echecs.core.LessonCatalog
 import fr.matthieu_lebihan.echecs.core.PieceColor
 import fr.matthieu_lebihan.echecs.core.PlayerRecord
+import fr.matthieu_lebihan.echecs.core.SyncResponse
 import fr.matthieu_lebihan.echecs.core.WinReason
+import fr.matthieu_lebihan.echecs.core.absorbOthers
+import fr.matthieu_lebihan.echecs.core.merge
 import java.io.File
 
 /**
@@ -57,6 +60,23 @@ class EngagementStore(
     fun noteTournament(id: String) {
         if (state.tournaments.contains(id)) return
         state = state.noteTournament(id)
+        refresh()
+    }
+
+    // Synchronisation
+
+    fun merge(remote: SyncResponse.Engagement, requestDay: Int) {
+        state = state.merge(remote, requestDay)
+        refresh()
+    }
+
+    fun absorbOthers() {
+        state = state.absorbOthers()
+        refresh()
+    }
+
+    fun reset() {
+        state = EngagementState(day = today())
         refresh()
     }
 
@@ -113,7 +133,7 @@ class EngagementStore(
             strongestOpponentBeaten = strongest, fastestMate = fastestMate, onlineGames = onlineGames,
             onlineWins = onlineWins, puzzlesSolved = progress.solved.size, puzzlesFirstTry = progress.solvedFirstTry.size,
             lessonsCompleted = LessonCatalog.all.count { progress.completedLessons.contains(it.id) },
-            lessonCount = LessonCatalog.all.size, analyses = state.analyses, perfectDays = state.perfectDays.size,
+            lessonCount = LessonCatalog.all.size, analyses = state.totalAnalyses, perfectDays = state.perfectDays.size,
             tournaments = state.tournaments.size,
         )
     }

@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import fr.matthieu_lebihan.echecs.common.BannerCenter
 import fr.matthieu_lebihan.echecs.common.data.CommonServices
 import fr.matthieu_lebihan.echecs.common.data.PreferencesKeyValueStore
+import fr.matthieu_lebihan.echecs.common.data.ProgressVault
 import fr.matthieu_lebihan.echecs.common.data.SoundEffect
 import fr.matthieu_lebihan.echecs.core.TimeControl
 import fr.matthieu_lebihan.echecs.network.ApiClient
@@ -43,7 +44,7 @@ object OnlineRoutes {
  * processus. L'application appelle [configure] au démarrage, avant le premier [get] ; sans configuration,
  * le jeu en ligne s'annonce « non configuré » au lieu d'échouer.
  */
-class OnlineServices private constructor(context: Context, val config: OnlineConfig) {
+class OnlineServices private constructor(context: Context, val config: OnlineConfig, vault: ProgressVault?) {
     private val common = CommonServices.get(context)
     internal val texts: Texts = ResourceTexts(context)
     internal val scope: CoroutineScope = MainScope()
@@ -73,6 +74,9 @@ class OnlineServices private constructor(context: Context, val config: OnlineCon
     val push = PushModel(account, preferences, pushPlatform, scope)
     private val notifier = PushNotifier(context)
 
+    /** Progression commune aux appareils du compte ; `null` si l'application n'en fournit pas. */
+    val progress: ProgressSync? = vault?.let { ProgressSync(account, it, common.dataDirectory, scope) }
+
     /** Partie en ligne à l'écran, application au premier plan : ses « à toi de jouer » ne font pas de notification. */
     @Volatile internal var visibleGameId: String? = null
 
@@ -84,7 +88,12 @@ class OnlineServices private constructor(context: Context, val config: OnlineCon
         internal set
 
     init {
-        account.beforeSignOut = { push.unregisterBeforeSignOut() }
+        account.beforeSignOut = {
+            // Dernier envoi tant que la session est ouverte, pour que rien ne manque au compte.
+            progress?.synchronize()
+            push.unregisterBeforeSignOut()
+        }
+        account.afterDeletion = { progress?.detach() }
     }
 
     /** Dernière cadence cherchée en partie classée (3+2 par défaut). */
@@ -191,17 +200,20 @@ class OnlineServices private constructor(context: Context, val config: OnlineCon
         private const val KEY_SEEK_INCREMENT = "online.seek.increment"
 
         @Volatile private var configuration: OnlineConfig? = null
+        @Volatile private var progressSource: () -> ProgressVault? = { null }
         @Volatile private var instance: OnlineServices? = null
 
         /** Fixe la configuration. Sans effet une fois les services créés par [get]. */
-        fun configure(context: Context, config: OnlineConfig) {
+        fun configure(context: Context, config: OnlineConfig, progress: () -> ProgressVault? = { null }) {
             configuration = config
+            progressSource = progress
         }
 
         fun get(context: Context): OnlineServices = instance ?: synchronized(this) {
             instance ?: OnlineServices(
                 context.applicationContext,
                 configuration ?: OnlineConfig(apiBaseUrl = "", userAgent = "CavalierEmeraude-Android"),
+                progressSource(),
             ).also { instance = it }
         }
     }

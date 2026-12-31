@@ -96,6 +96,14 @@ class OnlineApi(
     suspend fun acceptChallenge(id: String): ChallengeEnvelope = request("POST", "/challenges/$id/accept")
     suspend fun declineChallenge(id: String): OkResponse = request("DELETE", "/challenges/$id")
 
+    // Parties par correspondance
+    suspend fun correspondence(): CorrespondenceList = request("GET", "/correspondence")
+    suspend fun proposeCorrespondence(friendId: String, daysPerMove: Int): CorrespondenceProposalEnvelope =
+        request("POST", "/correspondence/proposals", body = JsonBody.of(CorrespondenceProposalBody(friendId, daysPerMove)))
+    suspend fun acceptCorrespondence(id: String): CorrespondenceAccepted = request("POST", "/correspondence/proposals/$id/accept")
+    /** Refuse une proposition reçue, ou annule une proposition envoyée. */
+    suspend fun declineCorrespondence(id: String): OkResponse = request("DELETE", "/correspondence/proposals/$id")
+
     // Blocage et signalement
     suspend fun blocked(): UserSearchResponse = request("GET", "/blocks")
     suspend fun block(userId: String): OkResponse = request("POST", "/blocks", body = JsonBody.of(UserIdBody(userId)))

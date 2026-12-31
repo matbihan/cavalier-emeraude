@@ -26,6 +26,33 @@ public struct TimeControl: Codable, Hashable, Sendable {
 
     /// Libellé usuel « minutes+incrément ».
     public var label: String { "\(initialSeconds / 60)+\(incrementSeconds)" }
+
+    private static let day = 86_400
+
+    /// Partie par correspondance : le délai, en jours, est accordé pour chaque coup.
+    public init(daysPerMove: Int) {
+        initialSeconds = daysPerMove * Self.day
+        incrementSeconds = 0
+    }
+
+    /// Délai par coup en jours d'une partie par correspondance ; `nil` pour une partie à la pendule.
+    public var daysPerMove: Int? {
+        initialSeconds >= Self.day ? initialSeconds / Self.day : nil
+    }
+
+    /// Cadence au format PGN : « 180+2 », ou « 1/259200 » pour un coup en trois jours.
+    public var pgnValue: String {
+        daysPerMove == nil ? "\(initialSeconds)+\(incrementSeconds)" : "1/\(initialSeconds)"
+    }
+
+    /// Long délai restant : « 2 j 5 h », « 5 h 12 min », « 12 min ». Jamais moins d'une minute.
+    public static func delayLabel(seconds: Double) -> String {
+        let minutes = max(1, Int(max(0, seconds) / 60))
+        let (days, hours, rest) = (minutes / 1440, (minutes / 60) % 24, minutes % 60)
+        if days > 0 { return hours > 0 ? "\(days) j \(hours) h" : "\(days) j" }
+        if hours > 0 { return rest > 0 ? "\(hours) h \(rest) min" : "\(hours) h" }
+        return "\(rest) min"
+    }
 }
 
 /// Pendule d'échecs déterministe : l'heure courante est toujours fournie par l'appelant

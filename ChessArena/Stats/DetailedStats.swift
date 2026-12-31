@@ -72,7 +72,7 @@ nonisolated struct DetailedStats: Equatable, Sendable {
             if game.setup.humanColor == .white { asWhite.add(result) } else { asBlack.add(result) }
             plies += game.plyCount
 
-            let cadence = game.setup.timeControl.map(\.category.frenchName) ?? String(localized: "Sans pendule")
+            let cadence = game.setup.timeControl.map { $0.daysPerMove == nil ? $0.category.frenchName : String(localized: "Correspondance") } ?? String(localized: "Sans pendule")
             cadences[cadence, default: ResultTally()].add(result)
             opponents[game.setup.name(of: game.setup.humanColor.opposite), default: ResultTally()].add(result)
 

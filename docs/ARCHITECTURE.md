@@ -240,6 +240,10 @@ La logique est dans `ChessCore/Engagement`, sans interface ni réseau :
 
 Avec un compte, problèmes, leçons, missions, succès et historique suivent le joueur d'un appareil à l'autre. `ProgressService` fusionne sous verrou ce qu'envoie chaque appareil (`POST /me/progress`, tables `progress` et `progress_games`) ; `SyncLedger` (`ChessCore/Sync`, `:core`) retient ce qui a déjà été échangé, et `ProgressSync` conduit l'échange dans chaque application. Toutes les fusions sont idempotentes : unions, compteurs par appareil, date la plus récente, suppression définitive. Règles, contrat et limites : `docs/SYNCHRONISATION.md`.
 
+### Parties par correspondance
+
+Une partie par correspondance est une partie ordinaire de `games` dont `initial_ms` porte le délai par coup et dont la catégorie est `correspondence` : `GameService` y applique le délai entier à chaque coup et ne la compte pas comme partie en cours, d'où plusieurs parties de front. `CorrespondenceService` gère les propositions (table `correspondence_proposals`) et la liste. Les applications l'affichent si `/inbox` contient `correspondence`. Règles, contrat et limites : `docs/CORRESPONDANCE.md`.
+
 ### Notifications
 
 `ReminderScheduler` planifie un **rappel local** quotidien (19 h par défaut, heure réglable) par sept notifications à usage unique, une par jour à venir ; celle du jour est omise si les missions sont déjà faites. La planification est refaite à chaque ouverture de l'application : sans ouverture pendant sept jours, les rappels s'arrêtent. L'autorisation d'iOS n'est demandée que lorsque l'utilisateur active le rappel.

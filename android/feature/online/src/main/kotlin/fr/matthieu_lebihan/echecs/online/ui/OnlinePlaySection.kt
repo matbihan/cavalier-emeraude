@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Public
@@ -148,27 +149,21 @@ fun OnlinePlaySection() {
                             stringResource(R.string.online_friends_title), { navigator.navigate(OnlineRoutes.friends) },
                             Modifier.testTag("online_friends"), icon = Icons.Filled.Group,
                         )
-                        val badge = services.social.badgeCount
-                        if (badge > 0) {
-                            val label = pluralStringResource(R.plurals.online_badge_news, badge, badge)
-                            Text(
-                                "$badge",
-                                style = Theme.caption2.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
-                                color = Theme.colors.onAccent,
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .offset(x = (-6).dp, y = (-6).dp)
-                                    .clip(CircleShape)
-                                    .background(Theme.colors.gold)
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                                    .semantics { contentDescription = label },
-                            )
-                        }
+                        CountBadge(services.social.badgeCount, Modifier.align(Alignment.TopEnd))
                     }
                     SecondaryButton(
                         stringResource(R.string.online_tournaments_title), { navigator.navigate(OnlineRoutes.tournaments) },
                         Modifier.weight(1f).testTag("online_tournaments"), icon = Icons.Filled.EmojiEvents,
                     )
+                }
+                if (services.social.correspondenceAvailable) {
+                    Box {
+                        SecondaryButton(
+                            stringResource(R.string.online_correspondence_open), { navigator.navigate(OnlineRoutes.correspondence) },
+                            Modifier.testTag("online_correspondence"), icon = Icons.Filled.Mail,
+                        )
+                        CountBadge(services.social.correspondenceBadge, Modifier.align(Alignment.TopEnd))
+                    }
                 }
             }
         }
@@ -180,6 +175,24 @@ fun OnlinePlaySection() {
         PlaySheet.join -> JoinSheet { sheet = null }
         null -> Unit
     }
+}
+
+/** Pastille : nombre de nouveautés, rien s'il n'y en a pas. */
+@Composable
+private fun CountBadge(count: Int, modifier: Modifier = Modifier) {
+    if (count <= 0) return
+    val label = pluralStringResource(R.plurals.online_badge_news, count, count)
+    Text(
+        "$count",
+        style = Theme.caption2.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
+        color = Theme.colors.onAccent,
+        modifier = modifier
+            .offset(x = (-6).dp, y = (-6).dp)
+            .clip(CircleShape)
+            .background(Theme.colors.gold)
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+            .semantics { contentDescription = label },
+    )
 }
 
 // Recherche d'un adversaire

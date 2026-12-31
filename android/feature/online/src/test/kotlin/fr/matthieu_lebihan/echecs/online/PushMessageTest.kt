@@ -48,8 +48,8 @@ class PushMessageTest {
     }
 
     @Test
-    fun `les dix cles du contrat sont des ressources du meme nom`() {
-        val contract = listOf("friend_request", "friend_accept", "challenge", "challenge_accept", "your_turn")
+    fun `les quatorze cles du contrat sont des ressources du meme nom`() {
+        val contract = listOf("friend_request", "friend_accept", "challenge", "challenge_accept", "correspondence", "correspondence_accept", "your_turn")
             .flatMap { listOf("push_${it}_title", "push_${it}_body") }
         assertEquals(contract.toSet(), PushTexts.ids.keys)
         val names = R.string::class.java.fields.associate { it.getInt(null) to it.name }
@@ -64,6 +64,8 @@ class PushMessageTest {
         assertEquals(PushDestination.Friends, destination("kind" to "challenge", "userId" to "u2", "challengeId" to "c1"))
         assertEquals(PushDestination.Game("g1"), destination("kind" to "challenge_accept", "userId" to "u2", "gameId" to "g1"))
         assertEquals(PushDestination.Game("g1"), destination("kind" to "your_turn", "userId" to "u2", "gameId" to "g1"))
+        assertEquals(PushDestination.Correspondence, destination("kind" to "correspondence", "userId" to "u2"))
+        assertEquals(PushDestination.Game("g1"), destination("kind" to "correspondence_accept", "userId" to "u2", "gameId" to "g1"))
         // Identifiant manquant : la liste d'amis plutôt qu'un écran vide.
         assertEquals(PushDestination.Friends, destination("kind" to "your_turn", "userId" to "u2"))
         assertEquals(PushDestination.Friends, destination("kind" to "message", "title" to "bruno", "body" to "…"))
@@ -71,7 +73,7 @@ class PushMessageTest {
 
     @Test
     fun `la destination survit au passage par l'intention de la notification`() {
-        for (destination in listOf(PushDestination.Conversation("u2"), PushDestination.Friends, PushDestination.Game("g:1"))) {
+        for (destination in listOf(PushDestination.Conversation("u2"), PushDestination.Friends, PushDestination.Correspondence, PushDestination.Game("g:1"))) {
             assertEquals(destination, PushDestination.decode(destination.encoded))
         }
         assertNull(PushDestination.decode(null))

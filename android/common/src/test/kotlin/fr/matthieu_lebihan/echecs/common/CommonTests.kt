@@ -113,6 +113,8 @@ class FormatTests {
         assertEquals("0:00.0", formatClock(-3.0))
         assertEquals("1:00:00", formatClock(3600.0))
         assertEquals("1:30:05", formatClock(5405.0))
+        assertEquals("23:59:59", formatClock(86_399.0))
+        assertEquals("2 j 5 h", formatClock(190_800.0))
     }
 
     @Test

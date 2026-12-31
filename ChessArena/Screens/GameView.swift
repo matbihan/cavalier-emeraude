@@ -290,6 +290,7 @@ struct ClockLabel: View {
             return String(format: "%d:%02d.%d", tenths / 600, (tenths / 10) % 60, tenths % 10)
         }
         let whole = Int(seconds.rounded(.up))
+        if whole >= 86_400 { return TimeControl.delayLabel(seconds: Double(whole)) }
         if whole >= 3600 { return String(format: "%d:%02d:%02d", whole / 3600, (whole / 60) % 60, whole % 60) }
         return String(format: "%d:%02d", whole / 60, whole % 60)
     }

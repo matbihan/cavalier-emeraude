@@ -77,6 +77,8 @@ nonisolated struct InboxResponse: Codable, Sendable {
     let unread: [Thread]
     let challenges: [RemoteChallenge]
     let activeGameId: String?
+    /// Ce qui attend le joueur par correspondance. Absent sur un serveur qui ne connaît pas ces parties.
+    var correspondence: CorrespondenceWaiting?
 }
 
 nonisolated struct RemoteTournament: Codable, Sendable, Hashable, Identifiable {
@@ -154,6 +156,7 @@ enum PlayRoute: Hashable {
     case conversation(SocialUser)
     case tournaments
     case tournament(String)
+    case correspondence
 }
 
 /// Message bref affiché en haut de l'écran : succès obtenu, message reçu, demande d'ami.
@@ -183,6 +186,7 @@ final class SocialModel {
     @ObservationIgnored private let account: AccountModel
     @ObservationIgnored private var knownRequests: Set<String>?
     @ObservationIgnored private var knownThreads: [String: Int] = [:]
+    @ObservationIgnored private var knownProposals: Int?
     @ObservationIgnored private var handledChallenges: Set<String> = []
     @ObservationIgnored var onBanner: (AppBanner) -> Void = { _ in }
 
@@ -190,6 +194,16 @@ final class SocialModel {
         self.account = account
     }
 
+    /// Le serveur connaît-il les parties par correspondance ? Masquées tant qu'il ne l'a pas dit.
+    var correspondenceAvailable: Bool { inbox?.correspondence != nil }
+
+    /// Parties par correspondance où c'est au joueur de jouer, et propositions reçues.
+    var correspondenceBadge: Int {
+        guard let waiting = inbox?.correspondence else { return 0 }
+        return waiting.yourTurn + waiting.received
+    }
+
+    /// Demandes d'ami, messages non lus et défis en direct.
     var badgeCount: Int {
         guard let inbox else { return 0 }
         return inbox.requests.count + inbox.unread.reduce(0) { $0 + $1.count } + inbox.challenges.count
@@ -219,6 +233,7 @@ final class SocialModel {
         incomingChallenge = nil
         knownRequests = nil
         knownThreads = [:]
+        knownProposals = nil
     }
 
     func markChallengeHandled(_ id: String) {
@@ -239,6 +254,14 @@ final class SocialModel {
                 onBanner(AppBanner(symbol: "bubble.left.fill", title: thread.from.username, text: thread.preview, route: .conversation(thread.from)))
             }
         }
+        let proposals = new.correspondence?.received ?? 0
+        if let knownProposals, proposals > knownProposals {
+            onBanner(AppBanner(
+                symbol: "envelope.fill", title: String(localized: "Partie par correspondance"),
+                text: String(localized: "Un ami te propose une partie."), route: .correspondence
+            ))
+        }
+        knownProposals = proposals
         knownRequests = Set(new.requests.map(\.id))
         knownThreads = Dictionary(uniqueKeysWithValues: new.unread.map { ($0.from.id, $0.latestAt) })
         if incomingChallenge == nil {

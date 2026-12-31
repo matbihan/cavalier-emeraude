@@ -134,7 +134,7 @@ private fun MainTabs() {
             NavigationBar(containerColor = Theme.colors.surface) {
                 for (item in AppTab.entries) {
                     val label = stringResource(item.label)
-                    val badge = if (item == AppTab.play) social.badgeCount else 0
+                    val badge = if (item == AppTab.play) social.badgeCount + social.correspondenceBadge else 0
                     val badgeLabel = stringResource(R.string.app_tab_play_badge, badge)
                     NavigationBarItem(
                         selected = tab == item,

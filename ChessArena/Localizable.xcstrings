@@ -32,6 +32,9 @@
     "%lld / %lld": {},
     "%lld / %lld résolus · niveau %lld": {},
     "%lld / %lld · %@ · niveau %lld": {},
+    "%lld j par coup": {},
+    "%lld j par coup · sans réponse": {},
+    "%lld jour(s) par coup": {},
     "%lld V · %lld N · %lld D": {},
     "%lld de tes %lld erreurs chronométrées ont été jouées en moins de 3 secondes.": {},
     "%lld erreurs en %lld coups joués dans des finales de pions.": {},
@@ -65,6 +68,7 @@
     "Action": {},
     "Adresse e-mail": {},
     "Adresse vérifiée": {},
+    "Adversaire": {},
     "Affichage des menaces": {},
     "Afficher les coordonnées": {},
     "Afficher les coups possibles": {},
@@ -103,6 +107,7 @@
     "Arrêter l'analyse": {},
     "Assidu": {},
     "Au temps": {},
+    "Au tour de l'adversaire": {},
     "Au trait": {},
     "Au-dessus de zéro : avantage aux Blancs, en pions. Touche la courbe pour aller à un coup.": {},
     "Aucun coup joué": {},
@@ -118,6 +123,7 @@
     "Aucune faiblesse ne ressort nettement de ces %lld parties. Le programme du jour reste un entraînement général.": {},
     "Aucune partie": {},
     "Aucune partie classée dans cette cadence pour l'instant.": {},
+    "Aucune partie en cours": {},
     "Autoriser les notifications dans Réglages": {},
     "Autre": {},
     "Autre ouverture": {},
@@ -153,6 +159,7 @@
     "Ce n'est pas le premier choix de Stockfish. Réessaie.": {},
     "Ce qui s'est passé": {},
     "Ce tournoi n'existe plus : son organisateur l'a annulé.": {},
+    "Ces parties se jouent entre amis : ajoute d'abord un ami depuis l'écran Amis.": {},
     "Cette invitation a déjà été acceptée.": {},
     "Cette invitation a expiré.": {},
     "Changer le mot de passe": {},
@@ -189,7 +196,11 @@
     "Contre %@, %llde coup": {},
     "Contre %@, %llde coup : %@": {},
     "Contre l'ordinateur": {},
+    "Correspondance": {},
+    "Correspondance · %lld j par coup": {},
     "Couleur d'avatar": {},
+    "Coup %lld · nulle proposée · reste %@": {},
+    "Coup %lld · reste %@": {},
     "Coup d'œil": {},
     "Coup et variante calculés par Stockfish 17.1 à profondeur %lld, tels qu'enregistrés dans l'analyse de ta partie. Seul son premier choix est accepté ici : d'autres coups peuvent être presque aussi bons.": {},
     "Coup précédent": {},
@@ -230,6 +241,7 @@
     "Défier %@": {},
     "Défis": {},
     "Déjà résolu": {},
+    "Délai par coup": {},
     "Dép.": {},
     "Dép. : départage Sonneborn-Berger. Victoire 1 point, nulle ½, exempt 1 point.": {},
     "Développe tes pièces mineures et roque avant d'ouvrir le centre.": {},
@@ -241,6 +253,7 @@
     "En attente de la réponse de %@…": {},
     "En attente de ton ami… L'invitation expire au bout d'une heure.": {},
     "En attente du premier coup de ton adversaire (%lld s).": {},
+    "En direct": {},
     "En finale, le roi est une pièce d'attaque : amène-le vers le centre et vers les pions.": {},
     "En ligne": {},
     "En moyenne %@ %% de ton temps initial part dans les dix premiers coups (%lld parties avec pendule).": {},
@@ -287,6 +300,7 @@
     "J'accepte la nulle.": {},
     "J'ai un code": {},
     "Jeu": {},
+    "Joue contre un ami à ton rythme : chacun a plusieurs jours pour chaque coup, et tu peux mener plusieurs parties à la fois.": {},
     "Joue les coups de développement naturels plus vite et garde ton temps pour le milieu de partie.": {},
     "Joue quelques parties contre l'ordinateur ou en ligne : le coach a besoin d'au moins %lld parties analysées pour se prononcer.": {},
     "Joue une partie classée dans cette cadence pour entrer au classement.": {},
@@ -314,6 +328,7 @@
     "La ronde suivante a commencé : ton adversaire t'attend.": {},
     "La réinitialisation du mot de passe par e-mail n'est pas disponible sur ce serveur.": {},
     "Lancer le tournoi": {},
+    "Le délai repart en entier à chaque coup. Celui qui le laisse passer perd la partie.": {},
     "Le PGN enregistré n'a pas pu être relu.": {},
     "Le diagnostic repose sur les %lld dernières parties d'au moins dix coups, analysées par Stockfish 17.1 à profondeur %lld. Chaque constat est un décompte fait sur tes coups ; aucune variante n'est inventée. Sur peu de parties, il reste une indication, pas une certitude.": {},
     "Le défi a expiré sans réponse.": {},
@@ -375,6 +390,7 @@
     "Nouveau mot de passe (8 caractères minimum)": {},
     "Nouveau tournoi": {},
     "Nouvelle partie": {},
+    "Nouvelle partie par correspondance": {},
     "Nuit": {},
     "Nulle": {},
     "Nulle proposée. En attente de la réponse de ton adversaire.": {},
@@ -392,6 +408,7 @@
     "Par accord mutuel": {},
     "Par adversaire": {},
     "Par cadence": {},
+    "Par correspondance": {},
     "Par couleur": {},
     "Par exemple : Blitz du vendredi": {},
     "Par forfait : le premier coup n'a pas été joué à temps": {},
@@ -417,7 +434,10 @@
     "Partie locale": {},
     "Partie locale à deux joueurs · %@": {},
     "Partie nulle": {},
+    "Partie par correspondance": {},
+    "Partie proposée à %@": {},
     "Parties": {},
+    "Parties par correspondance": {},
     "Parties prises en compte": {},
     "Parties terminées par semaine (lundi indiqué), selon le résultat.": {},
     "Pas encore de partie": {},
@@ -446,7 +466,10 @@
     "Promotion": {},
     "Propos déplacés": {},
     "Proposer la nulle": {},
+    "Proposer la partie": {},
     "Proposer une revanche": {},
+    "Propositions envoyées": {},
+    "Propositions reçues": {},
     "Précision (facultative)": {},
     "Prémouvements contre l'ordinateur": {},
     "Pseudo": {},
@@ -498,6 +521,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Défi reçu"
+          }
+        }
+      }
+    },
+    "push_correspondence_accept_body": {
+      "comment": "Notification distante : clé envoyée par le serveur (docs/NOTIFICATIONS.md).",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a accepté ta partie par correspondance."
+          }
+        }
+      }
+    },
+    "push_correspondence_accept_title": {
+      "comment": "Notification distante : clé envoyée par le serveur (docs/NOTIFICATIONS.md).",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partie acceptée"
+          }
+        }
+      }
+    },
+    "push_correspondence_body": {
+      "comment": "Notification distante : clé envoyée par le serveur (docs/NOTIFICATIONS.md).",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ te propose une partie : %2$@ j par coup."
+          }
+        }
+      }
+    },
+    "push_correspondence_title": {
+      "comment": "Notification distante : clé envoyée par le serveur (docs/NOTIFICATIONS.md).",
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partie par correspondance"
           }
         }
       }
@@ -581,6 +652,7 @@
     "Recherche d'un adversaire…": {},
     "Refuser": {},
     "Refuser la demande de %@": {},
+    "Refuser la partie de %@": {},
     "Rejoindre ma partie": {},
     "Rejoindre une partie": {},
     "Rejoins-moi pour une partie d'échecs sur Cavalier Émeraude. Code : %@": {},
@@ -679,6 +751,7 @@
     "Terminer une partie contre l'ordinateur ou en ligne": {},
     "Terminer une partie en ligne": {},
     "Terminé": {},
+    "Terminées récemment": {},
     "Tes erreurs": {},
     "Tes missions du jour t'attendent": {},
     "Tes parties terminées apparaîtront ici.": {},
@@ -689,8 +762,10 @@
     "Tombeur de capitaine": {},
     "Tombeur de maître": {},
     "Ton adresse e-mail sert à te connecter et à retrouver ton compte si tu oublies ton mot de passe. Ton pseudo et ton classement sont visibles des autres joueurs. Tu peux supprimer ton compte à tout moment depuis le profil.": {},
+    "Ton adversaire a le trait. Tu peux fermer la partie : elle t'attend dans la liste.": {},
     "Ton adversaire propose la nulle.": {},
     "Ton adversaire semble déconnecté. Sa pendule continue de tourner.": {},
+    "Ton ami a sept jours pour répondre.": {},
     "Ton ami voit le défi s'il a l'application ouverte. Le défi expire au bout de cinq minutes.": {},
     "Ton classement %@ : %@ · %lld partie(s)": {},
     "Ton compte, ton adresse e-mail et tes classements seront supprimés définitivement. Tes parties en ligne resteront visibles de tes adversaires sous le nom « Compte supprimé ». La progression enregistrée sur cet appareil y reste. Cette action est irréversible.": {},
@@ -721,6 +796,8 @@
     "Tu ne participes à aucun tournoi.": {},
     "Tu passes à côté de gains tactiques": {},
     "Tu y perds en moyenne %@ %% d'espérance de gain par coup, contre %@ %% sur l'ensemble (%lld coups, dont %lld erreurs).": {},
+    "Type de partie": {},
+    "Un ami te propose une partie.": {},
     "Un joueur bloqué ne peut plus t'écrire, te défier, t'ajouter en ami ni être apparié avec toi. Il n'en est pas averti. Dans un tournoi, vous pouvez encore être opposés.": {},
     "Une partie, quelques problèmes, un peu d'étude : trois objectifs à accomplir aujourd'hui.": {},
     "Utiliser une autre adresse": {},
@@ -787,6 +864,7 @@
     "À toi de jouer ton premier coup : %lld s avant annulation.": {},
     "À toi de jouer ton premier coup : %lld s avant de perdre par forfait.": {},
     "À toi de jouer.": {},
+    "À toi de jouer. Tu peux fermer la partie et y revenir plus tard.": {},
     "Échiquier": {},
     "Écrire à %@": {},
     "Égalité": {},

@@ -411,4 +411,27 @@ class OnlineGameSessionTest {
         assertNotNull(session.interactiveColor)
         session.close()
     }
+
+    @Test
+    fun `une partie par correspondance n'est pas la partie en cours et s'archive avec son delai`() = runBlocking {
+        val threeDays = 3 * 86_400_000
+        fun correspondence(moves: List<String>, version: Int, status: String = "active", result: String? = null) =
+            game(moves = moves, version = version, rated = false, status = status, result = result, reason = result?.let { "resignation" })
+                .copy(initialMs = threeDays, incrementMs = 0, daysPerMove = 3, category = "correspondence", whiteMs = threeDays.toLong(), blackMs = threeDays.toLong(), opponentOnline = false)
+        remote = correspondence(listOf("e2e4"), version = 2)
+        val session = open()
+        until("partie chargée") { session.remote != null }
+        assertTrue(session.isCorrespondence)
+        assertNull("La partie en direct reste libre", account.activeGameId)
+        assertNull("Pas de coup anticipé", session.premoveColor)
+        assertNull(session.startCountdown)
+
+        remote = correspondence(listOf("e2e4"), version = 3, status = "finished", result = "1-0")
+        until("partie archivée") { session.archivedRecord != null }
+        val record = session.archivedRecord!!
+        assertEquals(3, record.setup.timeControl?.daysPerMove)
+        assertTrue(record.pgn.contains("[TimeControl \"1/259200\"]"))
+        assertTrue("Aucun classement inventé", !record.pgn.contains("WhiteElo"))
+        session.close()
+    }
 }

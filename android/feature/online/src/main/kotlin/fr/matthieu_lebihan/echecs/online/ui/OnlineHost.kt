@@ -73,6 +73,7 @@ fun OnlineHost() {
         if (!account.isSignedIn) return@LaunchedEffect
         when (destination) {
             is PushDestination.Conversation -> navigator.navigate(OnlineRoutes.conversation(destination.userId))
+            PushDestination.Correspondence -> navigator.navigate(OnlineRoutes.correspondence)
             PushDestination.Friends -> navigator.navigate(OnlineRoutes.friends)
             is PushDestination.Game -> navigator.openOnlineGame(destination.gameId)
         }

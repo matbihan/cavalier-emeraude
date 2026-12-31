@@ -32,7 +32,14 @@ class SocialModel(
 
     private var knownRequests: Set<String>? = null
     private var knownThreads: Map<String, Long> = emptyMap()
+    private var knownProposals: Int? = null
     private val handledChallenges = HashSet<String>()
+
+    /** Le serveur connaît-il les parties par correspondance ? Masquées tant qu'il ne l'a pas dit. */
+    val correspondenceAvailable: Boolean get() = inbox?.correspondence != null
+
+    /** Parties par correspondance où c'est au joueur de jouer, et propositions reçues. */
+    val correspondenceBadge: Int get() = inbox?.correspondence?.let { it.yourTurn + it.received } ?: 0
 
     /** Nombre de nouveautés : demandes d'ami, messages non lus et défis. */
     val badgeCount: Int
@@ -66,6 +73,7 @@ class SocialModel(
         incomingChallenge = null
         knownRequests = null
         knownThreads = emptyMap()
+        knownProposals = null
     }
 
     fun markChallengeHandled(id: String) {
@@ -99,6 +107,18 @@ class SocialModel(
                 )
             }
         }
+        val proposals = new.correspondence?.received ?: 0
+        if (knownProposals?.let { proposals > it } == true) {
+            onBanner(
+                AppBanner(
+                    symbol = "hourglass",
+                    title = texts.get(R.string.online_correspondence_banner_title),
+                    text = texts.get(R.string.online_correspondence_banner_text),
+                    route = OnlineRoutes.correspondence,
+                ),
+            )
+        }
+        knownProposals = proposals
         knownRequests = new.requests.map { it.id }.toSet()
         knownThreads = new.unread.associate { it.from.id to it.latestAt }
         val current = incomingChallenge

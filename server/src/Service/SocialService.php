@@ -130,6 +130,10 @@ final class SocialService
                 "DELETE FROM challenges WHERE status = 'pending' AND ((from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?))",
                 [$userId, $otherId, $otherId, $userId],
             );
+            $this->db->run(
+                'DELETE FROM correspondence_proposals WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?)',
+                [$userId, $otherId, $otherId, $userId],
+            );
         });
     }
 
@@ -383,7 +387,7 @@ final class SocialService
         }
     }
 
-    private function assertFriends(string $userId, string $otherId): void
+    public function assertFriends(string $userId, string $otherId): void
     {
         if ($this->relation($userId, $otherId) !== 'friend') {
             throw new ApiError(403, 'not_friends', 'Vous n\'êtes pas amis.');

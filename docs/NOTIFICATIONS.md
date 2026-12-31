@@ -25,10 +25,13 @@ compte de service. Sur un téléphone sans services Google Play, les réglages n
 | `friend_accept`  | `POST /friends/{id}/accept`                                | l'auteur de la demande |
 | `challenge`      | `POST /friends/{id}/challenge`                             | l'ami défié         |
 | `challenge_accept` | `POST /challenges/{id}/accept`                           | l'auteur du défi    |
-| `your_turn`      | `POST /games/{id}/move`, partie toujours en cours          | l'adversaire, **seulement s'il n'a fait aucune requête depuis 60 s** |
+| `your_turn`      | `POST /games/{id}/move`, partie toujours en cours          | l'adversaire, **seulement s'il n'a fait aucune requête depuis 60 s** (25 s par correspondance) |
+| `correspondence` | `POST /correspondence/proposals`                             | l'ami à qui la partie est proposée |
+| `correspondence_accept` | `POST /correspondence/proposals/{id}/accept`         | l'auteur de la proposition |
 
 Réglages : quatre familles que le joueur peut couper, par appareil : `message`, `friend`
-(`friend_request`, `friend_accept`), `challenge` (`challenge`, `challenge_accept`), `your_turn`.
+(`friend_request`, `friend_accept`), `challenge` (`challenge`, `challenge_accept`,
+`correspondence`, `correspondence_accept`), `your_turn`.
 
 ## API (préfixe `/api/v1`, jeton de session requis)
 
@@ -74,6 +77,8 @@ Le texte est résolu **dans l'application** à partir de clés, pour rester trad
 | `challenge`        | `push_challenge_title`        | `push_challenge_body`        | pseudo, cadence (« 5+3 ») |
 | `challenge_accept` | `push_challenge_accept_title` | `push_challenge_accept_body` | pseudo |
 | `your_turn`        | `push_your_turn_title`        | `push_your_turn_body`        | pseudo de l'adversaire |
+| `correspondence`   | `push_correspondence_title`   | `push_correspondence_body`   | pseudo, jours par coup |
+| `correspondence_accept` | `push_correspondence_accept_title` | `push_correspondence_accept_body` | pseudo |
 
 Textes français de référence (les applications doivent porter exactement ces clés ; `%1$s`/`%2$s` sur
 Android, `%1$@`/`%2$@` sur iOS) :
@@ -83,15 +88,17 @@ Android, `%1$@`/`%2$@` sur iOS) :
 - `push_challenge_title` = « Défi reçu » ; `push_challenge_body` = « %1 te défie en %2. »
 - `push_challenge_accept_title` = « Défi accepté » ; `push_challenge_accept_body` = « %1 a accepté ton défi : la partie commence. »
 - `push_your_turn_title` = « À toi de jouer » ; `push_your_turn_body` = « %1 a joué. »
+- `push_correspondence_title` = « Partie par correspondance » ; `push_correspondence_body` = « %1 te propose une partie : %2 j par coup. »
+- `push_correspondence_accept_title` = « Partie acceptée » ; `push_correspondence_accept_body` = « %1 a accepté ta partie par correspondance. »
 
 Données jointes (toutes des chaînes), pour ouvrir le bon écran au toucher :
 
 | Champ         | Présent pour                         | Écran à ouvrir |
 |---------------|--------------------------------------|----------------|
 | `kind`        | toujours                             | |
-| `userId`      | toujours (l'autre joueur)            | `message` → conversation ; `friend_*` → liste d'amis |
+| `userId`      | toujours (l'autre joueur)            | `message` → conversation ; `friend_*` → liste d'amis ; `correspondence` → liste des parties par correspondance |
 | `challengeId` | `challenge`                          | liste d'amis / défis reçus |
-| `gameId`      | `challenge_accept`, `your_turn`      | la partie en ligne |
+| `gameId`      | `challenge_accept`, `correspondence_accept`, `your_turn` | la partie en ligne |
 
 - **APNs** : `aps.alert` avec `title-loc-key`/`loc-key`/`loc-args` (ou `title`/`body` pour `message`),
   `aps.sound = "default"`, `aps.thread-id = kind`, et les données à la racine de la charge utile.
@@ -104,9 +111,9 @@ Données jointes (toutes des chaînes), pour ouvrir le bon écran au toucher :
 ## Quand l'application est au premier plan
 
 Les applications signalent déjà elles-mêmes, par leur relève de la boîte de réception, les messages, les
-demandes d'ami et les défis reçus : au premier plan, pas de notification du système pour `message`,
-`friend_request` ni `challenge` (elle ferait doublon). `your_turn` se tait si la partie `gameId` est à
-l'écran. `friend_accept` et `challenge_accept` s'affichent.
+demandes d'ami, les défis et les parties par correspondance proposées : au premier plan, pas de notification du système pour `message`,
+`friend_request`, `challenge` ni `correspondence` (elle ferait doublon). `your_turn` se tait si la partie `gameId` est à
+l'écran. `friend_accept`, `challenge_accept` et `correspondence_accept` s'affichent.
 
 ## Réglages du serveur (`.env`)
 

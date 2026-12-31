@@ -70,6 +70,7 @@ internal fun StatsScreen() {
     val labels = remember(context) {
         DetailedStats.Labels(
             noClock = context.getString(fr.matthieu_lebihan.echecs.common.R.string.no_clock),
+            correspondence = context.getString(fr.matthieu_lebihan.echecs.common.R.string.category_correspondence),
             otherOpening = context.getString(R.string.learn_stats_other_opening),
             cadence = { context.getString(it.nameRes) },
             opening = { it.localizedName(context) },

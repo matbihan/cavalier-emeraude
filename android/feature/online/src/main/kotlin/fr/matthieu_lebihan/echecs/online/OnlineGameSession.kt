@@ -146,6 +146,7 @@ class OnlineGameSession(
 
     val myColor: PieceColor get() = if (remote?.you == "b") PieceColor.black else PieceColor.white
     val isActive: Boolean get() = remote?.isActive ?: false
+    val isCorrespondence: Boolean get() = remote?.daysPerMove != null
     val isLive: Boolean get() = viewedPly == null
     val displayedPly: Int get() = min(viewedPly ?: game.moves.size, game.moves.size)
     val displayedPosition: Position get() = game.position(atPly = displayedPly)
@@ -160,7 +161,8 @@ class OnlineGameSession(
 
     val premoveColor: PieceColor?
         get() = myColor.takeIf {
-            isLive && isActive && !game.isOver && services.premovesEnabled() && (game.sideToMove != myColor || pendingPly != null)
+            // Par correspondance, un coup anticipé serait perdu dès l'écran fermé : le serveur ne le connaît pas.
+            isLive && isActive && !isCorrespondence && !game.isOver && services.premovesEnabled() && (game.sideToMove != myColor || pendingPly != null)
         }
 
     /** Temps restant d'un camp, en secondes. */
@@ -310,14 +312,14 @@ class OnlineGameSession(
             viewedPly = null
             val decided = outcome
             game = game.copy().also { it.restoreOutcome(decided) }
-            account.noteActiveGame(null)
+            if (!isCorrespondence) account.noteActiveGame(null)
             if (previous?.isActive ?: true) {
                 if (previous != null) services.feedback.play(SoundEffect.gameEnd)
                 archive()
                 showResult = true
             }
         } else {
-            account.noteActiveGame(id)
+            if (!isCorrespondence) account.noteActiveGame(id)
             playPremoveIfPossible()
         }
         val next = new.nextGameId
@@ -489,16 +491,16 @@ class OnlineGameSession(
         val date = DateTimeFormatter.ofPattern("yyyy.MM.dd").withZone(ZoneOffset.UTC).format(Instant.ofEpochMilli(remote.createdAt))
         val event = services.texts.get(if (remote.rated) R.string.online_pgn_event_rated else R.string.online_pgn_event_casual)
         val pgn = game.pgn(
-            listOf(
+            listOfNotNull(
                 PGNTag("Event", event),
                 PGNTag("Site", services.texts.get(R.string.online_pgn_site)),
                 PGNTag("Date", date),
                 PGNTag("Round", "-"),
                 PGNTag("White", remote.white.username),
                 PGNTag("Black", remote.black.username),
-                PGNTag("WhiteElo", "${remote.white.rating}"),
-                PGNTag("BlackElo", "${remote.black.rating}"),
-                PGNTag("TimeControl", "${remote.initialMs / 1000}+${remote.incrementMs / 1000}"),
+                PGNTag("WhiteElo", "${remote.white.rating}").takeIf { !isCorrespondence },
+                PGNTag("BlackElo", "${remote.black.rating}").takeIf { !isCorrespondence },
+                PGNTag("TimeControl", timeControl(remote.initialMs, remote.incrementMs).pgnValue),
             ),
         )
         services.store.archive(

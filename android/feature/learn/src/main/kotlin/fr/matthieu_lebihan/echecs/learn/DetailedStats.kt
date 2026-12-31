@@ -52,6 +52,7 @@ data class DetailedStats(
     /** Libellés traduits des groupes qui n'ont pas de nom propre. */
     data class Labels(
         val noClock: String,
+        val correspondence: String = "",
         val otherOpening: String,
         val cadence: (TimeControl.Category) -> String = { it.rawValue },
         val opening: (OpeningBook.Entry) -> String = { it.name },
@@ -89,7 +90,7 @@ data class DetailedStats(
                 if (game.setup.humanColor == PieceColor.white) asWhite = asWhite.adding(result) else asBlack = asBlack.adding(result)
                 plies += game.plyCount
 
-                cadences.add(game.setup.timeControl?.let { labels.cadence(it.category) } ?: labels.noClock, result)
+                cadences.add(game.setup.timeControl?.let { if (it.daysPerMove != null) labels.correspondence else labels.cadence(it.category) } ?: labels.noClock, result)
                 opponents.add(game.setup.name(game.setup.humanColor.opposite), result)
                 val opening = runCatching { Game.parse(game.pgn).game }.getOrNull()?.let { OpeningBook.entry(it) }?.let(labels.opening)
                 openings.add(opening ?: labels.otherOpening, result)

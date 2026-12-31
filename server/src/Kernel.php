@@ -12,6 +12,7 @@ use ChessArena\Mail\Mailer;
 use ChessArena\Push\PushSender;
 use ChessArena\Push\PushService;
 use ChessArena\Service\AuthService;
+use ChessArena\Service\CorrespondenceService;
 use ChessArena\Service\EmailCodeService;
 use ChessArena\Service\GameService;
 use ChessArena\Service\InvitationService;
@@ -43,6 +44,7 @@ final class Kernel
     private InvitationService $invitations;
     private SocialService $social;
     private ModerationService $moderation;
+    private CorrespondenceService $correspondence;
     private TournamentService $tournaments;
     private PushService $push;
     private ProgressService $progress;
@@ -67,6 +69,7 @@ final class Kernel
         $this->matchmaking = new MatchmakingService($db, $clock, $this->ratings, $this->games, $this->moderation);
         $this->invitations = new InvitationService($db, $clock, $this->games, $this->moderation);
         $this->social = new SocialService($db, $clock, $this->games, $limiter, $this->moderation, $this->push);
+        $this->correspondence = new CorrespondenceService($db, $clock, $this->games, $this->social, $this->push);
         $this->tournaments = new TournamentService($db, $clock, $this->games);
     }
 
@@ -178,6 +181,7 @@ final class Kernel
                 return $this->ratings->history($userId, $category);
             case $route === 'POST /me/delete':
                 $this->auth->deleteAccount($userId, isset($body['password']) ? self::str($body, 'password') : '');
+                $this->correspondence->purgeUser($userId);
                 $this->social->purgeUser($userId);
                 $this->moderation->purgeUser($userId);
                 $this->tournaments->purgeUser($userId);
@@ -204,7 +208,7 @@ final class Kernel
                 return $this->social->search($userId, (string) ($query['q'] ?? ''));
 
             case $route === 'GET /inbox':
-                return $this->social->inbox($userId);
+                return $this->social->inbox($userId) + ['correspondence' => $this->correspondence->waiting($userId)];
             case $route === 'GET /friends':
                 return $this->social->friends($userId);
             case $route === 'POST /friends':
@@ -227,6 +231,17 @@ final class Kernel
                 return $this->social->acceptChallenge($userId, $m[1]);
             case preg_match("#^DELETE /challenges/$id$#", $route, $m) === 1:
                 $this->social->declineChallenge($userId, $m[1]);
+
+                return ['ok' => true];
+
+            case $route === 'GET /correspondence':
+                return $this->correspondence->index($userId);
+            case $route === 'POST /correspondence/proposals':
+                return $this->correspondence->propose($userId, self::str($body, 'userId'), self::int($body, 'daysPerMove'));
+            case preg_match("#^POST /correspondence/proposals/$id/accept$#", $route, $m) === 1:
+                return $this->correspondence->accept($userId, $m[1]);
+            case preg_match("#^DELETE /correspondence/proposals/$id$#", $route, $m) === 1:
+                $this->correspondence->decline($userId, $m[1]);
 
                 return ['ok' => true];
 

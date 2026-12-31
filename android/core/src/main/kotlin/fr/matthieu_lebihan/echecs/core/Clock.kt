@@ -41,6 +41,12 @@ class TimeControl private constructor(val initialSeconds: Int, val incrementSeco
     /** Libellé usuel « minutes+incrément ». */
     val label: String get() = "${initialSeconds / 60}+$incrementSeconds"
 
+    /** Délai par coup en jours d'une partie par correspondance ; `null` pour une partie à la pendule. */
+    val daysPerMove: Int? get() = if (initialSeconds >= DAY) initialSeconds / DAY else null
+
+    /** Cadence au format PGN : « 180+2 », ou « 1/259200 » pour un coup en trois jours. */
+    val pgnValue: String get() = if (daysPerMove == null) "$initialSeconds+$incrementSeconds" else "1/$initialSeconds"
+
     fun copy(initialSeconds: Int = this.initialSeconds, incrementSeconds: Int = this.incrementSeconds): TimeControl =
         TimeControl(initialSeconds, incrementSeconds)
 
@@ -52,7 +58,25 @@ class TimeControl private constructor(val initialSeconds: Int, val incrementSeco
     override fun toString(): String = "TimeControl($label)"
 
     companion object {
+        private const val DAY = 86_400
+
         operator fun invoke(minutes: Int, increment: Int): TimeControl = TimeControl(minutes * 60, increment)
+
+        /** Partie par correspondance : le délai, en jours, est accordé pour chaque coup. */
+        fun correspondence(daysPerMove: Int): TimeControl = TimeControl(daysPerMove * DAY, 0)
+
+        /** Long délai restant : « 2 j 5 h », « 5 h 12 min », « 12 min ». Jamais moins d'une minute. */
+        fun delayLabel(seconds: Double): String {
+            val minutes = maxOf(1, (maxOf(0.0, seconds) / 60).toInt())
+            val days = minutes / 1440
+            val hours = (minutes / 60) % 24
+            val rest = minutes % 60
+            return when {
+                days > 0 -> if (hours > 0) "$days j $hours h" else "$days j"
+                hours > 0 -> if (rest > 0) "$hours h $rest min" else "$hours h"
+                else -> "$rest min"
+            }
+        }
     }
 }
 

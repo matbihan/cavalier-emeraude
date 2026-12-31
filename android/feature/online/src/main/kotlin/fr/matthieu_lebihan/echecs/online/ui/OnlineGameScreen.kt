@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.HourglassEmpty
+import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Warning
@@ -118,7 +119,12 @@ internal fun OnlineGameScreen(routeId: String) {
             else -> R.string.online_game_title_casual
         },
     )
-    val title = if (remote == null) kind else "$kind · ${session.timeControl.displayLabel(context)}"
+    // « Correspondance · 3 j par coup » suffit : ces parties sont toujours amicales, et le titre tient sur une ligne.
+    val title = when {
+        remote == null -> kind
+        session.isCorrespondence -> session.timeControl.displayLabel(context)
+        else -> "$kind · ${session.timeControl.displayLabel(context)}"
+    }
 
     ArenaScreen(title = title, onBack = navigator::back) { padding ->
         Column(
@@ -278,7 +284,7 @@ private fun OnlinePlayerStrip(session: OnlineGameSession, color: PieceColor, myA
         advantage = position.material(color) - position.material(color.opposite),
         isTurn = session.isClockRunning(color),
         remaining = session.remaining(color),
-        detail = player?.let { "${it.rating}" },
+        detail = player?.takeIf { !session.isCorrespondence }?.let { "${it.rating}" },
     )
 }
 
@@ -317,6 +323,12 @@ private fun StatusArea(session: OnlineGameSession, services: OnlineServices) {
                 else -> stringResource(R.string.online_start_your_move_abort, countdown)
             },
             live = false,
+        )
+        session.isActive && session.isCorrespondence -> StatusBanner(
+            Icons.Filled.Mail,
+            stringResource(
+                if (session.game.sideToMove == session.myColor) R.string.online_correspondence_my_move else R.string.online_correspondence_their_move,
+            ),
         )
         session.isActive && session.remote?.opponentOnline == false ->
             StatusBanner(Icons.Filled.PersonOff, stringResource(R.string.online_opponent_offline))
@@ -459,7 +471,7 @@ private fun ResultSheet(
                 }
                 session.tournamentId != null ->
                     Footnote(stringResource(R.string.online_result_tournament_note), align = TextAlign.Center)
-                !opponentBlocked -> PrimaryButton(
+                !opponentBlocked && !session.isCorrespondence -> PrimaryButton(
                     stringResource(
                         when {
                             session.rematchOfferedByMe -> R.string.online_rematch_waiting

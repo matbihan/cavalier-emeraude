@@ -315,6 +315,37 @@
     <string name="online_tournament_result_running">en cours</string>
     <string name="online_tournament_result_double_forfeit">0-0 (double forfait)</string>
 
+    <!-- Parties par correspondance -->
+    <string name="online_correspondence_open">Parties par correspondance</string>
+    <string name="online_correspondence_title">Correspondance</string>
+    <string name="online_correspondence_new">Nouvelle partie</string>
+    <string name="online_correspondence_empty_title">Aucune partie en cours</string>
+    <string name="online_correspondence_empty">Joue contre un ami à ton rythme : chacun a plusieurs jours pour chaque coup, et tu peux mener plusieurs parties à la fois.</string>
+    <string name="online_correspondence_received">Propositions reçues</string>
+    <string name="online_correspondence_sent">Propositions envoyées</string>
+    <string name="online_correspondence_my_turn">À toi de jouer</string>
+    <string name="online_correspondence_their_turn">Au tour de l\'adversaire</string>
+    <string name="online_correspondence_finished">Terminées récemment</string>
+    <string name="online_correspondence_days">%1$d j par coup</string>
+    <string name="online_correspondence_days_unanswered">%1$d j par coup · sans réponse</string>
+    <string name="online_correspondence_decline">Refuser la partie de %1$s</string>
+    <string name="online_correspondence_detail">Coup %1$d · reste %2$s</string>
+    <string name="online_correspondence_detail_draw">Coup %1$d · nulle proposée · reste %2$s</string>
+    <string name="online_correspondence_delay">Délai par coup</string>
+    <string name="online_correspondence_day_chip">%1$d j</string>
+    <string name="online_correspondence_delay_note">Le délai repart en entier à chaque coup. Celui qui le laisse passer perd la partie.</string>
+    <string name="online_correspondence_opponent">Adversaire</string>
+    <string name="online_correspondence_no_friend">Ces parties se jouent entre amis : ajoute d\'abord un ami depuis l\'écran Amis.</string>
+    <string name="online_correspondence_sent_title">Partie proposée à %1$s</string>
+    <string name="online_correspondence_sent_text">Ton ami a sept jours pour répondre.</string>
+    <string name="online_correspondence_banner_title">Partie par correspondance</string>
+    <string name="online_correspondence_banner_text">Un ami te propose une partie.</string>
+    <string name="online_correspondence_my_move">À toi de jouer. Tu peux fermer la partie et y revenir plus tard.</string>
+    <string name="online_correspondence_their_move">Ton adversaire a le trait. Tu peux fermer la partie : elle t\'attend dans la liste.</string>
+    <string name="online_challenge_live">En direct</string>
+    <string name="online_challenge_correspondence">Par correspondance</string>
+    <string name="online_action_propose_game">Proposer la partie</string>
+
     <!-- Notifications distantes : réglages -->
     <string name="online_push_section">Notifications en ligne</string>
     <string name="online_push_toggle">Notifications</string>
@@ -334,6 +365,10 @@
     <string name="push_challenge_body">%1$s te défie en %2$s.</string>
     <string name="push_challenge_accept_title">Défi accepté</string>
     <string name="push_challenge_accept_body">%1$s a accepté ton défi : la partie commence.</string>
+    <string name="push_correspondence_title">Partie par correspondance</string>
+    <string name="push_correspondence_body">%1$s te propose une partie : %2$s j par coup.</string>
+    <string name="push_correspondence_accept_title">Partie acceptée</string>
+    <string name="push_correspondence_accept_body">%1$s a accepté ta partie par correspondance.</string>
     <string name="push_your_turn_title">À toi de jouer</string>
     <string name="push_your_turn_body">%1$s a joué.</string>
 </resources>

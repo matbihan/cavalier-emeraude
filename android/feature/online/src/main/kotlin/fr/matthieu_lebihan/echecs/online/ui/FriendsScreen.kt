@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Search
@@ -501,6 +502,8 @@ internal fun ChallengeSheet(friend: SocialUser, onDismiss: () -> Unit) {
     val account = services.account
     val scope = rememberCoroutineScope()
     var control by remember { mutableStateOf(TimeControl(minutes = 5, increment = 0)) }
+    var byCorrespondence by remember { mutableStateOf(false) }
+    var daysPerMove by remember { mutableStateOf(3) }
     var challenge by remember { mutableStateOf<RemoteChallenge?>(null) }
     var isWorking by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -573,19 +576,38 @@ internal fun ChallengeSheet(friend: SocialUser, onDismiss: () -> Unit) {
             }
             SecondaryButton(stringResource(R.string.online_action_cancel_challenge), ::cancel, Modifier.testTag("online_challenge_cancel"))
         } else {
+            if (services.social.correspondenceAvailable) {
+                SegmentedChoice(
+                    listOf(
+                        false to stringResource(R.string.online_challenge_live),
+                        true to stringResource(R.string.online_challenge_correspondence),
+                    ),
+                    byCorrespondence, { byCorrespondence = it },
+                    tagFor = { if (it) "online_challenge_by_correspondence" else "online_challenge_live" },
+                )
+            }
             ArenaCard {
-                SectionTitle(stringResource(R.string.online_cadence))
-                Spacer(Modifier.height(6.dp))
-                OnlineTimeControlPicker(control, { control = it })
+                if (byCorrespondence) {
+                    DaysPerMovePicker(daysPerMove, { daysPerMove = it })
+                } else {
+                    SectionTitle(stringResource(R.string.online_cadence))
+                    Spacer(Modifier.height(6.dp))
+                    OnlineTimeControlPicker(control, { control = it })
+                }
             }
             Footnote(stringResource(R.string.online_challenge_casual_note))
             message?.let { ErrorLabel(it) }
             PrimaryButton(
-                stringResource(R.string.online_action_send_challenge),
+                stringResource(if (byCorrespondence) R.string.online_action_propose_game else R.string.online_action_send_challenge),
                 onClick = {
                     isWorking = true
                     scope.launch {
                         try {
+                            if (byCorrespondence) {
+                                services.proposeCorrespondence(friend, daysPerMove)
+                                onDismiss()
+                                return@launch
+                            }
                             challenge = account.api
                                 .challenge(friend.id, control.initialSeconds * 1000, control.incrementSeconds * 1000).challenge
                             message = null
@@ -600,7 +622,7 @@ internal fun ChallengeSheet(friend: SocialUser, onDismiss: () -> Unit) {
                 },
                 modifier = Modifier.testTag("online_challenge_send"),
                 enabled = !isWorking,
-                icon = Icons.Filled.SportsKabaddi,
+                icon = if (byCorrespondence) Icons.Filled.Mail else Icons.Filled.SportsKabaddi,
             )
         }
     }

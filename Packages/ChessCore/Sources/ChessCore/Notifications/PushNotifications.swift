@@ -17,13 +17,15 @@ public enum PushKind: String, CaseIterable, Sendable, Hashable {
     case friendAccept = "friend_accept"
     case challenge
     case challengeAccept = "challenge_accept"
+    case correspondence
+    case correspondenceAccept = "correspondence_accept"
     case yourTurn = "your_turn"
 
     public var family: PushFamily {
         switch self {
         case .message: .message
         case .friendRequest, .friendAccept: .friend
-        case .challenge, .challengeAccept: .challenge
+        case .challenge, .challengeAccept, .correspondence, .correspondenceAccept: .challenge
         case .yourTurn: .yourTurn
         }
     }
@@ -36,6 +38,8 @@ public enum PushDestination: Equatable, Sendable {
     /// Liste d'amis : demandes reçues, nouvel ami, défi reçu.
     case friends
     case onlineGame(gameID: String)
+    /// Liste des parties par correspondance : proposition reçue.
+    case correspondence
 }
 
 /// Ce que l'application affiche quand une notification arrive au premier plan.
@@ -82,6 +86,10 @@ public struct PushPayload: Equatable, Sendable {
             userID.map { .conversation(userID: $0) } ?? .friends
         case .friendRequest, .friendAccept, .challenge:
             .friends
+        case .correspondence:
+            .correspondence
+        case .correspondenceAccept:
+            gameID.map { .onlineGame(gameID: $0) } ?? .correspondence
         case .challengeAccept, .yourTurn:
             gameID.map { .onlineGame(gameID: $0) } ?? .friends
         }
@@ -92,11 +100,11 @@ public struct PushPayload: Equatable, Sendable {
     /// « À toi de jouer » se tait quand la partie est à l'écran. Le reste s'affiche.
     public func isSilenced(in context: PushForegroundContext) -> Bool {
         switch kind {
-        case .message, .friendRequest, .challenge:
+        case .message, .friendRequest, .challenge, .correspondence:
             true
         case .yourTurn:
             gameID != nil && gameID == context.visibleOnlineGameID
-        case .friendAccept, .challengeAccept:
+        case .friendAccept, .challengeAccept, .correspondenceAccept:
             false
         }
     }

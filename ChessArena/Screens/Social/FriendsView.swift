@@ -359,6 +359,8 @@ struct ChallengeSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var control = TimeControl(minutes: 5, increment: 0)
+    @State private var byCorrespondence = false
+    @State private var daysPerMove = 3
     @State private var challenge: RemoteChallenge?
     @State private var isWorking = false
     @State private var message: String?
@@ -381,11 +383,22 @@ struct ChallengeSheet: View {
                     Button("Annuler le défi") { Task { await cancel() } }
                         .buttonStyle(SecondaryButtonStyle())
                 } else {
-                    VStack(alignment: .leading, spacing: 10) {
-                        SectionTitle("Cadence")
-                        OnlineTimeControlPicker(selection: $control)
+                    if model.social.correspondenceAvailable {
+                        Picker("Type de partie", selection: $byCorrespondence) {
+                            Text("En direct").tag(false)
+                            Text("Par correspondance").tag(true)
+                        }
+                        .pickerStyle(.segmented)
                     }
-                    .card()
+                    if byCorrespondence {
+                        DaysPerMovePicker(selection: $daysPerMove).card()
+                    } else {
+                        VStack(alignment: .leading, spacing: 10) {
+                            SectionTitle("Cadence")
+                            OnlineTimeControlPicker(selection: $control)
+                        }
+                        .card()
+                    }
                     Text("Partie amicale, couleurs tirées au sort : le classement ne change pas.")
                         .font(.footnote)
                         .foregroundStyle(Theme.textSecondary)
@@ -400,7 +413,7 @@ struct ChallengeSheet: View {
                     Button {
                         Task { await create() }
                     } label: {
-                        Label("Envoyer le défi", systemImage: "flag.2.crossed.fill")
+                        Label(byCorrespondence ? "Proposer la partie" : "Envoyer le défi", systemImage: byCorrespondence ? "envelope.fill" : "flag.2.crossed.fill")
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(isWorking)
@@ -432,6 +445,11 @@ struct ChallengeSheet: View {
         isWorking = true
         defer { isWorking = false }
         do {
+            if byCorrespondence {
+                try await model.proposeCorrespondence(to: friend, daysPerMove: daysPerMove)
+                dismiss()
+                return
+            }
             let envelope: ChallengeEnvelope = try await account.request("POST", "/friends/\(friend.id)/challenge", body: control.request)
             message = nil
             challenge = envelope.challenge

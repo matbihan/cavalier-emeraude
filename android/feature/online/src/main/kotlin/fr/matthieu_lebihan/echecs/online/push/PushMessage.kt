@@ -23,6 +23,8 @@ enum class PushKind(val rawValue: String, val family: PushFamily) {
     friendAccept("friend_accept", PushFamily.friend),
     challenge("challenge", PushFamily.challenge),
     challengeAccept("challenge_accept", PushFamily.challenge),
+    correspondence("correspondence", PushFamily.challenge),
+    correspondenceAccept("correspondence_accept", PushFamily.challenge),
     yourTurn("your_turn", PushFamily.yourTurn),
 }
 
@@ -30,6 +32,7 @@ enum class PushKind(val rawValue: String, val family: PushFamily) {
 sealed interface PushDestination {
     data class Conversation(val userId: String) : PushDestination
     data object Friends : PushDestination
+    data object Correspondence : PushDestination
     data class Game(val gameId: String) : PushDestination
 
     /** Forme portée par l'intention de la notification. */
@@ -37,6 +40,7 @@ sealed interface PushDestination {
         get() = when (this) {
             is Conversation -> "conversation:$userId"
             Friends -> "friends"
+            Correspondence -> "correspondence"
             is Game -> "game:$gameId"
         }
 
@@ -46,6 +50,7 @@ sealed interface PushDestination {
             val id = value.substringAfter(':', "")
             return when {
                 value == "friends" -> Friends
+                value == "correspondence" -> Correspondence
                 value.startsWith("conversation:") && id.isNotEmpty() -> Conversation(id)
                 value.startsWith("game:") && id.isNotEmpty() -> Game(id)
                 else -> null
@@ -85,6 +90,8 @@ data class PushMessage(
         get() = when (kind) {
             PushKind.message -> userId?.let { PushDestination.Conversation(it) } ?: PushDestination.Friends
             PushKind.friendRequest, PushKind.friendAccept, PushKind.challenge -> PushDestination.Friends
+            PushKind.correspondence -> PushDestination.Correspondence
+            PushKind.correspondenceAccept -> gameId?.let { PushDestination.Game(it) } ?: PushDestination.Correspondence
             PushKind.challengeAccept, PushKind.yourTurn -> gameId?.let { PushDestination.Game(it) } ?: PushDestination.Friends
         }
 
@@ -95,9 +102,9 @@ data class PushMessage(
     val tag: String
         get() = when (kind) {
             PushKind.message -> "message:${userId.orEmpty()}"
-            PushKind.yourTurn, PushKind.challengeAccept -> "${kind.rawValue}:${gameId.orEmpty()}"
+            PushKind.yourTurn, PushKind.challengeAccept, PushKind.correspondenceAccept -> "${kind.rawValue}:${gameId.orEmpty()}"
             PushKind.challenge -> "challenge:${challengeId ?: userId.orEmpty()}"
-            PushKind.friendRequest, PushKind.friendAccept -> "${kind.rawValue}:${userId.orEmpty()}"
+            PushKind.friendRequest, PushKind.friendAccept, PushKind.correspondence -> "${kind.rawValue}:${userId.orEmpty()}"
         }
 
     /**
@@ -117,15 +124,15 @@ data class PushMessage(
 
     /**
      * Vrai si la notification du système ferait doublon. Au premier plan, l'application signale déjà elle-même
-     * les messages et les demandes d'ami (bannières) et les défis (alerte « Défi reçu ») ; cette alerte étant
+     * les messages, les demandes d'ami et les parties par correspondance proposées (bannières) et les défis (alerte « Défi reçu ») ; cette alerte étant
      * retenue pendant une partie en ligne, le défi garde alors sa notification. « À toi de jouer » se tait
      * quand la partie est à l'écran. Ami accepté et défi accepté s'affichent toujours.
      */
     fun isSilencedBy(screen: VisibleScreen): Boolean = when (kind) {
-        PushKind.message, PushKind.friendRequest -> screen.isForeground
+        PushKind.message, PushKind.friendRequest, PushKind.correspondence -> screen.isForeground
         PushKind.challenge -> screen.isForeground && !screen.onlineGameOpen
         PushKind.yourTurn -> screen.isForeground && gameId != null && gameId == screen.gameId
-        PushKind.friendAccept, PushKind.challengeAccept -> false
+        PushKind.friendAccept, PushKind.challengeAccept, PushKind.correspondenceAccept -> false
     }
 
     companion object {
@@ -154,7 +161,7 @@ data class PushMessage(
     }
 }
 
-/** Les dix clés de texte du contrat ; les ressources de `strings.xml` portent exactement ces noms. */
+/** Les quatorze clés de texte du contrat ; les ressources de `strings.xml` portent exactement ces noms. */
 object PushTexts {
     val ids: Map<String, Int> = mapOf(
         "push_friend_request_title" to R.string.push_friend_request_title,
@@ -165,6 +172,10 @@ object PushTexts {
         "push_challenge_body" to R.string.push_challenge_body,
         "push_challenge_accept_title" to R.string.push_challenge_accept_title,
         "push_challenge_accept_body" to R.string.push_challenge_accept_body,
+        "push_correspondence_title" to R.string.push_correspondence_title,
+        "push_correspondence_body" to R.string.push_correspondence_body,
+        "push_correspondence_accept_title" to R.string.push_correspondence_accept_title,
+        "push_correspondence_accept_body" to R.string.push_correspondence_accept_body,
         "push_your_turn_title" to R.string.push_your_turn_title,
         "push_your_turn_body" to R.string.push_your_turn_body,
     )

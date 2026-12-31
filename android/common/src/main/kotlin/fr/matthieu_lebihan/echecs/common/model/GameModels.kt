@@ -164,9 +164,13 @@ val TimeControl.Category.symbol: String
         TimeControl.Category.classical -> "hourglass"
     }
 
-/** « Blitz 3+2 » ou « Sans pendule ». */
+/** « Blitz 3+2 », « Correspondance · 3 j par coup » ou « Sans pendule ». */
 fun TimeControl?.displayLabel(context: Context): String =
-    if (this == null) context.getString(R.string.no_clock) else "${context.getString(category.nameRes)} $label"
+    when {
+        this == null -> context.getString(R.string.no_clock)
+        daysPerMove != null -> context.getString(R.string.clock_correspondence, daysPerMove)
+        else -> "${context.getString(category.nameRes)} $label"
+    }
 
 /** Heure courante en secondes, base de temps des pendules ([ChessClock]). */
 fun nowSeconds(): Double = System.currentTimeMillis() / 1000.0

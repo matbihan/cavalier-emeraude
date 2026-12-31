@@ -74,16 +74,7 @@ struct OnlinePlaySection: View {
                     } label: {
                         Label("Amis", systemImage: "person.2.fill")
                             .overlay(alignment: .topTrailing) {
-                                if model.social.badgeCount > 0 {
-                                    Text(verbatim: "\(model.social.badgeCount)")
-                                        .font(.caption2.weight(.bold).monospacedDigit())
-                                        .foregroundStyle(Theme.onAccent)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background(Theme.gold, in: Capsule())
-                                        .offset(x: 26, y: -8)
-                                        .accessibilityLabel(Text("\(model.social.badgeCount) nouveauté(s)"))
-                                }
+                                CountBadge(count: model.social.badgeCount).offset(x: 26, y: -8)
                             }
                     }
                     .buttonStyle(SecondaryButtonStyle())
@@ -91,6 +82,17 @@ struct OnlinePlaySection: View {
                         model.playPath.append(.tournaments)
                     } label: {
                         Label("Tournois", systemImage: "trophy.fill")
+                    }
+                    .buttonStyle(SecondaryButtonStyle())
+                }
+                if model.social.correspondenceAvailable {
+                    Button {
+                        model.playPath.append(.correspondence)
+                    } label: {
+                        Label("Parties par correspondance", systemImage: "envelope.fill")
+                            .overlay(alignment: .topTrailing) {
+                                CountBadge(count: model.social.correspondenceBadge).offset(x: 26, y: -8)
+                            }
                     }
                     .buttonStyle(SecondaryButtonStyle())
                 }
@@ -113,6 +115,23 @@ struct OnlinePlaySection: View {
     private func openPendingInvite() {
         guard model.pendingInviteCode != nil, account.isConfigured else { return }
         sheet = account.isSignedIn ? .join : .account
+    }
+}
+
+/// Pastille : nombre de nouveautés, rien s'il n'y en a pas.
+private struct CountBadge: View {
+    let count: Int
+
+    var body: some View {
+        if count > 0 {
+            Text(verbatim: "\(count)")
+                .font(.caption2.weight(.bold).monospacedDigit())
+                .foregroundStyle(Theme.onAccent)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(Theme.gold, in: Capsule())
+                .accessibilityLabel(Text("\(count) nouveauté(s)"))
+        }
     }
 }
 

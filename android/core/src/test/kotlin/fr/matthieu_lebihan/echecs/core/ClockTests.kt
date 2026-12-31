@@ -103,4 +103,15 @@ class ClockTests {
         assertSeconds(150.0, clock.remaining(PieceColor.white, at = 900.0))
         assertNull(clock.flagged(at = 900.0))
     }
+
+    @Test
+    fun `la correspondance est un delai par coup`() {
+        val control = TimeControl.correspondence(daysPerMove = 3)
+        assertEquals(3, control.daysPerMove)
+        assertEquals("1/259200", control.pgnValue)
+        assertEquals(null, TimeControl(minutes = 180, increment = 60).daysPerMove)
+        assertEquals("180+2", TimeControl(minutes = 3, increment = 2).pgnValue)
+        val expected = mapOf(259_200.0 to "3 j", 190_800.0 to "2 j 5 h", 86_399.0 to "23 h 59 min", 18_720.0 to "5 h 12 min", 7200.0 to "2 h", 720.0 to "12 min", 5.0 to "1 min", -3.0 to "1 min")
+        for ((seconds, label) in expected) assertEquals(label, TimeControl.delayLabel(seconds))
+    }
 }

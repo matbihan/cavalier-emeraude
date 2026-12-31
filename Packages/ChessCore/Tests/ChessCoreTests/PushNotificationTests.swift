@@ -10,6 +10,8 @@ import Testing
         ("challenge", .friends),
         ("challenge_accept", .onlineGame(gameID: "g1")),
         ("your_turn", .onlineGame(gameID: "g1")),
+        ("correspondence", .correspondence),
+        ("correspondence_accept", .onlineGame(gameID: "g1")),
     ])
     func `chaque type ouvre son écran`(kind: String, expected: PushDestination) throws {
         let userInfo: [AnyHashable: Any] = [
@@ -42,12 +44,14 @@ import Testing
     }
 
     @Test func `chaque type appartient à une des quatre familles`() {
-        #expect(PushKind.allCases.count == 6)
+        #expect(PushKind.allCases.count == 8)
         #expect(PushKind.message.family == .message)
         #expect(PushKind.friendRequest.family == .friend)
         #expect(PushKind.friendAccept.family == .friend)
         #expect(PushKind.challenge.family == .challenge)
         #expect(PushKind.challengeAccept.family == .challenge)
+        #expect(PushKind.correspondence.family == .challenge)
+        #expect(PushKind.correspondenceAccept.family == .challenge)
         #expect(PushKind.yourTurn.family == .yourTurn)
         #expect(Set(PushKind.allCases.map(\.family)) == Set(PushFamily.allCases))
     }
@@ -56,7 +60,7 @@ import Testing
 @Suite struct PushForegroundTests {
     private let turn = PushPayload(kind: .yourTurn, userID: "u1", gameID: "g1")
 
-    @Test(arguments: [PushKind.message, .friendRequest, .challenge])
+    @Test(arguments: [PushKind.message, .friendRequest, .challenge, .correspondence])
     func `ce que l'application signale déjà elle-même reste muet au premier plan`(kind: PushKind) {
         let payload = PushPayload(kind: kind, userID: "u1", challengeID: "c1")
         #expect(payload.isSilenced(in: PushForegroundContext()))

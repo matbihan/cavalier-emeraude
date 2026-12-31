@@ -90,7 +90,7 @@ Dans le terminal de l'hébergement :
 cd ~/chessarena-server && php bin/migrate.php && php bin/check.php
 ```
 
-`migrate.php` peut être relancé sans risque. `check.php` ne modifie rien : il contrôle PHP, les extensions, le `.env`, la connexion et la présence des tables du schéma (23 au 31/12/2026), le réglage des e-mails, et doit finir par « Installation prête ». Si la commande `php` du terminal n'est pas la bonne version, `check.php` le dira ; utiliser alors le chemin du PHP choisi à l'étape 3.
+`migrate.php` peut être relancé sans risque. `check.php` ne modifie rien : il contrôle PHP, les extensions, le `.env`, la connexion et la présence des tables du schéma (24 au 31/12/2026), le réglage des e-mails, et doit finir par « Installation prête ». Si la commande `php` du terminal n'est pas la bonne version, `check.php` le dira ; utiliser alors le chemin du PHP choisi à l'étape 3.
 
 ### 7. Essai de bout en bout (depuis le Mac)
 

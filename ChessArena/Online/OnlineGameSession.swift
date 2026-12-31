@@ -70,6 +70,7 @@ final class OnlineGameSession: Identifiable {
 
     var myColor: PieceColor { remote?.you == "b" ? .black : .white }
     var isActive: Bool { remote?.isActive ?? false }
+    var isCorrespondence: Bool { remote?.daysPerMove != nil }
     var isLive: Bool { viewedPly == nil }
     var displayedPly: Int { min(viewedPly ?? game.moves.count, game.moves.count) }
     var displayedPosition: Position { game.position(atPly: displayedPly) }
@@ -92,7 +93,8 @@ final class OnlineGameSession: Identifiable {
     }
 
     var premoveColor: PieceColor? {
-        guard isLive, isActive, !game.isOver, services.settings.premovesEnabled,
+        // Par correspondance, un coup anticipé serait perdu dès l'écran fermé : le serveur ne le connaît pas.
+        guard isLive, isActive, !isCorrespondence, !game.isOver, services.settings.premovesEnabled,
               game.sideToMove != myColor || pendingPly != nil
         else { return nil }
         return myColor
@@ -224,14 +226,14 @@ final class OnlineGameSession: Identifiable {
             premove = nil
             viewedPly = nil
             game.restoreOutcome(outcome)
-            account.noteActiveGame(nil)
+            if !isCorrespondence { account.noteActiveGame(nil) }
             if previous?.isActive ?? true {
                 if previous != nil { services.feedback.play(.gameEnd) }
                 archive()
                 showResult = true
             }
         } else {
-            account.noteActiveGame(id)
+            if !isCorrespondence { account.noteActiveGame(id) }
             playPremoveIfPossible()
         }
         if let next = new.nextGameId, previous?.nextGameId == nil {
@@ -398,9 +400,11 @@ final class OnlineGameSession: Identifiable {
             PGNTag("Round", "-"),
             PGNTag("White", remote.white.username),
             PGNTag("Black", remote.black.username),
+        ] + (isCorrespondence ? [] : [
             PGNTag("WhiteElo", "\(remote.white.rating)"),
             PGNTag("BlackElo", "\(remote.black.rating)"),
-            PGNTag("TimeControl", "\(remote.initialMs / 1000)+\(remote.incrementMs / 1000)"),
+        ]) + [
+            PGNTag("TimeControl", TimeControl(initialMs: remote.initialMs, incrementMs: remote.incrementMs).pgnValue),
         ])
         services.store.archive(record)
     }

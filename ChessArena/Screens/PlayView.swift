@@ -49,6 +49,7 @@ struct PlayView: View {
             switch route {
             case .friends: FriendsView()
             case .conversation(let friend): ConversationView(friend: friend)
+            case .correspondence: CorrespondenceView()
             case .tournaments: TournamentsView()
             case .tournament(let id): TournamentView(id: id)
             }

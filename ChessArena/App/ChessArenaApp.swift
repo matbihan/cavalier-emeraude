@@ -111,7 +111,7 @@ final class AppModel {
         guard activeSession == nil, onlineSession == nil else { return }
         if let route = banner.route {
             selectedTab = .play
-            playPath = route == .friends ? [.friends] : [.friends, route]
+            playPath = route == .friends || route == .correspondence ? [route] : [.friends, route]
         } else {
             selectedTab = .profile
             showAchievements = true
@@ -155,7 +155,6 @@ final class AppModel {
         guard onlineSession?.id != id else { return }
         closeGame()
         onlineSession?.close()
-        account.noteActiveGame(id)
         onlineSession = OnlineGameSession(id: id, account: account, services: services) { [weak self] next in
             self?.openOnlineGame(next)
         }
@@ -164,7 +163,10 @@ final class AppModel {
     func closeOnlineGame() {
         onlineSession?.close()
         onlineSession = nil
-        Task { await account.refresh() }
+        Task {
+            await account.refresh()
+            await social.refresh()
+        }
     }
 
     // MARK: - Notifications distantes
@@ -184,6 +186,9 @@ final class AppModel {
         case .friends:
             showPlay([.friends])
             // Un défi reçu se présente de lui-même dès que la boîte de réception est à jour.
+            await social.refresh()
+        case .correspondence:
+            showPlay([.correspondence])
             await social.refresh()
         case .conversation(let userID):
             if case .conversation(let open)? = playPath.last, open.id == userID {
@@ -256,7 +261,7 @@ struct RootView: View {
                 .tag(AppTab.home)
             NavigationStack(path: $model.playPath) { PlayView() }
                 .tabItem { Label("Jouer", systemImage: "gamecontroller.fill") }
-                .badge(model.social.badgeCount)
+                .badge(model.social.badgeCount + model.social.correspondenceBadge)
                 .tag(AppTab.play)
             NavigationStack { LearnView() }
                 .tabItem { Label("Apprendre", systemImage: "book.fill") }

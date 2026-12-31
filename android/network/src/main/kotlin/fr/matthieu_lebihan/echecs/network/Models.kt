@@ -120,6 +120,8 @@ data class RemoteGame(
     val you: String? = null,
     val initialMs: Int,
     val incrementMs: Int,
+    /** Délai par coup d'une partie par correspondance, en jours ; absent pour une partie à la pendule. */
+    val daysPerMove: Int? = null,
     val category: String,
     val rated: Boolean,
     /** « active », « finished » ou « aborted ». */
@@ -141,6 +143,11 @@ data class RemoteGame(
     val createdAt: Long,
 ) {
     val isActive: Boolean get() = status == "active"
+    val isMyTurn: Boolean get() = isActive && running == you
+    val opponent: RemotePlayer get() = if (you == "b") white else black
+
+    /** Temps laissé au camp qui a le trait. */
+    val runningMs: Long get() = if (running == "b") blackMs else whiteMs
 }
 
 @Serializable
@@ -228,9 +235,38 @@ data class InboxResponse(
     val unread: List<Thread>,
     val challenges: List<RemoteChallenge>,
     val activeGameId: String? = null,
+    /** Ce qui attend le joueur par correspondance. Absent sur un serveur qui ne connaît pas ces parties. */
+    val correspondence: CorrespondenceWaiting? = null,
 ) {
     @Serializable
     data class Thread(val from: SocialUser, val count: Int, val preview: String, val latestAt: Long)
+}
+
+/** Parties par correspondance où le joueur a le trait, et propositions reçues. */
+@Serializable
+data class CorrespondenceWaiting(val yourTurn: Int, val received: Int)
+
+@Serializable
+data class CorrespondenceProposal(val id: String, val from: SocialUser, val to: SocialUser, val daysPerMove: Int, val expiresAt: Long)
+
+@Serializable
+data class CorrespondenceProposalEnvelope(val proposal: CorrespondenceProposal)
+
+@Serializable
+data class CorrespondenceAccepted(val gameId: String)
+
+@Serializable
+data class CorrespondenceList(
+    val games: List<RemoteGame>,
+    val received: List<CorrespondenceProposal>,
+    val sent: List<CorrespondenceProposal>,
+) {
+    /** Parties où le joueur a le trait, la plus pressée d'abord. */
+    val myTurn: List<RemoteGame> get() = games.filter { it.isMyTurn }.sortedBy { it.runningMs }
+    val theirTurn: List<RemoteGame> get() = games.filter { it.isActive && !it.isMyTurn }.sortedBy { it.runningMs }
+
+    /** Dernières parties terminées ou annulées, dans l'ordre du serveur (la plus récente d'abord). */
+    val finished: List<RemoteGame> get() = games.filter { !it.isActive }
 }
 
 @Serializable
@@ -290,6 +326,7 @@ data class TournamentEnvelope(val tournament: RemoteTournament)
 @Serializable data class PasswordResetRequest(val email: String, val code: String, val password: String)
 @Serializable data class TimeControlRequest(val initialMs: Int, val incrementMs: Int, val color: String? = null)
 @Serializable data class MoveRequest(val uci: String, val ply: Int)
+@Serializable data class CorrespondenceProposalBody(val userId: String, val daysPerMove: Int)
 @Serializable data class UserIdBody(val userId: String)
 @Serializable data class MessageBody(val body: String)
 @Serializable data class ReportBody(val userId: String, val reason: String, val details: String? = null, val gameId: String? = null)

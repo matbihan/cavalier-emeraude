@@ -50,6 +50,8 @@
     <string name="category_blitz">Blitz</string>
     <string name="category_rapid">Rapide</string>
     <string name="category_classical">Classique</string>
+    <string name="category_correspondence">Correspondance</string>
+    <string name="clock_correspondence">Correspondance · %1$d j par coup</string>
     <string name="no_clock">Sans pendule</string>
 
     <!-- Partie -->

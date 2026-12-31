@@ -11,6 +11,22 @@ import Testing
         #expect(TimeControl(minutes: minutes, increment: increment).category == expected)
     }
 
+    @Test func correspondenceIsADelayPerMove() {
+        let control = TimeControl(daysPerMove: 3)
+        #expect(control.daysPerMove == 3)
+        #expect(control.pgnValue == "1/259200")
+        #expect(TimeControl(minutes: 180, increment: 60).daysPerMove == nil)
+        #expect(TimeControl(minutes: 3, increment: 2).pgnValue == "180+2")
+    }
+
+    @Test(arguments: [
+        (259_200.0, "3 j"), (190_800, "2 j 5 h"), (86_399, "23 h 59 min"), (18_720, "5 h 12 min"),
+        (7200, "2 h"), (720, "12 min"), (5, "1 min"), (-3, "1 min"),
+    ])
+    func delayLabels(seconds: Double, expected: String) {
+        #expect(TimeControl.delayLabel(seconds: seconds) == expected)
+    }
+
     @Test func countsDownOnlyForActiveSide() {
         var clock = ChessClock(control: TimeControl(minutes: 3, increment: 0))
         #expect(clock.remaining(.white, at: 50) == 180) // pas encore démarrée

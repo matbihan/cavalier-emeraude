@@ -254,6 +254,8 @@ nonisolated struct RemoteGame: Codable, Sendable, Hashable {
     let you: String?
     let initialMs: Int
     let incrementMs: Int
+    /// Délai par coup d'une partie par correspondance, en jours ; absent pour une partie à la pendule.
+    var daysPerMove: Int?
     let category: String
     let rated: Bool
     /// « active », « finished » ou « aborted ».

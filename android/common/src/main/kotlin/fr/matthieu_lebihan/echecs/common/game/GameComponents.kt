@@ -53,6 +53,7 @@ import fr.matthieu_lebihan.echecs.core.Piece
 import fr.matthieu_lebihan.echecs.core.PieceColor
 import fr.matthieu_lebihan.echecs.core.PieceKind
 import fr.matthieu_lebihan.echecs.core.PlayedMove
+import fr.matthieu_lebihan.echecs.core.TimeControl
 import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -65,6 +66,7 @@ fun formatClock(seconds: Double): String {
         return String.format(Locale.ROOT, "%d:%02d.%d", tenths / 600, (tenths / 10) % 60, tenths % 10)
     }
     val whole = ceil(safe).toInt()
+    if (whole >= 86_400) return TimeControl.delayLabel(whole.toDouble())
     if (whole >= 3600) return String.format(Locale.ROOT, "%d:%02d:%02d", whole / 3600, (whole / 60) % 60, whole % 60)
     return String.format(Locale.ROOT, "%d:%02d", whole / 60, whole % 60)
 }

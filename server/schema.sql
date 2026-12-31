@@ -266,3 +266,16 @@ CREATE TABLE IF NOT EXISTS progress_games (
 );
 
 CREATE INDEX IF NOT EXISTS progress_games_revision ON progress_games (user_id, revision);
+
+-- Propositions de partie par correspondance entre amis (docs/CORRESPONDANCE.md). La ligne disparaît avec la réponse.
+CREATE TABLE IF NOT EXISTS correspondence_proposals (
+    id VARCHAR(16) NOT NULL PRIMARY KEY,
+    from_id VARCHAR(16) NOT NULL,
+    to_id VARCHAR(16) NOT NULL,
+    days_per_move INTEGER NOT NULL,
+    created_at BIGINT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS correspondence_proposals_to ON correspondence_proposals (to_id);
+
+CREATE INDEX IF NOT EXISTS correspondence_proposals_from ON correspondence_proposals (from_id);

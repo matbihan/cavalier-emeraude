@@ -171,16 +171,16 @@ Contrat commun avec le serveur et iOS : `../docs/NOTIFICATIONS.md`. État au 31/
 ./gradlew :engine:connectedDebugAndroidTest     # Stockfish réel, sur émulateur ou appareil arm64
 ```
 
-Résultats du 31/12/2026 (315 tests, 0 échec) :
+Résultats du 31/12/2026 (319 tests, 0 échec) :
 
 | Module | Tests | Contenu |
 |---|---|---|
-| `:core` | 101 | les tests de ChessCore portés (perft sur six positions, fusion de la progression) + 4 de compatibilité avec le format JSON de l'application iOS |
-| `:network` | 14 | requêtes, erreurs, `User-Agent`, interrogation longue (serveur simulé) |
+| `:core` | 102 | les tests de ChessCore portés (perft sur six positions, fusion de la progression) + 4 de compatibilité avec le format JSON de l'application iOS |
+| `:network` | 15 | tri des parties par correspondance, requêtes, erreurs, `User-Agent`, interrogation longue (serveur simulé) |
 | `:engine` | 2 + 6 sur appareil | analyse des réponses UCI ; sur appareil : recherche, mat, MultiPV, niveau, arrêt |
 | `:common` | 17 | suivi des pièces de l'échiquier, pendule affichée, notation française, sons, réglages, historique |
 | `:feature:play` | 40 | déroulement d'une partie, ordinateur (répertoire, déviation), annulation, nulle, drapeau, reprise, explication des coups |
-| `:feature:online` | 94 | compte, synchronisation de la progression (changement de compte, hors connexion), session de partie en ligne, boîte de réception, connexion Google (PKCE), messages d'erreur, liens d'invitation, notifications distantes (message reçu → texte et écran, sourdine, enregistrement de l'appareil) |
+| `:feature:online` | 96 | compte, parties par correspondance, synchronisation de la progression (changement de compte, hors connexion), session de partie en ligne, boîte de réception, connexion Google (PKCE), messages d'erreur, liens d'invitation, notifications distantes (message reçu → texte et écran, sourdine, enregistrement de l'appareil) |
 | `:feature:learn` | 47 | progression et réception de celle du compte, missions et succès, analyse, coach, statistiques, rappels, concordance des textes de leçons avec les ressources |
 
 Il n'y a pas de tests d'interface automatisés : les écrans ont été vérifiés à la main sur l'émulateur (voir

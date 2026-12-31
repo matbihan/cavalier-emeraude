@@ -1,6 +1,7 @@
 package fr.matthieu_lebihan.echecs.online
 
 import fr.matthieu_lebihan.echecs.common.AppBanner
+import fr.matthieu_lebihan.echecs.network.CorrespondenceWaiting
 import fr.matthieu_lebihan.echecs.network.InboxResponse
 import fr.matthieu_lebihan.echecs.network.RemoteChallenge
 import fr.matthieu_lebihan.echecs.network.SocialUser
@@ -145,5 +146,23 @@ class SocialModelTest {
         social.refresh()
         assertEquals(1, social.badgeCount)
         assertTrue(account.isSignedIn)
+    }
+
+    @Test
+    fun `les parties par correspondance ont leur pastille et leur banniere`() = runBlocking {
+        val (_, social) = model()
+        inbox = InboxResponse(emptyList(), emptyList(), emptyList())
+        social.refresh()
+        assertEquals("Serveur plus ancien : rien ne s'affiche", false, social.correspondenceAvailable)
+        assertEquals(0, social.correspondenceBadge)
+
+        inbox = InboxResponse(emptyList(), emptyList(), emptyList(), correspondence = CorrespondenceWaiting(yourTurn = 2, received = 1))
+        social.refresh()
+        assertTrue(social.correspondenceAvailable)
+        assertEquals(3, social.correspondenceBadge)
+        assertEquals(0, social.badgeCount)
+        assertEquals(listOf(OnlineRoutes.correspondence), banners.map { it.route })
+        social.refresh()
+        assertEquals("Pas de répétition", 1, banners.size)
     }
 }

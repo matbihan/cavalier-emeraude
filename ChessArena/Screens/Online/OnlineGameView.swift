@@ -154,6 +154,14 @@ struct OnlineGameView: View {
                     : "En attente du premier coup de ton adversaire (\(seconds) s).",
                 tint: Theme.textSecondary
             )
+        } else if session.isActive, session.isCorrespondence {
+            Banner(
+                symbol: "envelope.fill",
+                text: session.game.sideToMove == session.myColor
+                    ? "À toi de jouer. Tu peux fermer la partie et y revenir plus tard."
+                    : "Ton adversaire a le trait. Tu peux fermer la partie : elle t'attend dans la liste.",
+                tint: Theme.textSecondary
+            )
         } else if session.isActive, session.remote?.opponentOnline == false {
             Banner(symbol: "person.crop.circle.badge.exclamationmark", text: "Ton adversaire semble déconnecté. Sa pendule continue de tourner.", tint: Theme.textSecondary)
         }
@@ -239,7 +247,7 @@ private struct OnlinePlayerStrip: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
-                    if let player {
+                    if let player, !session.isCorrespondence {
                         Text(verbatim: "\(player.rating)")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(Theme.textSecondary)
@@ -356,7 +364,7 @@ private struct OnlineResultSheet: View {
                     .font(.footnote)
                     .foregroundStyle(Theme.textSecondary)
                     .multilineTextAlignment(.center)
-            } else if !opponentBlocked {
+            } else if !opponentBlocked, !session.isCorrespondence {
                 Button {
                     Task { await session.requestRematch() }
                 } label: {

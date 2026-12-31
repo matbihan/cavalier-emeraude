@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import fr.matthieu_lebihan.echecs.common.AppBanner
 import fr.matthieu_lebihan.echecs.common.BannerCenter
 import fr.matthieu_lebihan.echecs.common.data.CommonServices
 import fr.matthieu_lebihan.echecs.common.data.PreferencesKeyValueStore
@@ -13,6 +14,7 @@ import fr.matthieu_lebihan.echecs.common.data.ProgressVault
 import fr.matthieu_lebihan.echecs.common.data.SoundEffect
 import fr.matthieu_lebihan.echecs.core.TimeControl
 import fr.matthieu_lebihan.echecs.network.ApiClient
+import fr.matthieu_lebihan.echecs.network.SocialUser
 import fr.matthieu_lebihan.echecs.online.push.PushDestination
 import fr.matthieu_lebihan.echecs.online.push.PushMessage
 import fr.matthieu_lebihan.echecs.online.push.PushModel
@@ -29,6 +31,7 @@ object OnlineRoutes {
     const val account = "online/account"
     const val friends = "online/friends"
     const val tournaments = "online/tournaments"
+    const val correspondence = "online/correspondence"
 
     fun game(id: String): String = "online/game/${Uri.encode(id)}"
     fun conversation(userId: String): String = "online/conversation/${Uri.encode(userId)}"
@@ -94,6 +97,19 @@ class OnlineServices private constructor(context: Context, val config: OnlineCon
             push.unregisterBeforeSignOut()
         }
         account.afterDeletion = { progress?.detach() }
+    }
+
+    /** Propose une partie par correspondance ; l'ami répond quand il veut, l'écran n'attend pas. */
+    internal suspend fun proposeCorrespondence(friend: SocialUser, daysPerMove: Int) {
+        account.api.proposeCorrespondence(friend.id, daysPerMove)
+        BannerCenter.show(
+            AppBanner(
+                symbol = "hourglass",
+                title = texts.get(R.string.online_correspondence_sent_title, friend.username),
+                text = texts.get(R.string.online_correspondence_sent_text),
+                route = OnlineRoutes.correspondence,
+            ),
+        )
     }
 
     /** Dernière cadence cherchée en partie classée (3+2 par défaut). */

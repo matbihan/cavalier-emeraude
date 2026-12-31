@@ -147,6 +147,7 @@ extension TimeControl.Category {
 extension Optional where Wrapped == TimeControl {
     var displayLabel: String {
         switch self {
+        case .some(let control) where control.daysPerMove != nil: String(localized: "Correspondance · \(control.daysPerMove ?? 0) j par coup")
         case .some(let control): "\(control.category.frenchName) \(control.label)"
         case .none: String(localized: "Sans pendule")
         }

@@ -21,6 +21,18 @@ final class GameService
     public const START_TIMEOUT_MS = 60_000;
     /** Un joueur est considéré connecté s'il a interrogé la partie récemment. */
     public const PRESENCE_MS = 30_000;
+    public const DAY_MS = 86_400_000;
+    /**
+     * Catégorie des parties par correspondance. `initial_ms` y vaut le délai accordé pour chaque coup, premier compris,
+     * et repart entier à chaque trait. Elles ne sont pas classées et ne comptent pas comme « partie en cours ».
+     */
+    public const CORRESPONDENCE = 'correspondence';
+    public const MAX_CORRESPONDENCE = 20;
+    /** Parties terminées encore listées : les dix dernières du mois. */
+    private const RECENT_MS = 30 * self::DAY_MS;
+    private const RECENT_COUNT = 10;
+    /** Un joueur qui a l'application ouverte l'interroge au moins toutes les vingt secondes. */
+    private const CORRESPONDENCE_AWAY_MS = 25_000;
 
     public function __construct(private Database $db, private Clock $clock, private RatingService $ratings, private ?PushService $push = null)
     {
@@ -42,29 +54,118 @@ final class GameService
                     throw new ApiError(409, 'already_playing', 'Une partie est déjà en cours.', ['gameId' => $active]);
                 }
             }
-            $category = RatingService::category($initialMs, $incrementMs);
-            $now = $this->clock->nowMs();
-            $id = Ids::random();
-            $this->db->run(
-                'INSERT INTO games (id, white_id, black_id, initial_ms, increment_ms, category, rated, status, moves, fen,
-                    white_ms, black_ms, last_move_at, white_rating, black_rating, white_seen_at, black_seen_at, version, created_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)',
-                [
-                    $id, $whiteId, $blackId, $initialMs, $incrementMs, $category, $rated ? 1 : 0, 'active', '', Position::START,
-                    $initialMs, $initialMs, $now,
-                    (int) round($this->ratings->get($whiteId, $category)['rating']),
-                    (int) round($this->ratings->get($blackId, $category)['rating']),
-                    $now, $now, $now,
-                ],
-            );
 
-            return $id;
+            return $this->insert($whiteId, $blackId, $initialMs, $incrementMs, RatingService::category($initialMs, $incrementMs), $rated);
         });
     }
 
+    /** Crée une partie par correspondance ; plusieurs peuvent être menées de front. */
+    public function createCorrespondence(string $whiteId, string $blackId, int $daysPerMove, string $viewerId): string
+    {
+        return $this->db->transaction(function () use ($whiteId, $blackId, $daysPerMove, $viewerId): string {
+            $ids = [$whiteId, $blackId];
+            sort($ids);
+            foreach ($ids as $id) {
+                $this->db->one('SELECT id FROM users WHERE id = ?' . $this->db->forUpdate(), [$id]);
+            }
+            foreach ($ids as $id) {
+                $this->assertCorrespondenceRoom($id, $viewerId);
+            }
+
+            return $this->insert($whiteId, $blackId, $daysPerMove * self::DAY_MS, 0, self::CORRESPONDENCE, false);
+        });
+    }
+
+    /** Refuse au-delà du nombre de parties par correspondance qu'un joueur peut mener de front. */
+    public function assertCorrespondenceRoom(string $userId, string $viewerId): void
+    {
+        if (count($this->activeCorrespondence($userId)) >= self::MAX_CORRESPONDENCE) {
+            throw new ApiError(409, 'too_many_games', $userId === $viewerId
+                ? 'Tu as déjà ' . self::MAX_CORRESPONDENCE . ' parties par correspondance en cours.'
+                : 'Ton ami a déjà ' . self::MAX_CORRESPONDENCE . ' parties par correspondance en cours.');
+        }
+    }
+
+    /**
+     * Parties par correspondance du joueur : celles en cours, puis les dernières terminées.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function correspondence(string $userId): array
+    {
+        $active = $this->activeCorrespondence($userId);
+        $now = $this->clock->nowMs();
+        $recent = $this->db->all(
+            "SELECT * FROM games WHERE status <> 'active' AND (white_id = ? OR black_id = ?) AND category = ? AND finished_at > ?
+             ORDER BY finished_at DESC, id LIMIT " . self::RECENT_COUNT,
+            [$userId, $userId, self::CORRESPONDENCE, $now - self::RECENT_MS],
+        );
+
+        return array_map(fn (array $game): array => $this->present($game, $userId, $now), [...$active, ...$recent]);
+    }
+
+    /** Nombre de parties par correspondance où c'est au joueur de jouer. */
+    public function correspondenceTurns(string $userId): int
+    {
+        return count(array_filter(
+            $this->activeCorrespondence($userId),
+            fn (array $game): bool => (count(self::moveList($game)) % 2 === 0 ? 'w' : 'b') === $this->colorOf($game, $userId),
+        ));
+    }
+
+    public function resignCorrespondence(string $userId): void
+    {
+        foreach ($this->activeCorrespondence($userId) as $game) {
+            $this->resign($game['id'], $userId);
+        }
+    }
+
+    /** @return list<array<string, mixed>> parties en cours, celles dont le délai est dépassé étant closes au passage */
+    private function activeCorrespondence(string $userId): array
+    {
+        $now = $this->clock->nowMs();
+        $active = [];
+        foreach ($this->db->all(
+            "SELECT * FROM games WHERE status = 'active' AND (white_id = ? OR black_id = ?) AND category = ? ORDER BY last_move_at, id",
+            [$userId, $userId, self::CORRESPONDENCE],
+        ) as $game) {
+            if ($this->needsSettling($game, $now)) {
+                $this->mutate($game['id'], $userId, static fn () => null);
+            } else {
+                $active[] = $game;
+            }
+        }
+
+        return $active;
+    }
+
+    private function insert(string $whiteId, string $blackId, int $initialMs, int $incrementMs, string $category, bool $rated): string
+    {
+        $now = $this->clock->nowMs();
+        $id = Ids::random();
+        $this->db->run(
+            'INSERT INTO games (id, white_id, black_id, initial_ms, increment_ms, category, rated, status, moves, fen,
+                white_ms, black_ms, last_move_at, white_rating, black_rating, white_seen_at, black_seen_at, version, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)',
+            [
+                $id, $whiteId, $blackId, $initialMs, $incrementMs, $category, $rated ? 1 : 0, 'active', '', Position::START,
+                $initialMs, $initialMs, $now,
+                (int) round($this->ratings->get($whiteId, $category)['rating']),
+                (int) round($this->ratings->get($blackId, $category)['rating']),
+                $now, $now, $now,
+            ],
+        );
+
+        return $id;
+    }
+
+    /** Partie en direct du joueur ; les parties par correspondance n'en sont pas. */
     public function activeGameId(string $userId): ?string
     {
-        $rows = $this->db->all("SELECT * FROM games WHERE status = 'active' AND (white_id = ? OR black_id = ?)", [$userId, $userId]);
+        $rows = $this->db->all(
+            "SELECT * FROM games WHERE status = 'active' AND (white_id = ? OR black_id = ?) AND category <> ?",
+            [$userId, $userId, self::CORRESPONDENCE],
+        );
         foreach ($rows as $game) {
             // Une partie dont la pendule est tombée n'est plus « en cours » : on la clôt au passage.
             if ($this->needsSettling($game, $this->clock->nowMs())) {
@@ -139,7 +240,7 @@ final class GameService
             }
 
             // La pendule ne tourne qu'une fois le premier coup de chaque camp joué.
-            if ($count >= 2) {
+            if ($count >= 2 && !self::isCorrespondence($game)) {
                 $column = $color === 'w' ? 'white_ms' : 'black_ms';
                 $game[$column] = (int) $game[$column] - ($now - (int) $game['last_move_at']) + (int) $game['increment_ms'];
             }
@@ -168,7 +269,7 @@ final class GameService
         });
         if ($played && $state['status'] === 'active') {
             $opponent = $state['white']['id'] === $userId ? $state['black']['id'] : $state['white']['id'];
-            $this->push?->queue($opponent, $userId, 'your_turn', ['gameId' => $gameId]);
+            $this->push?->queue($opponent, $userId, 'your_turn', ['gameId' => $gameId], awayMs: $state['daysPerMove'] === null ? null : self::CORRESPONDENCE_AWAY_MS);
         }
 
         return $state;
@@ -235,6 +336,9 @@ final class GameService
             }
             if ($this->tournamentId($game['id']) !== null) {
                 throw new ApiError(409, 'tournament_game', 'Pas de revanche en tournoi.');
+            }
+            if (self::isCorrespondence($game)) {
+                throw new ApiError(409, 'correspondence_game', 'Propose une nouvelle partie par correspondance à ton ami.');
             }
             if ($game['next_game_id'] !== null || $game['rematch_offer_by'] === $color) {
                 return;
@@ -326,6 +430,9 @@ final class GameService
             return false;
         }
         $elapsed = $now - (int) $game['last_move_at'];
+        if (self::isCorrespondence($game)) {
+            return $elapsed >= (int) $game['initial_ms'];
+        }
         $count = count(self::moveList($game));
         if ($count < 2) {
             return $elapsed > self::START_TIMEOUT_MS;
@@ -378,6 +485,12 @@ final class GameService
             [$game['white_rating_after'], $game['black_rating_after']] =
                 $this->ratings->applyResult($game['white_id'], $game['black_id'], $game['category'], $result);
         }
+    }
+
+    /** @param array<string, mixed> $game */
+    private static function isCorrespondence(array $game): bool
+    {
+        return $game['category'] === self::CORRESPONDENCE;
     }
 
     /** @param array<string, mixed> $game */
@@ -458,7 +571,8 @@ final class GameService
         $whiteMs = (int) $game['white_ms'];
         $blackMs = (int) $game['black_ms'];
         $running = null;
-        if ($game['status'] === 'active' && $count >= 2) {
+        $correspondence = self::isCorrespondence($game);
+        if ($game['status'] === 'active' && ($count >= 2 || $correspondence)) {
             $running = $count % 2 === 0 ? 'w' : 'b';
             $elapsed = $now - (int) $game['last_move_at'];
             if ($running === 'w') {
@@ -477,6 +591,7 @@ final class GameService
             'you' => $you,
             'initialMs' => (int) $game['initial_ms'],
             'incrementMs' => (int) $game['increment_ms'],
+            'daysPerMove' => $correspondence ? intdiv((int) $game['initial_ms'], self::DAY_MS) : null,
             'category' => $game['category'],
             'rated' => (int) $game['rated'] === 1,
             'status' => $game['status'],
@@ -487,7 +602,7 @@ final class GameService
             'whiteMs' => $whiteMs,
             'blackMs' => $blackMs,
             'running' => $running,
-            'startDeadlineMs' => $game['status'] === 'active' && $count < 2
+            'startDeadlineMs' => $game['status'] === 'active' && $count < 2 && !$correspondence
                 ? max(0, self::START_TIMEOUT_MS - ($now - (int) $game['last_move_at'])) : null,
             'drawOfferBy' => $game['draw_offer_by'],
             'rematchOfferBy' => $game['rematch_offer_by'],

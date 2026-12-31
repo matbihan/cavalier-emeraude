@@ -22,7 +22,7 @@ final class PushService
     public const FAMILIES = [
         'message' => ['message'],
         'friend' => ['friend_request', 'friend_accept'],
-        'challenge' => ['challenge', 'challenge_accept'],
+        'challenge' => ['challenge', 'challenge_accept', 'correspondence', 'correspondence_accept'],
         'your_turn' => ['your_turn'],
     ];
     public const MAX_DEVICES_PER_USER = 10;
@@ -37,7 +37,7 @@ final class PushService
      */
     public const SETTLING_MS = 600_000;
 
-    /** @var list<array{recipient: string, sender: string, kind: string, data: array<string, string>, args: list<string>, text: ?string}> */
+    /** @var list<array{recipient: string, sender: string, kind: string, data: array<string, string>, args: list<string>, text: ?string, awayMs: int}> */
     private array $pending = [];
 
     /** @param array<string, PushSender> $senders par plate-forme (« ios », « android ») */
@@ -111,11 +111,12 @@ final class PushService
      * @param array<string, string> $data identifiants joints (« gameId », « challengeId »)
      * @param list<string> $args arguments du texte après le pseudo de l'expéditeur
      * @param ?string $text texte littéral (message d'un ami)
+     * @param ?int $awayMs pour « à toi de jouer », délai sans requête à la place de {@see AWAY_MS}
      */
-    public function queue(string $recipientId, string $senderId, string $kind, array $data = [], array $args = [], ?string $text = null): void
+    public function queue(string $recipientId, string $senderId, string $kind, array $data = [], array $args = [], ?string $text = null, ?int $awayMs = null): void
     {
         if ($recipientId !== $senderId && self::familyOf($kind) !== null) {
-            $this->pending[] = ['recipient' => $recipientId, 'sender' => $senderId, 'kind' => $kind, 'data' => $data, 'args' => $args, 'text' => $text];
+            $this->pending[] = ['recipient' => $recipientId, 'sender' => $senderId, 'kind' => $kind, 'data' => $data, 'args' => $args, 'text' => $text, 'awayMs' => $awayMs ?? self::AWAY_MS];
         }
     }
 
@@ -147,7 +148,7 @@ final class PushService
         return $sent;
     }
 
-    /** @param array{recipient: string, sender: string, kind: string, data: array<string, string>, args: list<string>, text: ?string} $item */
+    /** @param array{recipient: string, sender: string, kind: string, data: array<string, string>, args: list<string>, text: ?string, awayMs: int} $item */
     private function deliverOne(array $item): int
     {
         $family = (string) self::familyOf($item['kind']);
@@ -161,7 +162,7 @@ final class PushService
         }
         if ($item['kind'] === 'your_turn') {
             $seen = $this->db->one('SELECT seen_at FROM presence WHERE user_id = ?', [$item['recipient']]);
-            if ($seen !== null && $this->clock->nowMs() - (int) $seen['seen_at'] < self::AWAY_MS) {
+            if ($seen !== null && $this->clock->nowMs() - (int) $seen['seen_at'] < $item['awayMs']) {
                 return 0;
             }
         }
@@ -185,7 +186,7 @@ final class PushService
         return $sent;
     }
 
-    /** @param array{recipient: string, sender: string, kind: string, data: array<string, string>, args: list<string>, text: ?string} $item */
+    /** @param array{recipient: string, sender: string, kind: string, data: array<string, string>, args: list<string>, text: ?string, awayMs: int} $item */
     private static function compose(array $item, string $username): PushNotification
     {
         $data = ['kind' => $item['kind'], 'userId' => $item['sender']] + $item['data'];

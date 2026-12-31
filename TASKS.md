@@ -361,3 +361,17 @@ Règles et contrat : `docs/SYNCHRONISATION.md`. Rien n'est installé sur o2switc
 - 🟡 Problèmes et leçon de l'iPhone placés dans son fichier de progression pour l'essai, non résolus à l'écran. Sur iOS, remplacement par la progression du compte et suppression du compte : écrits, non essayés. Vrais téléphones, partie en ligne terminée sur deux appareils et long historique : couverts par les tests du serveur ou des applications, non vus en réel
 - 🟡 Limite : un appareil ouvert ne reçoit les changements d'un autre qu'à son prochain échange (retour au premier plan ou changement local)
 - ⬜ Avec l'éditeur : mise à jour du serveur sur o2switch (`migrate` ajoute deux tables), nouvelles versions iOS et Android, déclarations des boutiques à relire (historique et progression désormais liés au compte)
+
+### Parties par correspondance entre amis (31/12/2026)
+
+Règles et contrat : `docs/CORRESPONDANCE.md`. Rien n'est installé sur o2switch, rien n'est envoyé aux boutiques.
+
+- ✅ Serveur : `CorrespondenceService`, table `correspondence_proposals`, quatre routes, `correspondence` dans `/inbox`, délai entier à chaque coup, plusieurs parties à côté d'une partie en direct, notifications `correspondence` et `correspondence_accept` ; 121 tests, 1829 assertions (8 tests nouveaux) sur SQLite puis sur MariaDB 11.4 ; archive `dist/chessarena-server.zip` reconstruite, non déployée
+- ✅ iOS : liste, nouvelle partie, choix « Par correspondance » dans le défi à un ami, pastilles ; 116 tests du paquet (2 nouveaux), construction Debug pour simulateur réussie
+- ✅ Android : mêmes écrans et mêmes règles ; 319 tests, 0 échec (4 nouveaux)
+- ✅ Essai réel du 31/12/2026 entre un simulateur iPhone 16e (iOS 26.1) et un émulateur Android 15 (variante `essai`), serveur local : partie de 3 jours proposée sur l'iPhone et acceptée sur Android, un coup de chaque côté, délai reparti en entier ; seconde partie de 1 jour proposée depuis Amis sur Android et acceptée sur l'iPhone, les deux de front ; pastilles et liste à jour des deux côtés
+- ✅ Délai dépassé (dernier coup reculé de quatre jours dans la base d'essai) : « Victoire ! Au temps » sur Android, « Défaite » dans la liste de l'iPhone, l'autre partie continue
+- ✅ Défaut vu pendant l'essai et corrigé : titre de la partie coupé sur Android
+- 🟡 Non vus à l'écran, couverts par les tests du serveur : refus et expiration d'une proposition, plafonds, amitié retirée, compte supprimé. Annulation par l'auteur et nulle : code commun (même route que le refus, même route que les parties en direct), sans essai ni test propre à ces parties. Notifications distantes de ces parties : écrites, jamais reçues. Vrais téléphones : non essayés
+- 🟡 Limites : pas de rappel avant la fin du délai ni de notification de fin ; une partie terminée n'entre dans l'historique que lorsqu'on l'ouvre
+- ⬜ Avec l'éditeur : mise à jour du serveur sur o2switch (`migrate` ajoute une table), nouvelles versions iOS et Android

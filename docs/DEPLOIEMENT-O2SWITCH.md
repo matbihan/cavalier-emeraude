@@ -172,8 +172,21 @@ cd ~/chessarena-server && php bin/reports.php
 4. `php bin/check.php` : les lignes « Notifications iOS » et « Notifications Android » doivent passer à `[ OK ]`. Le contrôle signale notamment un curl sans HTTP/2 (indispensable pour Apple) : **non vérifié sur o2switch à ce jour**.
 5. Le dossier `var/` doit être inscriptible : le jeton d'accès d'Apple y est gardé (`var/push`, fichiers en 600).
 
+## Ouvrir les e-mails
+
+État au 31/12/2026 : fermés sur le serveur en ligne (`/api/v1/health` : `email: false`). La version installée sait déjà envoyer : seul le `.env` change, sans nouvelle archive.
+
+1. cPanel › « Comptes de messagerie » : créer `ne-pas-repondre@matthieu-lebihan.fr`. Prendre le domaine principal, pas `chessarena.matthieu-lebihan.fr`, dont le SPF n'autorise pas le relais `spf.jabatus.fr`. Le serveur n'a pas besoin du mot de passe de la boîte.
+2. Dans `~/chessarena-server/.env` : `MAIL_TRANSPORT=mail` et `MAIL_FROM=ne-pas-repondre@matthieu-lebihan.fr`.
+3. `php bin/check.php` : lignes `MAIL_FROM` et « Fonction mail() de PHP » à `[ OK ]`.
+4. Remise réelle : dans l'application, « Mot de passe oublié ? » avec l'adresse d'un compte existant, une fois vers Gmail et une fois vers un autre fournisseur (3 demandes par heure et par adresse, 5 par adresse IP). L'application répond la même chose que l'adresse existe ou non, et même si l'envoi échoue : seule l'arrivée du message fait foi.
+5. Dans Gmail, « Afficher l'original » : SPF, DKIM et DMARC doivent indiquer `PASS`.
+
+DNS public relevé le 31/12/2026 pour `matthieu-lebihan.fr` : SPF (serveur et `spf.jabatus.fr`), DKIM (`default._domainkey`) et DMARC (`p=none`) sont publiés. Rien à ajouter a priori ; si l'étape 5 montre un échec, cPanel › « Délivrabilité des e-mails » › « Réparer » pour ce domaine seulement. Si rien n'arrive : cPanel › « Suivre la livraison », puis le journal d'erreurs PHP (lignes `[ChessArena]`).
+
+Pour refermer : `MAIL_TRANSPORT=none`.
+
 ## Hors du périmètre de cette procédure
 
 - Publication sur l'App Store (compte Apple Developer, décision sur la licence GPL de Stockfish : voir `ROADMAP.md`).
 - Sign in with Apple : non développé (demande un compte Apple Developer payant).
-- Délivrabilité des e-mails (SPF, DKIM du domaine) : à régler dans cPanel si les codes arrivent en courrier indésirable.

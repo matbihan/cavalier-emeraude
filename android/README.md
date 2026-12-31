@@ -7,11 +7,10 @@ serveur (`/api/v1`). Identifiant d'application : `fr.matthieu_lebihan.echecs`.
 L'application embarque le moteur Stockfish 17.1 (GPL-3.0) : elle est donc distribuée sous GPL-3.0, comme le
 reste du projet (`../LICENSE`). L'écran Profil → « Licences et crédits » le mentionne.
 
-## État au 28/12/2026
+## État au 31/12/2026
 
-L'application se compile, passe ses tests et tourne sur émulateur (Pixel 6, Android 15, arm64).
-Elle n'est **pas publiée** : aucune clé de signature de publication, aucun compte Google Play, aucun
-client OAuth n'a été créé. Voir « Ce qu'il reste pour publier ».
+Publiée sur Google Play : version 2 (1.0.1), depuis le 29/12/2026. Version 3 (1.1.0) envoyée à
+Google pour examen le 31/12/2026, mise en ligne automatique après accord.
 
 ## Outillage
 
@@ -112,7 +111,7 @@ développement et peut joindre un serveur local en HTTP (`app/src/essai`). Elle 
 
 | Point | Valeur |
 |---|---|
-| `versionCode` / `versionName` | 1 / 1.0.0 (augmenter `versionCode` à chaque envoi) |
+| `versionCode` / `versionName` | 3 / 1.1.0 au 31/12/2026 (augmenter `versionCode` à chaque envoi) |
 | `targetSdk` / `minSdk` | 36 / 26 |
 | ABI | arm64-v8a seulement (les appareils 32 bits ne verront pas l'application) |
 | Pages mémoire de 16 Ko | les trois bibliothèques natives sont alignées sur 16 Ko |
@@ -200,16 +199,19 @@ la section Android de `../TASKS.md` pour le détail de ce qui a été vérifié 
   identifiant de service Apple, une adresse de retour https et une évolution du serveur. Un compte créé avec
   Apple sur iPhone ne peut donc pas encore se connecter sur Android.
 
-## Ce qu'il reste pour publier sur Google Play
+## Envoyer une nouvelle version
 
-1. Décisions du titulaire, communes avec l'App Store : dépôt public du code (GPL-3.0), contact d'assistance.
-2. Compte développeur Google Play (payant, vérification d'identité).
-3. Clé d'envoi à créer par le titulaire et `keystore.properties` (voir « Variante de publication ») ; la
-   configuration de signature et la réduction du code (R8) sont en place et essayées sur émulateur.
-4. Client OAuth Google pour Android, puis essai réel de la connexion ; décision sur la connexion Apple.
-5. Liens d'invitation en https (App Links) : aujourd'hui seul `chessarena://invite/CODE` ouvre l'application.
-6. Essais sur de vrais téléphones (tailles d'écran, Android 8 à 16, TalkBack, sons, vibrations, notifications).
-7. Fiche Play Store : captures, description, classification du contenu, formulaire « Sécurité des données »
-   (compte, e-mail, messages entre amis, suppression de compte dans l'application et page web de suppression).
-8. Envoi du lot `app-release.aab` signé ; l'ABI x86_64 n'est pas compilée (inutile sur
-   téléphone, nécessaire seulement pour un émulateur Intel).
+1. Augmenter `versionCode` et `versionName` dans `app/build.gradle.kts` ; écrire les nouveautés dans
+   `docs/play-store/notes/` (500 caractères au plus).
+2. `./gradlew test :app:lintRelease :app:bundleRelease`, avec `keystore.properties` en place.
+3. Essayer la variante `essai` par-dessus la version précédente : session, historique et réglages doivent rester.
+4. Play Console › Cavalier Émeraude › Production › Créer une release : déposer `app-release.aab`, coller les
+   nouveautés, relire « Sécurité des données », puis envoyer pour examen. La publication gérée est désactivée : la mise
+   en ligne suit l'approbation.
+
+## Ce qui reste ouvert
+
+- Connexion Google jamais menée à son terme sur Android ; connexion Apple absente.
+- Liens d'invitation en https (App Links) : aujourd'hui seul `chessarena://invite/CODE` ouvre l'application.
+- Essais sur de vrais téléphones (tailles d'écran, Android 8 à 16, TalkBack, sons, vibrations, notifications).
+- L'ABI x86_64 n'est pas compilée (inutile sur téléphone, nécessaire seulement pour un émulateur Intel).

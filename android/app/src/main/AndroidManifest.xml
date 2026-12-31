@@ -29,12 +29,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="chessarena" android:host="invite" />
             </intent-filter>
-            <!-- Retour de la connexion Google (inactif tant qu'aucun identifiant client n'est configuré). -->
+            <!-- Retour de la connexion Google (inactif tant qu'aucun identifiant client n'est configuré).
+                 Sans hôte, Android ne tient pas compte du chemin : le schéma seul fait foi. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="${googleRedirectScheme}" android:path="/oauth2redirect" />
+                <data android:scheme="${googleRedirectScheme}" />
             </intent-filter>
         </activity>
     </application>

@@ -381,3 +381,23 @@ Règles et contrat : `docs/CORRESPONDANCE.md`. Serveur d'o2switch à jour depuis
 - ✅ Version du commit `c13bcb0` installée après sauvegarde du code et de la base ; 24 tables, `check.php` « Installation prête », `/health` avec `progress: true`, routes protégées, pages publiques et fichiers interdits contrôlés de l'extérieur
 - 🟡 Aucune requête avec un compte essayée en ligne sur cette version (`smoke.php` non relancé : il écrit dans la vraie base)
 - ⬜ Avec l'éditeur : clés de notification, adresse d'expédition des e-mails
+
+### Android 3 (1.1.0), préparée le 31/12/2026
+
+Contenu : progression synchronisée et parties par correspondance. Les notifications distantes sont dans le code mais ne s'affichent pas tant que le serveur n'a pas de clé.
+
+- ✅ `versionCode` 3, `versionName` 1.1.0 ; nouveautés dans `docs/play-store/notes/3-1.1.0.txt`
+- ✅ 319 tests, 0 échec ; `lintRelease` passe (chemin sans effet retiré du retour Google dans le manifeste, le schéma ouvre toujours l'application)
+- ✅ Lot signé avec la clé d'envoi, signature vérifiée : `dist/cavalier-emeraude-3-1.1.0.aab` (73 Mo, hors de git) ; adresse du vrai serveur seulement, alignement 16 Ko, aucune bibliothèque Firebase ni Google Play
+- ✅ Mise à jour de la 1.0.1 (reconstruite depuis `b34a44c`) vers la 1.1.0 sur émulateur, variante `essai`, serveur local : session ouverte, historique et statistiques conservés, ancienne partie envoyée au compte
+- ✅ APK de publication signé, sur émulateur avec le vrai serveur : démarrage, écran de connexion avec Google affiché, partie contre Stockfish ; aucun compte créé
+- 🟡 Non vus : connexion avec un compte sur le vrai serveur, connexion Google complète, vrai téléphone ; partie contre l'ordinateur en cours pendant la mise à jour
+- ✅ Envoyée à Google pour examen le 31/12/2026, sur accord de l'éditeur, qui a déposé le lot : production, 100 %, tous les pays ciblés, nouveautés en français ; état « Modifications en cours d'examen », vérifications rapides encore en cours au moment de l'envoi. Un avertissement non bloquant, déjà connu : symboles de débogage du code natif non importés
+- ✅ « Sécurité des données » relue, inchangée : la progression relève de « Autres actions » et « Autre contenu généré par l'utilisateur », déjà déclarés
+- ⬜ Constater le résultat de l'examen ; ajouter « Appareil ou autres ID » à « Sécurité des données » avant d'ouvrir les notifications
+
+### Version de travail sur l'iPhone de l'éditeur (31/12/2026)
+
+- ✅ Code actuel (progression synchronisée, correspondance) construit en *Release* et installé par-dessus la version en place sur un iPhone 17 Pro : 1.0.0 (2), vrai serveur, application lancée et toujours active huit secondes plus tard. Signée sans `aps-environment`, la capacité Push n'étant pas activée chez Apple
+- ✅ Confirmé par l'éditeur sur le téléphone le 31/12/2026 : affichage correct (points demandés : données conservées, « Progression synchronisée », bouton « Parties par correspondance »)
+- ⬜ Partie par correspondance jouée entre deux vrais téléphones

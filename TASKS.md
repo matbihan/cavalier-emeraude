@@ -333,7 +333,7 @@ Publication
 
 ### Notifications distantes (31/12/2026)
 
-Contrat : `docs/NOTIFICATIONS.md`. Rien n'est installé sur o2switch, rien n'est envoyé aux boutiques.
+Contrat : `docs/NOTIFICATIONS.md`. Serveur d'o2switch à jour depuis le 31/12/2026 ; rien n'est envoyé aux boutiques.
 
 - ✅ Serveur : table `push_devices`, `PUT` et `DELETE /me/devices`, `push` dans `/health`, envoi après la réponse, déclencheurs (message, demande d'ami et acceptation, défi et acceptation, « à toi de jouer » si l'adversaire est absent depuis 60 s), familles coupées par appareil, jeton périmé oublié, appareils effacés avec le compte, `bin/check.php` et `.env.example` complétés
 - ✅ Serveur vérifié : 100 tests PHPUnit (19 nouveaux dans `PushTest.php`, dont les formats APNs et FCM et les signatures ES256/RS256 contrôlées avec la clé publique) ; essai HTTP réel sur base jetable (enregistrement, refus, retrait) ; le transport réel joint Apple en HTTP/2 et Google, qui refusent une fausse clé (403 `InvalidProviderToken`, 401)
@@ -350,7 +350,7 @@ Contrat : `docs/NOTIFICATIONS.md`. Rien n'est installé sur o2switch, rien n'est
 
 ### Synchronisation de la progression (31/12/2026)
 
-Règles et contrat : `docs/SYNCHRONISATION.md`. Rien n'est installé sur o2switch, rien n'est envoyé aux boutiques.
+Règles et contrat : `docs/SYNCHRONISATION.md`. Serveur d'o2switch à jour depuis le 31/12/2026 ; rien n'est envoyé aux boutiques.
 
 - ✅ Serveur : tables `progress` et `progress_games`, `POST /me/progress`, `progress` dans `/health`, effacement avec le compte ; 113 tests, 1619 assertions (11 tests nouveaux) sur SQLite puis sur MariaDB 11.4 ; archive `dist/chessarena-server.zip` reconstruite, non déployée
 - ✅ iOS : fusion et registre dans `ChessCore/Sync` (114 tests du paquet, 11 nouveaux), `ProgressSync`, état dans Profil → Compte en ligne, construction Debug pour simulateur réussie
@@ -360,11 +360,11 @@ Règles et contrat : `docs/SYNCHRONISATION.md`. Rien n'est installé sur o2switc
 - ✅ Défauts trouvés par les tests et corrigés avant l'essai : sur Android, la réponse du serveur ne se lisait pas et la comparaison des dates de niveau échouait
 - 🟡 Problèmes et leçon de l'iPhone placés dans son fichier de progression pour l'essai, non résolus à l'écran. Sur iOS, remplacement par la progression du compte et suppression du compte : écrits, non essayés. Vrais téléphones, partie en ligne terminée sur deux appareils et long historique : couverts par les tests du serveur ou des applications, non vus en réel
 - 🟡 Limite : un appareil ouvert ne reçoit les changements d'un autre qu'à son prochain échange (retour au premier plan ou changement local)
-- ⬜ Avec l'éditeur : mise à jour du serveur sur o2switch (`migrate` ajoute deux tables), nouvelles versions iOS et Android, déclarations des boutiques à relire (historique et progression désormais liés au compte)
+- ⬜ Avec l'éditeur : nouvelles versions iOS et Android, déclarations des boutiques à relire (historique et progression désormais liés au compte)
 
 ### Parties par correspondance entre amis (31/12/2026)
 
-Règles et contrat : `docs/CORRESPONDANCE.md`. Rien n'est installé sur o2switch, rien n'est envoyé aux boutiques.
+Règles et contrat : `docs/CORRESPONDANCE.md`. Serveur d'o2switch à jour depuis le 31/12/2026 ; rien n'est envoyé aux boutiques.
 
 - ✅ Serveur : `CorrespondenceService`, table `correspondence_proposals`, quatre routes, `correspondence` dans `/inbox`, délai entier à chaque coup, plusieurs parties à côté d'une partie en direct, notifications `correspondence` et `correspondence_accept` ; 121 tests, 1829 assertions (8 tests nouveaux) sur SQLite puis sur MariaDB 11.4 ; archive `dist/chessarena-server.zip` reconstruite, non déployée
 - ✅ iOS : liste, nouvelle partie, choix « Par correspondance » dans le défi à un ami, pastilles ; 116 tests du paquet (2 nouveaux), construction Debug pour simulateur réussie
@@ -374,4 +374,10 @@ Règles et contrat : `docs/CORRESPONDANCE.md`. Rien n'est installé sur o2switch
 - ✅ Défaut vu pendant l'essai et corrigé : titre de la partie coupé sur Android
 - 🟡 Non vus à l'écran, couverts par les tests du serveur : refus et expiration d'une proposition, plafonds, amitié retirée, compte supprimé. Annulation par l'auteur et nulle : code commun (même route que le refus, même route que les parties en direct), sans essai ni test propre à ces parties. Notifications distantes de ces parties : écrites, jamais reçues. Vrais téléphones : non essayés
 - 🟡 Limites : pas de rappel avant la fin du délai ni de notification de fin ; une partie terminée n'entre dans l'historique que lorsqu'on l'ouvre
-- ⬜ Avec l'éditeur : mise à jour du serveur sur o2switch (`migrate` ajoute une table), nouvelles versions iOS et Android
+- ⬜ Avec l'éditeur : nouvelles versions iOS et Android
+
+### Mise à jour du serveur sur o2switch (31/12/2026)
+
+- ✅ Version du commit `c13bcb0` installée après sauvegarde du code et de la base ; 24 tables, `check.php` « Installation prête », `/health` avec `progress: true`, routes protégées, pages publiques et fichiers interdits contrôlés de l'extérieur
+- 🟡 Aucune requête avec un compte essayée en ligne sur cette version (`smoke.php` non relancé : il écrit dans la vraie base)
+- ⬜ Avec l'éditeur : clés de notification, adresse d'expédition des e-mails

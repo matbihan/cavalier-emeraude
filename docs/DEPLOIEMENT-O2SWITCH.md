@@ -14,6 +14,8 @@
 
 **Mis à jour le 28/12/2026** avec « Se connecter avec Apple » et les pages publiques : 20 tables, `APPLE_CLIENT_IDS=fr.matthieu-lebihan.echecs`, `/health` renvoie `apple: true`, `smoke.php` passe en entier. Pages publiques ouvertes le même jour : `LEGAL_PUBLISHER` et `LEGAL_CONTACT_EMAIL` renseignés, `/confidentialite.html` et `/assistance.html` répondent 200 (copie du `.env` d'avant : `.env.avant-legal`, droits 600, 403 de l'extérieur). `check.php` : installation prête, deux points d'attention (e-mails fermés, révocation Apple sans clé). `LEGAL_SOURCE_URL` pointe vers le dépôt public GitHub. Restent à renseigner dans le `.env` : `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY_FILE` une fois la clé `.p8` déposée hors de `public/` (droits 600). La version précédente est conservée dans `~/sites/chessarena-server.avant-apple` (retour arrière : échanger les deux dossiers ; à supprimer quand la nouvelle est éprouvée).
 
+**Mis à jour le 31/12/2026** avec les notifications distantes, la synchronisation de la progression et les parties par correspondance (commit `c13bcb0`) : 24 tables, `.env` inchangé, `/health` renvoie `progress: true` et `push` fermé (aucune clé). `check.php` : installation prête, quatre points d'attention (e-mails, révocation Apple, clés de notification iOS et Android). Contrôlé de l'extérieur sans rien écrire : routes protégées en 401, pages publiques en 200, `.env` en 403. `smoke.php` n'a pas été relancé (il laisse deux comptes et une partie en base) : aucune requête avec un compte n'a donc été essayée sur cette version en ligne. Retour arrière : dossier `~/sites/chessarena-server.avant-correspondance` ; base d'avant dans `~/chessarena-sauvegardes/base-2026-12-31.sql` (dossier en 700, contient des données de joueurs : à supprimer quand la version est éprouvée).
+
 À savoir : le pare-feu d'o2switch répond 429 à toute requête sans en-tête `User-Agent`. L'application et `smoke.php` en envoient un.
 
 Mettre à jour : reconstruire l'archive (`server/bin/package.sh`), l'envoyer dans `~/sites/`, `unzip -o` (le `.env` n'est pas dans l'archive, il est conservé), puis `php bin/migrate.php && php bin/check.php`.
@@ -164,9 +166,9 @@ cd ~/chessarena-server && php bin/reports.php
 
 ## Notifications distantes
 
-Écrites et testées en local le 31/12/2026, reçues sur un émulateur Android, **jamais envoyées à un vrai téléphone** ; pas encore installées sur o2switch. Contrat et format : `docs/NOTIFICATIONS.md`. Tant que les réglages ci-dessous sont vides, `/health` annonce `push.ios` et `push.android` à `false` et les applications ne proposent rien.
+Écrites et testées en local le 31/12/2026, reçues sur un émulateur Android, **jamais envoyées à un vrai téléphone** ; code installé sur o2switch le 31/12/2026, fermé faute de clés. Contrat et format : `docs/NOTIFICATIONS.md`. Tant que les réglages ci-dessous sont vides, `/health` annonce `push.ios` et `push.android` à `false` et les applications ne proposent rien.
 
-1. Mettre à jour le serveur (« Mettre à jour plus tard ») puis `php bin/migrate.php` : la table `push_devices` est créée.
+1. Mettre à jour le serveur (« Mettre à jour plus tard ») puis `php bin/migrate.php` : la table `push_devices` est créée. Fait le 31/12/2026.
 2. **iPhone** — dans le compte Apple Developer, activer « Push Notifications » sur l'identifiant de l'application et créer une clé « Apple Push Notifications service (APNs) » (fichier `.p8`, téléchargeable une seule fois). La déposer hors de `public/`, `chmod 600`, puis renseigner `APNS_TEAM_ID`, `APNS_KEY_ID`, `APNS_PRIVATE_KEY_FILE` dans `.env`.
 3. **Android** — sur l'hébergement, créer la clé hors de `public/` : `mkdir -p -m 700 ~/chessarena-secrets && php bin/web-push-key.php ~/chessarena-secrets/web-push.pem`, puis renseigner `WEB_PUSH_PRIVATE_KEY_FILE` (chemin absolu) dans `.env`. Aucun projet Firebase n'est nécessaire. La clé n'est pas affichée et n'est jamais remplacée ; en garder une copie.
 4. `php bin/check.php` : les lignes « Notifications iOS » et « Notifications Android » doivent passer à `[ OK ]`. Le contrôle signale notamment un curl sans HTTP/2 (indispensable pour Apple) : **non vérifié sur o2switch à ce jour**.

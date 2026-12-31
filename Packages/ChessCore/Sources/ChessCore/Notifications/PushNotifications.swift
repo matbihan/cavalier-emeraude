@@ -113,6 +113,17 @@ public struct PushPayload: Equatable, Sendable {
 /// Serveur de notifications d'Apple auquel le jeton appartient.
 public enum PushEnvironment: String, Codable, Sendable {
     case production, sandbox
+
+    /// Environnement inscrit dans le profil de signature de l'application (`embedded.mobileprovision`).
+    /// L'App Store retire ce profil : sans lui, le jeton vient du serveur de production.
+    public init(provisioningProfile: Data?) {
+        // Le profil est une liste de propriétés en clair dans une enveloppe signée, binaire.
+        let text = provisioningProfile.map { String(decoding: $0, as: UTF8.self) } ?? ""
+        let isDevelopment = text.range(
+            of: #"<key>aps-environment</key>\s*<string>development</string>"#, options: .regularExpression
+        ) != nil
+        self = isDevelopment ? .sandbox : .production
+    }
 }
 
 /// Corps de `PUT /me/devices` pour un appareil Apple.

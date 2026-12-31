@@ -104,6 +104,19 @@ import Testing
         #expect(body["families"] as? [String] == ["message", "friend", "challenge", "your_turn"])
     }
 
+    @Test(arguments: [("development", PushEnvironment.sandbox), ("production", .production)])
+    func `l'environnement suit le profil de signature`(value: String, expected: PushEnvironment) {
+        var profile = Data([0x30, 0x82, 0xFF, 0x00])
+        profile.append(Data("<dict>\n\t<key>aps-environment</key>\n\t<string>\(value)</string>\n</dict>".utf8))
+        profile.append(Data([0xFE, 0x80]))
+        #expect(PushEnvironment(provisioningProfile: profile) == expected)
+    }
+
+    @Test func `sans profil ou sans capacité Push, l'environnement est celui de production`() {
+        #expect(PushEnvironment(provisioningProfile: nil) == .production)
+        #expect(PushEnvironment(provisioningProfile: Data("<key>get-task-allow</key><true/>".utf8)) == .production)
+    }
+
     @Test func `aucune famille : appareil enregistré mais muet`() throws {
         let body = try json(PushDeviceRegistration(token: "ff", environment: .production, families: []))
         #expect(body["families"] as? [String] == [])

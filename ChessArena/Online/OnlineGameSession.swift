@@ -60,6 +60,12 @@ final class OnlineGameSession: Identifiable {
         tickTask?.cancel()
     }
 
+    /// Suspend la synchronisation (app en arrière-plan) : le serveur doit voir le joueur absent pour lui
+    /// notifier « à toi de jouer ». `resync()` la relance.
+    func pause() {
+        pollTask?.cancel()
+    }
+
     /// Relance immédiatement la synchronisation (retour de l'app au premier plan).
     func resync() {
         pollTask?.cancel()

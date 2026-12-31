@@ -323,6 +323,8 @@ struct RootView: View {
                 model.onlineSession?.resync()
                 model.engagement.refresh()
                 Task { await model.account.refresh() }
+            } else if scenePhase == .background {
+                model.onlineSession?.pause()
             }
         }
     }

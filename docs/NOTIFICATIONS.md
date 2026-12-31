@@ -5,7 +5,13 @@
 - **Android : reçues sur émulateur** (Pixel 6, Android 15, variante réduite `essai`, serveur local), application en
   arrière-plan puis processus arrêté : message, défi, « à toi de jouer », en 0,7 à 1 s ; le toucher d'un défi et d'un
   « à toi de jouer » ouvre le bon écran. Jamais essayé sur un vrai téléphone ni depuis o2switch.
-- **iOS : jamais envoyées à un vrai appareil**, il manque la clé APNs.
+- **iOS : vues sur simulateur** (iPhone 16e, iOS 26.1), contenus produits par le serveur mais remis par `simctl push`,
+  sans passer par Apple : demande d'ami, message, défi, partie par correspondance, « à toi de jouer ». **Reçue sur un
+  vrai iPhone** le 31/12/2026 : envoi de test depuis o2switch, version de développement (`sandbox`). Apple accepte la clé
+  en `production`, mais aucune version de l'App Store ne contient encore les notifications.
+
+L'application iOS déclare l'environnement APNs (`sandbox` ou `production`) d'après son profil de signature, pas d'après
+la configuration de compilation : une version *Release* installée depuis Xcode reçoit un jeton de développement.
 
 Tant qu'une clé n'est pas renseignée, le serveur annonce `push.ios = false` ou `push.android = false` et
 l'application ne demande aucune autorisation.

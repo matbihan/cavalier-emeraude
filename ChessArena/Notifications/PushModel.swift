@@ -46,13 +46,16 @@ final class PushModel {
     /// Les réglages ne s'affichent que si une notification peut réellement arriver.
     var isAvailable: Bool { account.isSignedIn && account.pushAvailable }
 
-    static var environment: PushEnvironment {
-        #if DEBUG
+    /// Dépend de la signature, pas de la configuration de compilation : une version *Release* installée
+    /// depuis Xcode reçoit un jeton de développement. Le simulateur n'a pas de profil.
+    static let environment: PushEnvironment = {
+        #if targetEnvironment(simulator)
         .sandbox
         #else
-        .production
+        PushEnvironment(provisioningProfile: Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision")
+            .flatMap { try? Data(contentsOf: $0) })
         #endif
-    }
+    }()
 
     /// Active ou coupe toutes les notifications distantes ; la première activation demande l'autorisation au système.
     func setEnabled(_ enabled: Bool) async {

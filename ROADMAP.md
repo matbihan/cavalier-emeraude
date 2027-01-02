@@ -16,6 +16,7 @@ Reste pour clore la phase :
 - Essai à deux iPhone sur le réseau réel (latence, bullet)
 - Réinitialisation du mot de passe par e-mail : faite (reste à constater la remise réelle chez o2switch)
 - Décision de licence Stockfish avant toute publication
+- Corrections de sécurité du 02/01/2027 (HTTPS forcé, sessions, limite par compte) : faites, à déployer sur o2switch
 
 ## Phase 3 — Progression ✅ (livrée le 28/12/2026)
 

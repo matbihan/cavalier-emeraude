@@ -15,7 +15,15 @@ final class RateLimiter
     {
     }
 
+    /** Compte un appel, ou le refuse si la limite est atteinte. */
     public function hit(string $bucket, int $max, int $windowMs): void
+    {
+        $this->check($bucket, $max, $windowMs);
+        $this->record($bucket);
+    }
+
+    /** Refuse si la limite est atteinte, sans compter cet appel. */
+    public function check(string $bucket, int $max, int $windowMs): void
     {
         $now = $this->clock->nowMs();
         $this->db->run('DELETE FROM rate_events WHERE at < ?', [$now - 3_600_000]);
@@ -23,6 +31,15 @@ final class RateLimiter
         if ((int) ($row['n'] ?? 0) >= $max) {
             throw new ApiError(429, 'too_many_requests', 'Trop de tentatives. Réessaie dans quelques minutes.');
         }
-        $this->db->run('INSERT INTO rate_events (bucket, at) VALUES (?, ?)', [$bucket, $now]);
+    }
+
+    public function record(string $bucket): void
+    {
+        $this->db->run('INSERT INTO rate_events (bucket, at) VALUES (?, ?)', [$bucket, $this->clock->nowMs()]);
+    }
+
+    public function clear(string $bucket): void
+    {
+        $this->db->run('DELETE FROM rate_events WHERE bucket = ?', [$bucket]);
     }
 }

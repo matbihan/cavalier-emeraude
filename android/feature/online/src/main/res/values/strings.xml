@@ -38,6 +38,11 @@
     <string name="online_action_verify_email">Vérifier mon adresse…</string>
     <string name="online_rating_no_game">Aucune partie</string>
     <string name="online_rating_record">%1$d V · %2$d N · %3$d D</string>
+    <string name="online_action_other_devices">Déconnecter mes autres appareils…</string>
+    <string name="online_other_devices_title">Déconnecter tes autres appareils ?</string>
+    <string name="online_other_devices_message">Ils devront se reconnecter et ne recevront plus tes notifications. Cet appareil reste connecté.</string>
+    <string name="online_other_devices_confirm">Déconnecter</string>
+    <string name="online_other_devices_done">Tes autres appareils sont déconnectés.</string>
     <string name="online_action_sign_out">Se déconnecter</string>
     <string name="online_action_delete_account">Supprimer mon compte…</string>
     <string name="online_account_footer">Classements Glicko-2 des parties classées. Le « ? » indique un classement provisoire. L\'avatar choisi ci-dessus est aussi celui que voient tes adversaires.</string>

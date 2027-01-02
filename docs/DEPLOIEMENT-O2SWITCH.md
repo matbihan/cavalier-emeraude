@@ -16,6 +16,13 @@
 
 **Mis à jour le 31/12/2026** avec les notifications distantes, la synchronisation de la progression et les parties par correspondance (commit `c13bcb0`) : 24 tables, `.env` inchangé, `/health` renvoie `progress: true` et `push` fermé (aucune clé). `check.php` : installation prête, quatre points d'attention (e-mails, révocation Apple, clés de notification iOS et Android). Contrôlé de l'extérieur sans rien écrire : routes protégées en 401, pages publiques en 200, `.env` en 403. `smoke.php` n'a pas été relancé (il laisse deux comptes et une partie en base) : aucune requête avec un compte n'a donc été essayée sur cette version en ligne. Retour arrière : dossier `~/sites/chessarena-server.avant-correspondance` ; base d'avant dans `~/chessarena-sauvegardes/base-2026-12-31.sql` (dossier en 700, contient des données de joueurs : à supprimer quand la version est éprouvée).
 
+**À déployer** (corrections de sécurité du 02/01/2027, pas encore en ligne) : 25 tables (`push_device_sessions` ajoutée par `migrate.php`), `/health` renverra `sessions: true`. Aussitôt après :
+
+1. `curl -sI https://chessarena.matthieu-lebihan.fr/api/v1/health` doit répondre 200 avec `strict-transport-security`. Un 301 vers la même adresse est une boucle : le relais de l'hébergeur n'annonce pas HTTPS au `.htaccess` ; retirer les règles « HTTPS obligatoire » et activer la redirection dans cPanel.
+2. `curl -sI http://chessarena.matthieu-lebihan.fr/assistance.html` doit répondre 301 vers `https://`.
+3. Vérifier que PHP voit l'adresse du joueur et non celle d'un relais (`REMOTE_ADDR`) : sinon la limite de 20 connexions par 10 minutes est partagée par tous les joueurs.
+4. Après une connexion Google ou Apple, `var/keys/` contient le fichier du fournisseur.
+
 À savoir : le pare-feu d'o2switch répond 429 à toute requête sans en-tête `User-Agent`. L'application et `smoke.php` en envoient un.
 
 Mettre à jour : reconstruire l'archive (`server/bin/package.sh`), l'envoyer dans `~/sites/`, `unzip -o` (le `.env` n'est pas dans l'archive, il est conservé), puis `php bin/migrate.php && php bin/check.php`.
@@ -134,6 +141,7 @@ Signe que le plafond est atteint : erreurs 503 ou 508, ou site lent dès quelque
 | 404 sur `/api/v1/health` | La racine du document ne pointe pas sur `public/`, ou la réécriture d'URL est inactive | Corriger la racine (étape 2) ; vérifier que `public/.htaccess` est bien présent (fichier caché) |
 | 403 partout | Droits des dossiers, ou règle d'un `.htaccess` refusée par le serveur web | Dossiers en 755, fichiers en 644 ; lire le journal d'erreurs de cPanel |
 | 500 dès la première requête | Directive `.htaccess` non acceptée | Journal d'erreurs de cPanel ; retirer la ligne signalée |
+| Redirection sans fin vers `https://` | Le relais de l'hébergeur ne transmet ni `HTTPS` ni `X-Forwarded-Proto` | Retirer les règles « HTTPS obligatoire » de `public/.htaccess` et activer la redirection dans cPanel |
 | 503 « Service momentanément indisponible » | `.env` absent ou base injoignable | `php bin/check.php` |
 | 401 sur toutes les requêtes authentifiées | En-tête `Authorization` non transmis | Vérifier la ligne `HTTP_AUTHORIZATION` de `public/.htaccess` ; sinon demander au support |
 | Certificat HTTPS non renouvelé | Dossier `.well-known` bloqué | `public/.htaccess` le laisse déjà passer ; vérifier qu'il n'a pas été modifié |

@@ -102,7 +102,7 @@ cd server && composer install && vendor/bin/phpunit tests
 
 - `ChessCore` : 116 tests — perft sur 6 positions de référence, FEN, roque, prise en passant, promotion, SAN, mat, pat, répétitions, règles des 50/75 coups, matériel insuffisant, PGN, pendule ; et pour la phase 3 : lignes d'entraînement, validité des 160 problèmes et des leçons, bilan d'analyse, ouvertures, progression ; et pour la phase 4 : succès, missions du jour, séries de jours complets ; et pour la phase 5 : phases de jeu, relevé des erreurs, faiblesses du coach, construction de la séance.
 - `StockfishKit` : 6 tests — analyse des lignes UCI, mat en 1, MultiPV, niveau 0, position matée, annulation.
-- `server` : 121 tests — règles côté serveur (perft sur les mêmes positions de référence), Glicko-2 (exemple de l'article de Glickman), et API de bout en bout : comptes, appariement, coups, pendule, chute du drapeau, nulles, abandon, revanche, invitations, classement, suppression de compte ; et pour la phase 4 : amis, messages, défis, boîte de réception, tournois (appariements, exempts, forfaits, départage), blocage et signalement. Les 37 tests des phases 1 à 3 passent sur SQLite et sur MariaDB 11.4 ; la suite complète passe sur SQLite et sur MySQL 9.1 (dernière relance sur MySQL avant l'ajout du refus de revanche entre joueurs bloqués, vérifié sur SQLite seulement), et de nouveau en entier sur MariaDB 11.4 le 31/12/2026 (121 tests), synchronisation et parties par correspondance comprises. Pour MySQL ou MariaDB :
+- `server` : 130 tests — règles côté serveur (perft sur les mêmes positions de référence), Glicko-2 (exemple de l'article de Glickman), et API de bout en bout : comptes, appariement, coups, pendule, chute du drapeau, nulles, abandon, revanche, invitations, classement, suppression de compte ; et pour la phase 4 : amis, messages, défis, boîte de réception, tournois (appariements, exempts, forfaits, départage), blocage et signalement. Les 37 tests des phases 1 à 3 passent sur SQLite et sur MariaDB 11.4 ; la suite complète passe sur SQLite et sur MySQL 9.1 (dernière relance sur MySQL avant l'ajout du refus de revanche entre joueurs bloqués, vérifié sur SQLite seulement), et de nouveau en entier sur MariaDB 11.4 le 31/12/2026 (121 tests), puis le 02/01/2027 (130 tests), synchronisation, parties par correspondance et sessions comprises. Pour MySQL ou MariaDB :
 
 ```bash
 TEST_DATABASE_DSN='mysql:host=127.0.0.1;dbname=base_jetable;charset=utf8mb4' TEST_DATABASE_USER=… TEST_DATABASE_PASSWORD=… vendor/bin/phpunit tests
@@ -161,7 +161,7 @@ Application (réglage de compilation Xcode, injecté dans `Config/Info.plist`) :
 | --- | --- | --- |
 | `CHESSARENA_API_BASE_URL` | Adresse du serveur, sans `/api/v1` | `https://chessarena.matthieu-lebihan.fr` (les deux configurations) |
 | `CHESSARENA_GOOGLE_CLIENT_ID` | ID client OAuth Google de type iOS. Vide : bouton Google masqué | ID du projet `chessarena-519117` |
-| `CHESSARENA_SOURCE_URL` | Adresse `https` du dépôt public du code source, affichée dans les licences. Vide : lien masqué | vide |
+| `CHESSARENA_SOURCE_URL` | Adresse `https` du dépôt public du code source, affichée dans les licences. Vide : lien masqué | `https://github.com/matbihan/cavalier-emeraude` |
 
 ## Structure
 

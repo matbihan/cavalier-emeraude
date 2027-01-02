@@ -1,6 +1,6 @@
 # Tâches ChessArena
 
-Mis à jour le 31/12/2026. Légende : ✅ fait et vérifié · 🟡 fait, vérification partielle · ⬜ à faire.
+Mis à jour le 02/01/2027. Légende : ✅ fait et vérifié · 🟡 fait, vérification partielle · ⬜ à faire.
 
 ## Phase 1 — MVP jouable
 
@@ -352,7 +352,7 @@ Contrat : `docs/NOTIFICATIONS.md`. Serveur d'o2switch à jour depuis le 31/12/20
 - ✅ Défaut corrigé pendant l'essai : sur Android, seules les notifications de message s'affichaient. `ResourceTexts` formatait les textes lus sans argument et échouait sur « %1$s », ce que les tests unitaires ne voyaient pas
 - 🟡 Demande d'ami, ami accepté et défi accepté : même chemin que le défi, couverts par les tests, non vus à l'écran. Vrai téléphone Android : non essayé
 - ⬜ Avec l'éditeur : clé Web Push à créer sur o2switch ; réglages sur o2switch puis `migrate` et `check` ; `aps-environment` de l'archive à contrôler ; déclarations de confidentialité des deux boutiques (identifiant de l'appareil) ; iOS 1.0.1 et Android version 3
-- 🟡 Limite connue : après une session expirée (401), l'appareil reste enregistré côté serveur jusqu'à la prochaine connexion ou jusqu'à ce que son jeton soit périmé
+- ✅ Une session fermée ou expirée n'est plus prévenue : corrigé le 02/01/2027, voir « Corrections de sécurité »
 
 ### Synchronisation de la progression (31/12/2026)
 
@@ -408,3 +408,17 @@ Contenu : progression synchronisée et parties par correspondance. Les notificat
 - ✅ Code actuel (progression synchronisée, correspondance) construit en *Release* et installé par-dessus la version en place sur un iPhone 17 Pro : 1.0.0 (2), vrai serveur, application lancée et toujours active huit secondes plus tard. Signée sans `aps-environment`, la capacité Push n'étant pas activée chez Apple
 - ✅ Confirmé par l'éditeur sur le téléphone le 31/12/2026 : affichage correct (points demandés : données conservées, « Progression synchronisée », bouton « Parties par correspondance »)
 - ⬜ Partie par correspondance jouée entre deux vrais téléphones
+
+### Corrections de sécurité (02/01/2027), à déployer
+
+Serveur : pas encore en ligne. Applications : partiront avec les prochaines versions ; celles déjà publiées n'ont rien à changer.
+
+- ✅ HTTPS forcé : `http://` renvoyé en 301 vers `https://` (lectures) ou refusé en 403 (autres requêtes), `.well-known` excepté ; en-tête `Strict-Transport-Security`. Règles essayées dans un Apache local, en clair, en TLS et derrière un relais simulé
+- ✅ Notifications liées à la session : plus rien n'est envoyé après déconnexion, changement de mot de passe ou expiration
+- ✅ Sessions fermées après 180 jours sans usage ; « Déconnecter mes autres appareils… » dans le profil (iOS et Android), affiché seulement si le serveur l'annonce. Essayé sur simulateur et émulateur avec un serveur local : l'autre session passe de 200 à 401, celle de l'appareil reste ouverte
+- ✅ 10 mots de passe refusés par quart d'heure et par compte, quelles que soient les adresses IP ; même réponse et même durée pour une adresse inconnue (208 et 209 ms mesurées, contre 210 et 0 avant)
+- ✅ Lien vers le code source dans l'écran des licences des deux applications, vu à l'écran
+- ✅ Clés publiques d'Apple et de Google gardées dans `var/keys/` au lieu du dossier temporaire partagé
+- ✅ Tests : serveur 130 (SQLite et MariaDB 11.4), Swift 118, Android 321 ; constructions iOS et Android
+- 🟡 Non vus : comportement derrière le relais d'o2switch, notification réellement retenue par Apple ou Google (couvert par les tests avec un envoi simulé), mise en cache des clés avec une vraie connexion Google ou Apple
+- ⬜ Avec l'éditeur : déploiement, puis les quatre contrôles de `docs/DEPLOIEMENT-O2SWITCH.md`

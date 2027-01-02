@@ -21,6 +21,8 @@ use ChessArena\Support\SystemClock;
 use ChessArena\Web\LegalPages;
 
 header('X-Content-Type-Options: nosniff');
+// Ignoré par les navigateurs en HTTP : sans effet sur le serveur de développement.
+header('Strict-Transport-Security: max-age=31536000');
 
 // Pages publiques (confidentialité, assistance) : servies en HTML, sans base de données.
 $page = LegalPages::PATHS[(string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH)] ?? null;
@@ -60,7 +62,7 @@ try {
     $clock = new SystemClock();
     // Connexion avec Google : ouverte seulement si au moins un identifiant client OAuth est renseigné.
     $googleClientIds = array_values(array_filter(array_map('trim', explode(',', $config->get('GOOGLE_CLIENT_IDS')))));
-    $keyCache = static fn (string $provider): string => sys_get_temp_dir() . "/chessarena-$provider-keys-" . substr(hash('sha256', $root), 0, 12) . '.json';
+    $keyCache = static fn (string $provider): string => "$root/var/keys/$provider.json";
     $google = OidcIdTokenVerifier::google($googleClientIds, OidcIdTokenVerifier::remoteKeys(OidcIdTokenVerifier::GOOGLE_KEYS_URL, $keyCache('google'), $clock), $clock);
     // « Se connecter avec Apple » : ouverte si l'identifiant de bundle de l'application est renseigné.
     $appleClientIds = array_values(array_filter(array_map('trim', explode(',', $config->get('APPLE_CLIENT_IDS')))));

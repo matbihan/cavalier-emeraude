@@ -121,6 +121,7 @@ final class EmailAndHistoryTest extends TestCase
     public function testForgottenPasswordIsResetWithTheCode(): void
     {
         $old = $this->signUp('alice');
+        $this->call('PUT', '/me/devices', ['platform' => 'ios', 'token' => 'aa', 'families' => ['message']], $old);
         $sentBefore = count($this->mailer->sent);
 
         // Adresse inconnue : même réponse, aucun message.
@@ -144,6 +145,7 @@ final class EmailAndHistoryTest extends TestCase
         $this->call('GET', '/me', [], $reset['token']);
         // Les anciennes sessions sont fermées, l'ancien mot de passe ne vaut plus rien.
         $this->call('GET', '/me', [], $old, 401);
+        self::assertNull($this->db->one('SELECT token_hash FROM push_devices'), 'Un appareil perdu ne reçoit plus le début des messages.');
         $this->call('POST', '/auth/login', ['email' => 'alice@example.test', 'password' => 'secret-alice-123'], null, 401);
         $this->call('POST', '/auth/login', ['email' => 'alice@example.test', 'password' => $new]);
         // Le code ne sert qu'une fois.

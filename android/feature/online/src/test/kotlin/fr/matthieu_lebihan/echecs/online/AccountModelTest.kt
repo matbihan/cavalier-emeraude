@@ -79,6 +79,23 @@ class AccountModelTest {
     }
 
     @Test
+    fun `fermer les autres sessions garde celle de cet appareil`() = runBlocking {
+        api.on("GET /health") { json(HealthResponse("ok", sessions = true)) }
+        api.on("POST /auth/logout-others") { json(OkResponse(true)) }
+        val tokens = MemoryTokenStore("jeton")
+        val account = AccountModel(server.client(), tokens)
+        assertFalse("Masqué tant que le serveur ne l'annonce pas", account.sessionsAvailable)
+        account.refreshCapabilities()
+        assertTrue(account.sessionsAvailable)
+
+        account.signOutOtherDevices()
+
+        assertEquals("Bearer jeton", api.authorizations["POST /auth/logout-others"])
+        assertTrue(account.isSignedIn)
+        assertEquals("jeton", tokens.load())
+    }
+
+    @Test
     fun `une session refusee par le serveur deconnecte et efface le jeton`() = runBlocking {
         api.on("GET /me") { apiError(401, "unauthenticated", "Session expirée.") }
         val tokens = MemoryTokenStore("jeton-perime")

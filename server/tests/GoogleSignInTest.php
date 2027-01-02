@@ -215,4 +215,25 @@ final class GoogleSignInTest extends TestCase
         $this->call('POST', '/me/delete', ['password' => 'wrong-password'], $registered['token'], 403);
         $this->call('POST', '/me/delete', ['password' => 'secret-bob-123'], $registered['token']);
     }
+
+    public function testProviderKeysAreCachedInTheirOwnFolder(): void
+    {
+        $folder = sys_get_temp_dir() . '/chessarena-test-' . bin2hex(random_bytes(6));
+        $calls = 0;
+        $keys = OidcIdTokenVerifier::remoteKeys('https://exemple.test/cles', "$folder/google.json", $this->clock, function () use (&$calls): string {
+            $calls++;
+
+            return (string) json_encode(['keys' => [['kty' => 'RSA', 'kid' => 'key-1'] + $this->keys['key-1']]]);
+        });
+        try {
+            self::assertSame(['key-1' => $this->keys['key-1']], $keys(false));
+            self::assertSame(0o700, fileperms($folder) & 0o777);
+            self::assertSame(['key-1' => $this->keys['key-1']], $keys(false));
+            self::assertSame(1, $calls, 'Relues depuis le cache.');
+        } finally {
+            @unlink("$folder/google.json");
+            @rmdir($folder);
+        }
+        self::assertStringNotContainsString('sys_get_temp_dir', (string) file_get_contents(dirname(__DIR__) . '/public/index.php'));
+    }
 }

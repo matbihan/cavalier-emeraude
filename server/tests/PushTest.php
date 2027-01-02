@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChessArena\Tests;
 
 use ChessArena\Kernel;
+use ChessArena\Service\SessionService;
 use ChessArena\Push\ApnsSender;
 use ChessArena\Push\CredentialCache;
 use ChessArena\Push\PushDevice;
@@ -386,6 +387,69 @@ final class PushTest extends TestCase
         $this->device($b, 'jeton-bruno');
         $this->call('POST', '/me/delete', ['password' => 'secret-bruno-123'], $b);
         self::assertSame([], $this->db->all('SELECT * FROM push_devices'));
+    }
+
+    private function login(string $name): string
+    {
+        return $this->call('POST', '/auth/login', ['email' => "$name@example.test", 'password' => "secret-$name-123"])['token'];
+    }
+
+    /** @return list<string> jetons des appareils de bruno prévenus par un message d'alice */
+    private function notified(string $alice): array
+    {
+        $this->ios->sent = [];
+        $this->call('POST', '/friends/' . $this->ids['bruno'] . '/messages', ['body' => 'Coucou'], $alice);
+
+        $tokens = array_column($this->ios->sent, 'token');
+        sort($tokens);
+
+        return $tokens;
+    }
+
+    public function testAClosedSessionNoLongerNotifiesItsDevice(): void
+    {
+        [$a, $phone] = $this->friends();
+        $tablet = $this->login('bruno');
+        $this->device($phone, 'aa', 'ios');
+        $this->device($tablet, 'bb', 'ios');
+        self::assertSame(['aa', 'bb'], $this->notified($a));
+
+        $this->call('POST', '/auth/logout-others', [], $tablet);
+        self::assertSame(['bb'], $this->notified($a));
+        // Déconnexion sans retrait préalable de l'appareil.
+        $this->call('POST', '/auth/logout', [], $tablet);
+        self::assertSame([], $this->notified($a));
+        self::assertSame(0, (int) $this->db->one('SELECT COUNT(*) AS n FROM push_device_sessions')['n']);
+    }
+
+    public function testADeviceFollowsItsLatestSession(): void
+    {
+        [$a, $old] = $this->friends();
+        $this->device($old, 'aa', 'ios');
+        $new = $this->login('bruno');
+        $this->device($new, 'aa', 'ios');
+        $this->call('POST', '/auth/logout', [], $old);
+        self::assertSame(['aa'], $this->notified($a));
+    }
+
+    public function testAnExpiredSessionNoLongerNotifiesItsDevice(): void
+    {
+        [$a, $b] = $this->friends();
+        $this->device($b, 'aa', 'ios');
+        $this->clock->advance(intdiv(SessionService::IDLE_LIFETIME_MS, 2) + 1);
+        self::assertSame(['aa'], $this->notified($a));
+        $this->clock->advance(intdiv(SessionService::IDLE_LIFETIME_MS, 2));
+        self::assertSame([], $this->notified($a));
+    }
+
+    public function testADeviceRegisteredBeforeTheLinkIsKeptUntilSessionsAreClosed(): void
+    {
+        [$a, $b] = $this->friends();
+        $this->device($b, 'aa', 'ios');
+        $this->db->run('DELETE FROM push_device_sessions');
+        self::assertSame(['aa'], $this->notified($a));
+        $this->call('POST', '/auth/logout-others', [], $b);
+        self::assertSame([], $this->notified($a));
     }
 
     public function testNothingLeavesBeforeDelivery(): void

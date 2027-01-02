@@ -12,9 +12,13 @@ use ChessArena\Support\Database;
 use ChessArena\Support\Ids;
 use PDOException;
 
-/** Comptes, mots de passe et jetons d'accès. */
+/** Comptes et mots de passe ; les sessions sont tenues par {@see SessionService}. */
 final class AuthService
 {
+    /** Mots de passe refusés tolérés sur un même compte par fenêtre, quelles que soient les adresses IP. */
+    public const MAX_LOGIN_FAILURES = 10;
+    public const LOGIN_FAILURE_WINDOW_MS = 900_000;
+
     public function __construct(
         private Database $db,
         private Clock $clock,
@@ -24,6 +28,7 @@ final class AuthService
         private IdTokenVerifier $google,
         private IdTokenVerifier $apple,
         private AppleTokenClient $appleTokens,
+        private SessionService $sessions,
     ) {
     }
 
@@ -56,20 +61,34 @@ final class AuthService
         }
         $this->emailCodes->sendVerificationQuietly($id);
 
-        return ['token' => $this->issueToken($id), 'user' => $this->privateProfile($id)];
+        return ['token' => $this->sessions->open($id), 'user' => $this->privateProfile($id)];
     }
 
     /** @return array{token: string, user: array<string, mixed>} */
     public function login(string $email, string $password, string $ip): array
     {
         $this->limiter->hit('login:' . $ip, 20, 600_000);
-        $user = $this->db->one('SELECT id, password_hash FROM users WHERE email = ? AND deleted_at IS NULL', [strtolower(trim($email))]);
-        // Même message dans les deux cas : on ne révèle pas si l'adresse est connue.
-        if ($user === null || !password_verify($password, (string) $user['password_hash'])) {
+        $email = strtolower(trim($email));
+        $failures = 'login-fail:' . hash('sha256', $email);
+        $this->limiter->check($failures, self::MAX_LOGIN_FAILURES, self::LOGIN_FAILURE_WINDOW_MS);
+        $user = $this->db->one('SELECT id, password_hash FROM users WHERE email = ? AND deleted_at IS NULL', [$email]);
+        // Même message, même limite et même durée dans tous les cas : on ne révèle pas si l'adresse est connue.
+        $known = $user !== null && $user['password_hash'] !== null;
+        $matches = password_verify($password, $known ? (string) $user['password_hash'] : self::decoyHash());
+        if (!$known || !$matches) {
+            $this->limiter->record($failures);
             throw new ApiError(401, 'invalid_credentials', 'Adresse e-mail ou mot de passe incorrect.');
         }
 
-        return ['token' => $this->issueToken($user['id']), 'user' => $this->privateProfile($user['id'])];
+        $this->limiter->clear($failures);
+
+        return ['token' => $this->sessions->open($user['id']), 'user' => $this->privateProfile($user['id'])];
+    }
+
+    /** Empreinte bcrypt qui ne correspond à aucun mot de passe connu, du même coût que les vraies. */
+    private static function decoyHash(): string
+    {
+        return sprintf('$2y$%02d$', PASSWORD_BCRYPT_DEFAULT_COST) . str_repeat('.', 53);
     }
 
     public function googleAvailable(): bool
@@ -140,7 +159,7 @@ final class AuthService
                     // Personne n'a prouvé posséder cette adresse ici : le mot de passe a pu être posé par un tiers.
                     // On le retire et on ferme les sessions ouvertes avant de rattacher le compte à son propriétaire.
                     $this->db->run('UPDATE users SET password_hash = NULL WHERE id = ?', [$userId]);
-                    $this->db->run('DELETE FROM tokens WHERE user_id = ?', [$userId]);
+                    $this->sessions->closeAll($userId);
                 }
                 $created = false;
             } else {
@@ -162,7 +181,7 @@ final class AuthService
             return [$userId, $created];
         });
 
-        return ['token' => $this->issueToken($userId), 'user' => $this->privateProfile($userId), 'created' => $created];
+        return ['token' => $this->sessions->open($userId), 'user' => $this->privateProfile($userId), 'created' => $created];
     }
 
     /** Pseudo libre tiré du nom transmis par le fournisseur : lettres et chiffres seulement, suffixe numérique si déjà pris. */
@@ -184,7 +203,7 @@ final class AuthService
 
     /**
      * Remplace le mot de passe après un code de réinitialisation valide.
-     * Toutes les sessions ouvertes sont fermées ; une nouvelle est rendue.
+     * Toutes les sessions ouvertes sont fermées, leurs appareils ne reçoivent plus de notifications ; une nouvelle est rendue.
      *
      * @return array{token: string, user: array<string, mixed>}
      */
@@ -193,37 +212,9 @@ final class AuthService
         self::assertPassword($password);
         $userId = $this->emailCodes->confirmReset($email, $code, $ip);
         $this->db->run('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($password, PASSWORD_DEFAULT), $userId]);
-        $this->db->run('DELETE FROM tokens WHERE user_id = ?', [$userId]);
+        $this->sessions->closeAll($userId);
 
-        return ['token' => $this->issueToken($userId), 'user' => $this->privateProfile($userId)];
-    }
-
-    /** Retourne l'identifiant de l'utilisateur porteur du jeton. */
-    public function authenticate(?string $token): string
-    {
-        if ($token === null || $token === '') {
-            throw new ApiError(401, 'unauthenticated', 'Connexion requise.');
-        }
-        $hash = hash('sha256', $token);
-        $row = $this->db->one(
-            'SELECT t.user_id, t.last_used_at FROM tokens t JOIN users u ON u.id = t.user_id
-             WHERE t.token_hash = ? AND u.deleted_at IS NULL',
-            [$hash],
-        );
-        if ($row === null) {
-            throw new ApiError(401, 'unauthenticated', 'Session expirée. Reconnecte-toi.');
-        }
-        $now = $this->clock->nowMs();
-        if ($now - (int) $row['last_used_at'] > 3_600_000) {
-            $this->db->run('UPDATE tokens SET last_used_at = ? WHERE token_hash = ?', [$now, $hash]);
-        }
-
-        return $row['user_id'];
-    }
-
-    public function logout(string $token): void
-    {
-        $this->db->run('DELETE FROM tokens WHERE token_hash = ?', [hash('sha256', $token)]);
+        return ['token' => $this->sessions->open($userId), 'user' => $this->privateProfile($userId)];
     }
 
     /** @return array<string, mixed> */
@@ -272,7 +263,7 @@ final class AuthService
                  avatar = 'person.fill', deleted_at = ? WHERE id = ?",
                 [$this->clock->nowMs(), $userId],
             );
-            $this->db->run('DELETE FROM tokens WHERE user_id = ?', [$userId]);
+            $this->sessions->closeAll($userId);
             $this->db->run('DELETE FROM user_identities WHERE user_id = ?', [$userId]);
             $this->db->run('DELETE FROM ratings WHERE user_id = ?', [$userId]);
             $this->emailCodes->purgeUser($userId);
@@ -322,15 +313,5 @@ final class AuthService
         if (!preg_match('/^[\p{L}\p{N}_-]{3,20}$/u', $username)) {
             throw new ApiError(422, 'invalid_username', 'Le pseudo doit contenir 3 à 20 lettres, chiffres, tirets ou tirets bas.');
         }
-    }
-
-    private function issueToken(string $userId): string
-    {
-        $token = bin2hex(random_bytes(32));
-        $now = $this->clock->nowMs();
-        $this->db->run('INSERT INTO tokens (token_hash, user_id, created_at, last_used_at) VALUES (?, ?, ?, ?)',
-            [hash('sha256', $token), $userId, $now, $now]);
-
-        return $token;
     }
 }

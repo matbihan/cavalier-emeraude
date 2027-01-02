@@ -118,12 +118,16 @@ final class OidcIdTokenVerifier implements IdTokenVerifier
 
     /**
      * Lecteur des clés publiques d'un fournisseur avec cache sur disque (6 h).
+     * Le fichier décide de qui peut se connecter : il doit rester dans un dossier que nul autre compte n'écrit.
      *
+     * @param (Closure(string): ?string)|null $fetch lecture d'une adresse, pour les tests
      * @return Closure(bool): array<string, array{n: string, e: string}>
      */
-    public static function remoteKeys(string $url, string $cacheFile, Clock $clock): Closure
+    public static function remoteKeys(string $url, string $cacheFile, Clock $clock, ?Closure $fetch = null): Closure
     {
-        return static function (bool $refresh) use ($url, $cacheFile, $clock): array {
+        $fetch ??= self::fetch(...);
+
+        return static function (bool $refresh) use ($url, $cacheFile, $clock, $fetch): array {
             $now = intdiv($clock->nowMs(), 1000);
             $cached = is_file($cacheFile) ? json_decode((string) file_get_contents($cacheFile), true) : null;
             if (!$refresh && is_array($cached) && ($cached['at'] ?? 0) + 21_600 > $now) {
@@ -133,7 +137,7 @@ final class OidcIdTokenVerifier implements IdTokenVerifier
             if ($refresh && is_array($cached) && ($cached['at'] ?? 0) + 60 > $now) {
                 return $cached['keys'];
             }
-            $raw = self::fetch($url);
+            $raw = $fetch($url);
             $keys = [];
             foreach ((json_decode((string) $raw, true)['keys'] ?? []) as $jwk) {
                 if (($jwk['kty'] ?? '') === 'RSA' && isset($jwk['kid'], $jwk['n'], $jwk['e'])) {
@@ -143,6 +147,7 @@ final class OidcIdTokenVerifier implements IdTokenVerifier
             if ($keys === []) {
                 return is_array($cached) ? $cached['keys'] : [];
             }
+            is_dir(dirname($cacheFile)) || @mkdir(dirname($cacheFile), 0o700, true);
             @file_put_contents($cacheFile, json_encode(['at' => $now, 'keys' => $keys]), LOCK_EX);
 
             return $keys;

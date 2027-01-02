@@ -44,6 +44,9 @@ class OnlineApi(
 
     // Compte
     suspend fun logout(): OkResponse = request("POST", "/auth/logout")
+
+    /** Ferme toutes les autres sessions du compte. */
+    suspend fun logoutOthers(): OkResponse = request("POST", "/auth/logout-others")
     suspend fun me(): MeResponse = request("GET", "/me")
     suspend fun updateProfile(username: String? = null, avatar: String? = null): UserEnvelope =
         request("PATCH", "/me", body = JsonBody.of(ProfileUpdateRequest(username, avatar)))

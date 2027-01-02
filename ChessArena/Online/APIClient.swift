@@ -195,6 +195,8 @@ nonisolated struct HealthResponse: Codable, Sendable {
     let push: Push?
     /// Le serveur sait-il garder la progression du joueur ? Absent sur un serveur plus ancien.
     let progress: Bool?
+    /// Le serveur sait-il fermer les autres sessions du compte ? Absent sur un serveur plus ancien.
+    let sessions: Bool?
 
     struct Push: Codable, Sendable {
         let ios: Bool?

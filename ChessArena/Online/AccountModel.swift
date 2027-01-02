@@ -20,6 +20,8 @@ final class AccountModel {
     private(set) var pushAvailable = false
     /// Le serveur sait-il garder la progression du joueur ? Même règle.
     private(set) var progressAvailable = false
+    /// Le serveur sait-il fermer les autres sessions du compte ? Même règle.
+    private(set) var sessionsAvailable = false
     /// Appelé avant la déconnexion, tant que la session est encore valable (retrait de l'appareil des notifications).
     @ObservationIgnored var beforeSignOut: () async -> Void = {}
     /// Appelé après la suppression définitive du compte.
@@ -72,6 +74,7 @@ final class AccountModel {
             appleAvailable = health.apple ?? false
             pushAvailable = health.push?.ios ?? false
             progressAvailable = health.progress ?? false
+            sessionsAvailable = health.sessions ?? false
         }
     }
 
@@ -148,6 +151,11 @@ final class AccountModel {
         await beforeSignOut()
         let _: OKResponse? = try? await request("POST", "/auth/logout")
         clearSession()
+    }
+
+    /// Ferme toutes les autres sessions du compte ; celle de cet appareil reste ouverte.
+    func signOutOtherDevices() async throws {
+        let _: OKResponse = try await request("POST", "/auth/logout-others")
     }
 
     func updateProfile(username: String? = nil, avatar: String? = nil) async throws {

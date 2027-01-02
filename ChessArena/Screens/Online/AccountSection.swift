@@ -53,6 +53,7 @@ struct AccountSection: View {
                     }
                 }
                 if model.sync.isAvailable { SyncStatusRow(sync: model.sync) }
+                if account.sessionsAvailable { OtherDevicesRow() }
                 Button("Se déconnecter") {
                     Task { await account.signOut() }
                 }
@@ -95,6 +96,42 @@ struct AccountSection: View {
         .onChange(of: settings.avatarSymbol) { _, symbol in
             guard account.user != nil else { return }
             Task { try? await account.updateProfile(avatar: symbol) }
+        }
+    }
+}
+
+/// Ferme les sessions des autres appareils du compte (téléphone perdu, vendu ou prêté), après confirmation.
+private struct OtherDevicesRow: View {
+    @Environment(AccountModel.self) private var account
+
+    @State private var isConfirming = false
+    @State private var isWorking = false
+    @State private var resultMessage: String?
+
+    var body: some View {
+        Button("Déconnecter mes autres appareils…") { isConfirming = true }
+            .disabled(isWorking)
+            .alert("Déconnecter tes autres appareils ?", isPresented: $isConfirming) {
+                Button("Déconnecter", role: .destructive) { Task { await signOutOthers() } }
+                Button("Annuler", role: .cancel) {}
+            } message: {
+                Text("Ils devront se reconnecter et ne recevront plus tes notifications. Cet appareil reste connecté.")
+            }
+        if let resultMessage {
+            Text(verbatim: resultMessage)
+                .font(.footnote)
+                .foregroundStyle(Theme.textSecondary)
+        }
+    }
+
+    private func signOutOthers() async {
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            try await account.signOutOtherDevices()
+            resultMessage = String(localized: "Tes autres appareils sont déconnectés.")
+        } catch {
+            resultMessage = (error as? APIError)?.message ?? APIError.unreachable.message
         }
     }
 }

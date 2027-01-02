@@ -21,6 +21,7 @@ use ChessArena\Service\ModerationService;
 use ChessArena\Service\ProgressService;
 use ChessArena\Service\RateLimiter;
 use ChessArena\Service\RatingService;
+use ChessArena\Service\SessionService;
 use ChessArena\Service\SocialService;
 use ChessArena\Service\TournamentService;
 use ChessArena\Support\ApiError;
@@ -38,6 +39,7 @@ final class Kernel
 
     private RatingService $ratings;
     private AuthService $auth;
+    private SessionService $sessions;
     private EmailCodeService $emailCodes;
     private GameService $games;
     private MatchmakingService $matchmaking;
@@ -58,11 +60,13 @@ final class Kernel
         $this->progress = new ProgressService($db, $clock);
         // Sans transport fourni (tests), les messages restent en mémoire.
         $this->emailCodes = new EmailCodeService($db, $clock, $mailer ?? new ArrayMailer(), $limiter);
+        $this->sessions = new SessionService($db, $clock);
         $this->auth = new AuthService($db, $clock, $this->ratings, $limiter, $this->emailCodes,
             // Sans vérificateur fourni, la connexion avec Google ou avec Apple est fermée.
             $google ?? OidcIdTokenVerifier::google([], static fn (): array => [], $clock),
             $apple ?? OidcIdTokenVerifier::apple([], static fn (): array => [], $clock),
-            $appleTokens ?? AppleTokenClient::closed($clock));
+            $appleTokens ?? AppleTokenClient::closed($clock),
+            $this->sessions);
         $this->push = new PushService($db, $clock, $pushSenders);
         $this->games = new GameService($db, $clock, $this->ratings, $this->push);
         $this->moderation = new ModerationService($db, $clock, $limiter);
@@ -125,7 +129,7 @@ final class Kernel
         // Routes publiques.
         switch (true) {
             case $route === 'GET /health':
-                return ['status' => 'ok', 'apiVersion' => self::API_VERSION, 'longPollSeconds' => $this->longPollSeconds, 'email' => $this->emailCodes->isAvailable(), 'google' => $this->auth->googleAvailable(), 'apple' => $this->auth->appleAvailable(), 'push' => $this->push->availability(), 'progress' => true];
+                return ['status' => 'ok', 'apiVersion' => self::API_VERSION, 'longPollSeconds' => $this->longPollSeconds, 'email' => $this->emailCodes->isAvailable(), 'google' => $this->auth->googleAvailable(), 'apple' => $this->auth->appleAvailable(), 'push' => $this->push->availability(), 'progress' => true, 'sessions' => true];
             case $route === 'POST /auth/register':
                 return $this->auth->register(self::str($body, 'email'), self::str($body, 'username'), self::str($body, 'password'), $ip);
             case $route === 'POST /auth/login':
@@ -147,13 +151,17 @@ final class Kernel
                 return $this->auth->resetPassword(self::str($body, 'email'), self::str($body, 'code'), self::str($body, 'password'), $ip);
         }
 
-        $userId = $this->auth->authenticate($token);
+        $userId = $this->sessions->authenticate($token);
         $this->social->touch($userId);
         $id = '([a-z0-9]{6,16})';
 
         switch (true) {
             case $route === 'POST /auth/logout':
-                $this->auth->logout((string) $token);
+                $this->sessions->close((string) $token);
+
+                return ['ok' => true];
+            case $route === 'POST /auth/logout-others':
+                $this->sessions->closeAll($userId, (string) $token);
 
                 return ['ok' => true];
             case $route === 'GET /me':
@@ -197,6 +205,7 @@ final class Kernel
                 $this->push->register(
                     $userId, is_string($body['token'] ?? null) ? $body['token'] : '', is_string($body['platform'] ?? null) ? $body['platform'] : '',
                     is_string($body['environment'] ?? null) ? $body['environment'] : '', $body['families'] ?? null, $body['keys'] ?? null,
+                    SessionService::hash((string) $token),
                 );
 
                 return ['ok' => true];

@@ -129,8 +129,8 @@ if ($webPushFile === '') {
 } else {
     $report((fileperms($webPushFile) & 0o077) === 0 ? 'ok' : 'warn', 'Notifications Android', (fileperms($webPushFile) & 0o077) === 0 ? 'clé Web Push lisible' : 'clé Web Push lisible par d\'autres comptes : chmod 600');
 }
-if ($apnsFile !== '' && !is_writable(is_dir($root . '/var') ? $root . '/var' : $root)) {
-    $report('warn', 'Dossier var/', "non inscriptible : le jeton d'accès d'Apple ne sera pas gardé d'une requête à l'autre (envois plus lents, refus possibles d'Apple)");
+if (($apnsFile !== '' || $googleIds !== [] || $appleIds !== []) && !is_writable(is_dir($root . '/var') ? $root . '/var' : $root)) {
+    $report('warn', 'Dossier var/', "non inscriptible : le jeton d'accès et les clés publiques d'Apple et de Google ne seront pas gardés d'une requête à l'autre (connexions et envois plus lents, refus possibles d'Apple)");
 }
 
 // Pages publiques (politique de confidentialité, assistance).

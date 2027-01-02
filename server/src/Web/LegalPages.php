@@ -63,7 +63,7 @@ final class LegalPages
           <li><strong>les joueurs que tu bloques et les signalements que tu envoies</strong>, avec les messages joints comme preuve ;</li>
           <li><strong>ta dernière activité</strong>, pour indiquer à tes amis si tu es en ligne.</li>
         </ul>
-        <p>Pour limiter les abus, le serveur garde pendant une heure au plus le nombre de tentatives par adresse IP (connexion, création de compte). L'hébergeur tient par ailleurs ses propres journaux techniques.</p>
+        <p>Pour limiter les abus, le serveur garde pendant une heure au plus le nombre de tentatives par adresse IP (connexion, création de compte) et le nombre de mots de passe refusés par adresse e-mail, celle-ci sous forme d'empreinte. L'hébergeur tient par ailleurs ses propres journaux techniques.</p>
 
         <h2>Connexion avec Apple ou Google</h2>
         <p>Si tu te connectes avec Apple ou Google, le serveur reçoit de ce fournisseur un identifiant de compte et une adresse e-mail (avec Apple, ce peut être une adresse de relais qui masque la tienne) et, à la première connexion, ton nom, qui sert seulement à proposer un pseudo. Cavalier Émeraude ne reçoit jamais ton mot de passe Apple ou Google. Avec Apple, le serveur conserve un jeton technique qui lui permet de révoquer l'accès quand tu supprimes ton compte.</p>
@@ -83,7 +83,7 @@ final class LegalPages
         <p>Le serveur est hébergé en France par o2switch. Seul l'éditeur y accède, pour faire fonctionner le service et traiter les signalements. Les échanges entre l'application et le serveur sont chiffrés (HTTPS).</p>
 
         <h2>Durée de conservation et suppression</h2>
-        <p>Les données du compte sont conservées tant que le compte existe. Tu peux le supprimer à tout moment dans l'application : Profil → Compte en ligne → « Supprimer mon compte ». L'adresse e-mail, le pseudo, l'avatar, les classements, la progression, les amis, les messages, les blocages et les sessions sont alors effacés immédiatement. La progression enregistrée sur tes appareils y reste jusqu'à ce que tu l'effaces. Les parties en ligne déjà jouées restent visibles de tes adversaires sous le nom « Compte supprimé ».</p>
+        <p>Les données du compte sont conservées tant que le compte existe. Une session inutilisée pendant 180 jours se ferme d'elle-même. Tu peux le supprimer à tout moment dans l'application : Profil → Compte en ligne → « Supprimer mon compte ». L'adresse e-mail, le pseudo, l'avatar, les classements, la progression, les amis, les messages, les blocages et les sessions sont alors effacés immédiatement. La progression enregistrée sur tes appareils y reste jusqu'à ce que tu l'effaces. Les parties en ligne déjà jouées restent visibles de tes adversaires sous le nom « Compte supprimé ».</p>
 
         <h2>Tes droits</h2>
         <p>Conformément au RGPD, tu peux demander l'accès à tes données, leur rectification, leur effacement ou leur export, et t'opposer à leur traitement, en écrivant à $contact. Tu peux aussi adresser une réclamation à la CNIL (cnil.fr).</p>

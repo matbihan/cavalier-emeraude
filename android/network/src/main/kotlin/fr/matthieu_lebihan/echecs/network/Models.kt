@@ -43,6 +43,8 @@ data class HealthResponse(
     val push: PushSupport? = null,
     /** Le serveur sait-il garder la progression du joueur ? Absent sur un serveur plus ancien. */
     val progress: Boolean? = null,
+    /** Le serveur sait-il fermer les autres sessions du compte ? Absent sur un serveur plus ancien. */
+    val sessions: Boolean? = null,
 )
 
 @Serializable

@@ -94,6 +94,7 @@ fun AccountSection() {
                     sync = services.progress?.takeIf { it.isAvailable },
                     onRename = { showRename = true },
                     onVerify = { showVerify = true },
+                    sessionsAvailable = account.sessionsAvailable,
                     onSignOut = { services.scope.launch { account.signOut() } },
                     onDelete = { showDelete = true },
                 )
@@ -134,6 +135,7 @@ private fun SignedIn(
     sync: ProgressSync?,
     onRename: () -> Unit,
     onVerify: () -> Unit,
+    sessionsAvailable: Boolean,
     onSignOut: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -187,6 +189,7 @@ private fun SignedIn(
         }
     }
     sync?.let { SyncStatusRow(it) }
+    if (sessionsAvailable) OtherDevicesButton()
     SecondaryButton(stringResource(R.string.online_action_sign_out), onSignOut, Modifier.testTag("online_logout"))
     SecondaryButton(
         stringResource(R.string.online_action_delete_account), onDelete,
@@ -351,5 +354,50 @@ private fun RenameDialog(current: String, onDismiss: () -> Unit) {
             ) { Text(stringResource(R.string.online_action_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(CommonR.string.action_cancel)) } },
+    )
+}
+
+/** Ferme les sessions des autres appareils du compte (téléphone perdu, vendu ou prêté), après confirmation. */
+@Composable
+private fun OtherDevicesButton() {
+    val services = rememberOnlineServices()
+    val done = stringResource(R.string.online_other_devices_done)
+    var isConfirming by remember { mutableStateOf(false) }
+    var isWorking by remember { mutableStateOf(false) }
+    var resultMessage by remember { mutableStateOf<String?>(null) }
+
+    SecondaryButton(
+        stringResource(R.string.online_action_other_devices), { isConfirming = true },
+        Modifier.testTag("online_logout_others"), enabled = !isWorking,
+    )
+    resultMessage?.let { Footnote(it) }
+    if (!isConfirming) return
+    AlertDialog(
+        onDismissRequest = { isConfirming = false },
+        title = { Text(stringResource(R.string.online_other_devices_title), style = Theme.headline, color = Theme.colors.textPrimary) },
+        text = { Text(stringResource(R.string.online_other_devices_message), style = Theme.subheadline, color = Theme.colors.textSecondary) },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    isConfirming = false
+                    isWorking = true
+                    services.scope.launch {
+                        resultMessage = try {
+                            services.account.signOutOtherDevices()
+                            done
+                        } catch (e: Exception) {
+                            services.texts.describe(e)
+                        } finally {
+                            isWorking = false
+                        }
+                    }
+                },
+                modifier = Modifier.testTag("online_logout_others_confirm"),
+            ) { Text(stringResource(R.string.online_other_devices_confirm), color = Theme.colors.danger) }
+        },
+        dismissButton = {
+            TextButton(onClick = { isConfirming = false }) { Text(stringResource(CommonR.string.action_cancel), color = Theme.colors.emerald) }
+        },
+        containerColor = Theme.colors.surface,
     )
 }

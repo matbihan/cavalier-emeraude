@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChessArena\Push;
 
+use ChessArena\Service\SessionService;
 use ChessArena\Support\ApiError;
 use ChessArena\Support\Clock;
 use ChessArena\Support\Database;
@@ -58,8 +59,9 @@ final class PushService
     /**
      * @param mixed $families liste des familles activées
      * @param mixed $keys clés Web Push de l'appareil Android : « p256dh » et « auth »
+     * @param string $sessionHash empreinte de la session en cours : l'appareil est oublié quand elle se ferme
      */
-    public function register(string $userId, string $token, string $platform, string $environment, mixed $families, mixed $keys = null): void
+    public function register(string $userId, string $token, string $platform, string $environment, mixed $families, mixed $keys, string $sessionHash): void
     {
         $token = trim($token);
         if ($token === '' || strlen($token) > self::MAX_TOKEN_LENGTH || !in_array($platform, ['ios', 'android'], true) || !is_array($families)) {
@@ -81,13 +83,15 @@ final class PushService
         $enabled = implode(',', array_values(array_intersect(array_keys(self::FAMILIES), $families)));
         $environment = $platform === 'ios' && $environment === 'sandbox' ? 'sandbox' : 'production';
         $hash = hash('sha256', $token);
-        $this->db->transaction(function () use ($userId, $token, $platform, $environment, $publicKey, $authSecret, $enabled, $hash): void {
+        $this->db->transaction(function () use ($userId, $token, $platform, $environment, $publicKey, $authSecret, $enabled, $hash, $sessionHash): void {
             // Le même téléphone peut changer de compte : le jeton suit le dernier compte connecté.
             $this->db->run('DELETE FROM push_devices WHERE token_hash = ?', [$hash]);
             $this->db->run(
                 'INSERT INTO push_devices (token_hash, token, user_id, platform, environment, public_key, auth_secret, families, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [$hash, $token, $userId, $platform, $environment, $publicKey, $authSecret, $enabled, $this->clock->nowMs()],
             );
+            $this->db->run('DELETE FROM push_device_sessions WHERE token_hash = ?', [$hash]);
+            $this->db->run('INSERT INTO push_device_sessions (token_hash, session_hash) VALUES (?, ?)', [$hash, $sessionHash]);
             $stale = array_slice($this->db->all('SELECT token_hash FROM push_devices WHERE user_id = ? ORDER BY updated_at DESC, token_hash', [$userId]), self::MAX_DEVICES_PER_USER);
             foreach ($stale as $row) {
                 $this->db->run('DELETE FROM push_devices WHERE token_hash = ?', [$row['token_hash']]);
@@ -153,7 +157,13 @@ final class PushService
     {
         $family = (string) self::familyOf($item['kind']);
         $devices = array_values(array_filter(
-            $this->db->all('SELECT token_hash, token, platform, environment, public_key, auth_secret, families, updated_at FROM push_devices WHERE user_id = ?', [$item['recipient']]),
+            // Un appareil sans session connue a été enregistré avant que le lien soit tenu : il reste prévenu.
+            $this->db->all(
+                'SELECT d.token_hash, d.token, d.platform, d.environment, d.public_key, d.auth_secret, d.families, d.updated_at FROM push_devices d
+                 LEFT JOIN push_device_sessions s ON s.token_hash = d.token_hash LEFT JOIN tokens t ON t.token_hash = s.session_hash
+                 WHERE d.user_id = ? AND (s.token_hash IS NULL OR t.last_used_at >= ?)',
+                [$item['recipient'], $this->clock->nowMs() - SessionService::IDLE_LIFETIME_MS],
+            ),
             fn (array $device): bool => in_array($family, explode(',', (string) $device['families']), true)
                 && isset($this->senders[$device['platform']]) && $this->senders[$device['platform']]->isAvailable(),
         ));

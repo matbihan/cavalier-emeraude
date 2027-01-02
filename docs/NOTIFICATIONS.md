@@ -57,6 +57,7 @@ lancement connecté, à chaque nouveau jeton et à chaque changement de réglage
 }
 ```
 
+- L'appareil suit la session qui l'enregistre : déconnexion, « Déconnecter mes autres appareils », changement de mot de passe ou session expirée, et il n'est plus prévenu. Un appareil enregistré avant ce lien (serveur d'avant le 02/01/2027) reste prévenu jusqu'à son prochain enregistrement, ou jusqu'à la fermeture des sessions du compte.
 - `environment` : iOS seulement (`sandbox` pour une construction de développement) ; ignoré sur Android.
 - `keys` : Android seulement, obligatoire ; valeurs en base64url. L'adresse doit commencer par
   `https://fcm.googleapis.com/fcm/send/` ou `/wp/` : le serveur l'appelle, il n'accepte donc aucune autre destination.

@@ -1,6 +1,18 @@
 # ChessArena : tout passe par index.php (Apache / LiteSpeed, o2switch).
 Options -Indexes
 RewriteEngine On
+# HTTPS obligatoire : une lecture est renvoyée vers la même adresse en https, toute autre requête est refusée
+# (elle a déjà voyagé en clair). L'en-tête couvre le cas où un relais de l'hébergeur termine le chiffrement.
+# Exception : .well-known, pour le renouvellement du certificat.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteCond %{REQUEST_URI} !^/\.well-known(/|$)
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteCond %{REQUEST_URI} !^/\.well-known(/|$)
+RewriteRule ^ - [F]
 # Aucun fichier caché (.env, .git…) n'est servi, sauf .well-known (renouvellement du certificat HTTPS).
 RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
 # Certains hébergements mutualisés retirent l'en-tête Authorization : on le transmet à PHP.

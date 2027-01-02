@@ -127,7 +127,7 @@ Aucun secret dans le code ni dans le dépôt. Les réglages se passent en `-Pnom
 |---|---|---|
 | `chessarena.apiBaseUrl` | `https://chessarena.matthieu-lebihan.fr` | Adresse du serveur. Vide : le jeu en ligne affiche « serveur non configuré ». |
 | `chessarena.googleClientId` | réglé dans `gradle.properties` | Identifiant client OAuth Google pour Android (valeur publique). Vide : pas de bouton Google. |
-| `chessarena.sourceUrl` | vide | Adresse du dépôt public du code source, affichée dans l'écran des licences. |
+| `chessarena.sourceUrl` | `https://github.com/matbihan/cavalier-emeraude` (`gradle.properties`) | Adresse du dépôt public du code source, affichée dans l'écran des licences. Vide : lien masqué. |
 
 Essai contre un serveur local (l'émulateur joint la machine hôte par `10.0.2.2` ; le HTTP en clair n'est
 autorisé que dans la variante debug) :
@@ -179,7 +179,7 @@ Résultats du 31/12/2026 (319 tests, 0 échec) :
 | `:engine` | 2 + 6 sur appareil | analyse des réponses UCI ; sur appareil : recherche, mat, MultiPV, niveau, arrêt |
 | `:common` | 17 | suivi des pièces de l'échiquier, pendule affichée, notation française, sons, réglages, historique |
 | `:feature:play` | 40 | déroulement d'une partie, ordinateur (répertoire, déviation), annulation, nulle, drapeau, reprise, explication des coups |
-| `:feature:online` | 96 | compte, parties par correspondance, synchronisation de la progression (changement de compte, hors connexion), session de partie en ligne, boîte de réception, connexion Google (PKCE), messages d'erreur, liens d'invitation, notifications distantes (message reçu → texte et écran, sourdine, enregistrement de l'appareil) |
+| `:feature:online` | 97 | compte, parties par correspondance, synchronisation de la progression (changement de compte, hors connexion), session de partie en ligne, boîte de réception, connexion Google (PKCE), messages d'erreur, liens d'invitation, notifications distantes (message reçu → texte et écran, sourdine, enregistrement de l'appareil) |
 | `:feature:learn` | 47 | progression et réception de celle du compte, missions et succès, analyse, coach, statistiques, rappels, concordance des textes de leçons avec les ressources |
 
 Il n'y a pas de tests d'interface automatisés : les écrans ont été vérifiés à la main sur l'émulateur (voir

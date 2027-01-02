@@ -58,6 +58,10 @@ class AccountModel(
     var progressAvailable: Boolean by mutableStateOf(false)
         private set
 
+    /** Le serveur sait-il fermer les autres sessions du compte ? Faux tant qu'il n'a pas répondu. */
+    var sessionsAvailable: Boolean by mutableStateOf(false)
+        private set
+
     /** Appelé après la suppression définitive du compte. */
     var afterDeletion: () -> Unit = {}
 
@@ -90,6 +94,7 @@ class AccountModel(
             emailAvailable = health.email ?: false
             googleEnabledByServer = health.google ?: false
             progressAvailable = health.progress ?: false
+            sessionsAvailable = health.sessions ?: false
             pushServerKey = health.push?.takeIf { it.android }?.webPushKey?.takeIf { it.isNotEmpty() }
         }
     }
@@ -153,6 +158,11 @@ class AccountModel(
         attempt { beforeSignOut?.invoke() }
         attempt { api.logout() }
         clearSession()
+    }
+
+    /** Ferme toutes les autres sessions du compte ; celle de cet appareil reste ouverte. */
+    suspend fun signOutOtherDevices() {
+        api.logoutOthers()
     }
 
     suspend fun updateProfile(username: String? = null, avatar: String? = null) {

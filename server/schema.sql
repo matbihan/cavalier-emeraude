@@ -246,6 +246,13 @@ CREATE TABLE IF NOT EXISTS push_devices (
 
 CREATE INDEX IF NOT EXISTS push_devices_user ON push_devices (user_id);
 
+CREATE TABLE IF NOT EXISTS push_device_sessions (
+    token_hash CHAR(64) NOT NULL PRIMARY KEY,
+    session_hash CHAR(64) NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS push_device_sessions_session ON push_device_sessions (session_hash);
+
 -- Progression commune aux appareils d'un joueur (docs/SYNCHRONISATION.md). « revision » croît à chaque changement
 -- de l'historique : chaque appareil retient la dernière qu'il a reçue.
 CREATE TABLE IF NOT EXISTS progress (

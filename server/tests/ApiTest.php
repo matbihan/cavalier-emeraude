@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace ChessArena\Tests;
 
 use ChessArena\Kernel;
+use ChessArena\Service\AuthService;
+use ChessArena\Service\SessionService;
 use ChessArena\Support\Clock;
 use ChessArena\Support\Database;
 use PHPUnit\Framework\TestCase;
@@ -298,11 +300,71 @@ final class ApiTest extends TestCase
         self::assertCount(1, $this->call('GET', '/leaderboard', [], $black, 200, ['category' => 'blitz'])['entries']);
     }
 
+    /** Une même adresse IP, même en changeant de compte à chaque essai. */
     public function testLoginIsRateLimited(): void
     {
         for ($i = 0; $i < 20; $i++) {
-            $this->call('POST', '/auth/login', ['email' => 'x@example.test', 'password' => 'mauvais-mot'], null, 401);
+            $this->call('POST', '/auth/login', ['email' => "x$i@example.test", 'password' => 'mauvais-mot'], null, 401);
         }
         $this->call('POST', '/auth/login', ['email' => 'x@example.test', 'password' => 'mauvais-mot'], null, 429);
+    }
+
+    public function testIdleSessionExpiresWhileAUsedOneLasts(): void
+    {
+        $idle = $this->signUp('alice');
+        $used = $this->signUp('bruno');
+        for ($i = 0; $i < 4; $i++) {
+            $this->clock->advance(intdiv(SessionService::IDLE_LIFETIME_MS, 3));
+            $this->call('GET', '/me', [], $used);
+        }
+        $this->call('GET', '/me', [], $idle, 401);
+    }
+
+    public function testOtherSessionsCanBeClosed(): void
+    {
+        self::assertTrue($this->call('GET', '/health')['sessions']);
+        $first = $this->signUp('alice');
+        $second = $this->call('POST', '/auth/login', ['email' => 'alice@example.test', 'password' => 'secret-alice-123'])['token'];
+        $bruno = $this->signUp('bruno');
+        $this->call('POST', '/auth/logout-others', [], null, 401);
+        $this->call('POST', '/auth/logout-others', [], $second);
+        $this->call('GET', '/me', [], $first, 401);
+        $this->call('GET', '/me', [], $second);
+        $this->call('GET', '/me', [], $bruno);
+    }
+
+    /** Tentative de connexion depuis une adresse IP donnée ; retourne le statut. */
+    private function login(string $email, string $password, string $ip): int
+    {
+        return $this->kernel->handle('POST', '/api/v1/auth/login', [], ['email' => $email, 'password' => $password], null, $ip)[0];
+    }
+
+    public function testWrongPasswordsAreLimitedPerAccountWhateverTheAddress(): void
+    {
+        $this->signUp('alice');
+        $this->signUp('bruno');
+        foreach (['alice@example.test', 'inconnu@example.test'] as $email) {
+            for ($i = 0; $i < AuthService::MAX_LOGIN_FAILURES; $i++) {
+                self::assertSame(401, $this->login($email, "faux-$i", "10.0.0.$i"));
+            }
+            // Même réponse pour une adresse inconnue ; l'écriture de l'adresse n'y change rien.
+            self::assertSame(429, $this->login($email, 'faux', '10.0.1.1'));
+            self::assertSame(429, $this->login(' ' . strtoupper($email), 'faux', '10.0.1.2'));
+        }
+        self::assertSame(429, $this->login('alice@example.test', 'secret-alice-123', '10.0.1.3'));
+        self::assertSame(200, $this->login('bruno@example.test', 'secret-bruno-123', '10.0.1.3'));
+        $this->clock->advance(AuthService::LOGIN_FAILURE_WINDOW_MS + 1);
+        self::assertSame(200, $this->login('alice@example.test', 'secret-alice-123', '10.0.1.3'));
+    }
+
+    public function testASuccessfulLoginForgetsEarlierMistakes(): void
+    {
+        $this->signUp('alice');
+        for ($round = 0; $round < 2; $round++) {
+            for ($i = 1; $i < AuthService::MAX_LOGIN_FAILURES; $i++) {
+                self::assertSame(401, $this->login('alice@example.test', 'faux', "10.0.$round.$i"));
+            }
+            self::assertSame(200, $this->login('alice@example.test', 'secret-alice-123', "10.0.$round.99"));
+        }
     }
 }
